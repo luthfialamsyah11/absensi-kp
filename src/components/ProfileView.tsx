@@ -31,6 +31,7 @@ import {
 
 interface ProfileViewProps {
   profile: UserProfile | null;
+  userPhotoUrl?: string | null;
   workSchedule: WorkSchedule | null;
   savingProfile: boolean;
   savingSchedule: boolean;
@@ -52,8 +53,12 @@ interface ProfileViewProps {
   onSignOut: () => void;
 }
 
+const INPUT_CLASS =
+  'w-full h-10 px-3 text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] placeholder:text-[#9C968E] dark:placeholder:text-[#5E5B55] focus:outline-none focus:bg-white dark:focus:bg-[#141412] focus:border-[#171614] dark:focus:border-[#A19E95]';
+
 export const ProfileView: React.FC<ProfileViewProps> = ({
   profile,
+  userPhotoUrl,
   workSchedule,
   savingProfile,
   savingSchedule,
@@ -234,52 +239,67 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     setEditingSchedule(false);
   };
 
+  const initial = ((profile?.displayName || 'K').trim()[0] || 'K').toUpperCase();
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold font-display text-slate-900 dark:text-white">
-          Profil Pribadi, Info &amp; Jadwal KP
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Atur identitas diri, instansi tempat Kerja Praktik, target, serta jadwal masuk KP Anda
-          sendiri.
+      <header className="space-y-1">
+        <p className="text-[11px] font-mono-num uppercase tracking-[0.1em] text-[#8A847C]">
+          Pengaturan Akun
         </p>
-      </div>
+        <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#171614] dark:text-[#F2F1EC]">
+          Profil, Info KP &amp; Jadwal Kerja
+        </h1>
+        <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#A19E95]">
+          Atur identitas diri, tempat Kerja Praktik, target, serta jadwal masuk KP khusus akun Anda.
+        </p>
+      </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Account Summary & Weekly KP Schedule Summary */}
-        <div className="lg:col-span-4 space-y-4">
-          <section className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-none rounded-xl p-4 sm:p-5 space-y-4">
-            <div className="space-y-1">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Akun Google Terhubung</p>
-              <p className="text-base font-semibold font-display text-slate-900 dark:text-white truncate">
-                {profile?.displayName || 'Peserta KP'}
-              </p>
-              <p className="text-xs font-medium text-blue-600 dark:text-[#60A5FA]">
-                {UNIVERSITY_NAME}
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                {profile?.email || ''}
-              </p>
+        {/* Left Column: Account Summary & Active Schedule */}
+        <div className="lg:col-span-4 space-y-5">
+          <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 space-y-4 shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
+            <div className="flex items-center gap-3.5">
+              {userPhotoUrl ? (
+                <img
+                  src={userPhotoUrl}
+                  alt={profile?.displayName || 'Peserta KP'}
+                  referrerPolicy="no-referrer"
+                  className="w-12 h-12 rounded-full object-cover border border-[#E5E2D9] dark:border-[#2A2926] shrink-0"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-full bg-[#171614] dark:bg-[#F2F1EC] text-[#FAF9F6] dark:text-[#141413] text-base font-semibold flex items-center justify-center shrink-0">
+                  {initial}
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="text-base font-semibold text-[#171614] dark:text-[#F2F1EC] truncate">
+                  {profile?.displayName || 'Peserta KP'}
+                </p>
+                <p className="text-xs text-[#8A847C] truncate">{profile?.email || ''}</p>
+                <p className="text-[11px] font-medium text-[#0F766E] dark:text-[#2DD4BF] mt-0.5 truncate">
+                  {UNIVERSITY_NAME}
+                </p>
+              </div>
             </div>
 
-            <dl className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 divide-y divide-slate-200/70 dark:divide-slate-800/60 text-xs">
+            <dl className="pt-3 border-t border-[#EFECE4] dark:border-[#22211E] divide-y divide-[#EFECE4] dark:divide-[#22211E] text-xs">
               <div className="py-2 flex items-center justify-between gap-3">
-                <dt className="text-slate-500 dark:text-slate-400">Instansi</dt>
-                <dd className="text-slate-800 dark:text-slate-200 font-medium truncate text-right">
+                <dt className="text-[#8A847C]">Instansi</dt>
+                <dd className="text-[#171614] dark:text-[#F2F1EC] font-medium truncate text-right">
                   {profile?.instansi || 'Belum diisi'}
                 </dd>
               </div>
               <div className="py-2 flex items-center justify-between gap-3">
-                <dt className="text-slate-500 dark:text-slate-400">Divisi</dt>
-                <dd className="text-slate-800 dark:text-slate-200 font-medium truncate text-right">
+                <dt className="text-[#8A847C]">Divisi</dt>
+                <dd className="text-[#171614] dark:text-[#F2F1EC] font-medium truncate text-right">
                   {profile?.divisi || 'Belum diisi'}
                 </dd>
               </div>
               <div className="py-2 flex items-center justify-between gap-3">
-                <dt className="text-slate-500 dark:text-slate-400">Target KP</dt>
-                <dd className="font-mono-num text-slate-800 dark:text-slate-200 font-medium">
-                  {profile?.targetHariMagang || 60} hari · {profile?.targetJamHarian || 8} jam/hari
+                <dt className="text-[#8A847C]">Target KP</dt>
+                <dd className="font-mono-num text-[#171614] dark:text-[#F2F1EC] font-medium">
+                  {profile?.targetHariMagang || 60} hari · {profile?.targetJamHarian || 8} jam
                 </dd>
               </div>
             </dl>
@@ -288,7 +308,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <button
                 type="button"
                 onClick={onSwitchAccount}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[40px] text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-transparent text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-[#60A5FA] hover:border-blue-300 dark:hover:border-[#3B82F6]/40 hover:bg-blue-50/50 dark:hover:bg-transparent transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 h-10 text-xs font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] hover:bg-[#FAF9F6] dark:hover:bg-[#1E1E1B] transition-colors cursor-pointer"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
                 <span>Ganti Akun</span>
@@ -296,19 +316,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[40px] text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-transparent text-slate-700 dark:text-slate-300 hover:text-red-600 dark:hover:text-[#F87171] hover:border-red-300 dark:hover:border-[#EF4444]/40 hover:bg-red-50/60 dark:hover:bg-transparent transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 h-10 text-xs font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-300 dark:hover:border-rose-500/40 hover:bg-rose-50/50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
-                <span>Keluar Akun</span>
+                <span>Keluar</span>
               </button>
             </div>
           </section>
 
-          <section className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-none rounded-xl p-5 space-y-3">
+          <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 space-y-3 shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <CalendarClock className="w-4 h-4 text-blue-600 dark:text-[#60A5FA]" />
-                <h2 className="text-sm font-semibold font-display text-slate-900 dark:text-white">
+                <CalendarClock className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                <h2 className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC]">
                   Ringkasan Jadwal KP
                 </h2>
               </div>
@@ -323,19 +343,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     });
                   }, 80);
                 }}
-                className="text-xs font-medium text-blue-600 dark:text-[#60A5FA] hover:underline cursor-pointer"
+                className="text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer"
               >
                 {scheduleConfigured ? 'Ubah' : 'Atur'}
               </button>
             </div>
 
             {scheduleGroups.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[#8A847C] leading-relaxed">
                 Jadwal masuk KP belum diatur untuk akun ini. Buat jadwal Anda sendiri di panel
                 sebelah kanan.
               </p>
             ) : (
-              <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70 text-xs">
+              <div className="divide-y divide-[#EFECE4] dark:divide-[#22211E] text-xs">
                 {scheduleGroups.map((item) => {
                   const isTodayGroup = item.dayKeys.includes(todayKey);
                   return (
@@ -346,13 +366,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <span
                         className={
                           isTodayGroup
-                            ? 'text-blue-600 dark:text-[#60A5FA] font-medium'
-                            : 'text-slate-700 dark:text-slate-300'
+                            ? 'text-[#0F766E] dark:text-[#2DD4BF] font-medium'
+                            : 'text-[#57534E] dark:text-[#A19E95]'
                         }
                       >
                         {item.daysLabel}
                       </span>
-                      <span className="font-mono-num font-medium text-slate-900 dark:text-white whitespace-nowrap">
+                      <span className="font-mono-num font-medium text-[#171614] dark:text-[#F2F1EC] whitespace-nowrap">
                         {item.checkIn} – {item.checkOut}
                       </span>
                     </div>
@@ -363,22 +383,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </section>
         </div>
 
-        {/* Right Column: Profile Form + Personal Schedule Editor */}
+        {/* Right Column: Profile Edit Form + Personal Schedule Editor */}
         <div className="lg:col-span-8 space-y-6">
-          <section className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-none rounded-xl p-4 sm:p-6">
-            <div className="pb-4 mb-5 border-b border-slate-200/80 dark:border-slate-800/80">
-              <h2 className="text-base font-semibold font-display text-slate-900 dark:text-white">
+          <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
+            <div className="pb-4 mb-5 border-b border-[#EFECE4] dark:border-[#22211E]">
+              <h2 className="text-base font-semibold text-[#171614] dark:text-[#F2F1EC]">
                 Data Identitas &amp; Target KP
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Informasi ini tampil pada ringkasan Beranda dan header laporan resmi saat dicetak.
+              <p className="text-xs text-[#8A847C] mt-0.5">
+                Tampil pada ringkasan Beranda dan kop laporan resmi saat dicetak.
               </p>
             </div>
 
             <form onSubmit={handleProfileSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
                     Nama Lengkap
                   </label>
                   <input
@@ -387,12 +407,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     maxLength={FIELD_LIMITS.DISPLAY_NAME_MAX}
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full h-10 px-3 text-sm rounded-lg bg-white dark:bg-[#090D16] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-blue-600 dark:focus:border-[#3B82F6]"
+                    className={INPUT_CLASS}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
                     NIM
                   </label>
                   <input
@@ -401,14 +421,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     value={nim}
                     onChange={(e) => setNim(e.target.value)}
                     placeholder="Opsional"
-                    className="w-full h-10 px-3 text-sm rounded-lg bg-white dark:bg-[#090D16] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono-num placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-600 dark:focus:border-[#3B82F6]"
+                    className={`${INPUT_CLASS} font-mono-num`}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
                     Nama Perusahaan / Instansi
                   </label>
                   <input
@@ -417,12 +437,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     value={instansi}
                     onChange={(e) => setInstansi(e.target.value)}
                     placeholder="Contoh: PT Teknologi Nusantara"
-                    className="w-full h-10 px-3 text-sm rounded-lg bg-white dark:bg-[#090D16] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-600 dark:focus:border-[#3B82F6]"
+                    className={INPUT_CLASS}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
                     Divisi / Posisi KP
                   </label>
                   <input
@@ -431,14 +451,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     value={divisi}
                     onChange={(e) => setDivisi(e.target.value)}
                     placeholder="Contoh: Frontend Engineering"
-                    className="w-full h-10 px-3 text-sm rounded-lg bg-white dark:bg-[#090D16] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-600 dark:focus:border-[#3B82F6]"
+                    className={INPUT_CLASS}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
                     Pembimbing Lapangan
                   </label>
                   <input
@@ -447,12 +467,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     value={pembimbing}
                     onChange={(e) => setPembimbing(e.target.value)}
                     placeholder="Opsional"
-                    className="w-full h-10 px-3 text-sm rounded-lg bg-white dark:bg-[#090D16] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-600 dark:focus:border-[#3B82F6]"
+                    className={INPUT_CLASS}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
                     Target Hari KP
                   </label>
                   <input
@@ -461,12 +481,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     max={FIELD_LIMITS.TARGET_DAYS_MAX}
                     value={targetHariMagang}
                     onChange={(e) => setTargetHariMagang(Number(e.target.value))}
-                    className="w-full h-10 px-3 text-sm rounded-lg bg-white dark:bg-[#090D16] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono-num focus:outline-none focus:border-blue-600 dark:focus:border-[#3B82F6]"
+                    className={`${INPUT_CLASS} font-mono-num`}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
                     Target Jam / Hari
                   </label>
                   <input
@@ -475,20 +495,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     max={FIELD_LIMITS.TARGET_HOURS_MAX}
                     value={targetJamHarian}
                     onChange={(e) => setTargetJamHarian(Number(e.target.value))}
-                    className="w-full h-10 px-3 text-sm rounded-lg bg-white dark:bg-[#090D16] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono-num focus:outline-none focus:border-blue-600 dark:focus:border-[#3B82F6]"
+                    className={`${INPUT_CLASS} font-mono-num`}
                   />
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-end">
-                <motion.button
+              <div className="pt-4 border-t border-[#EFECE4] dark:border-[#22211E] flex items-center justify-end">
+                <button
                   type="submit"
-                  whileTap={{ scale: 0.98 }}
                   disabled={savingProfile}
-                  className="w-full sm:w-auto inline-flex items-center justify-center px-5 h-10 text-sm font-medium rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] disabled:opacity-60 text-white transition-colors cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center px-5 h-10 text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white disabled:opacity-60 text-[#FAF9F6] dark:text-[#141413] transition-colors cursor-pointer"
                 >
                   <span>{savingProfile ? 'Menyimpan...' : 'Simpan Profil'}</span>
-                </motion.button>
+                </button>
               </div>
             </form>
           </section>
@@ -496,24 +515,24 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           {/* Personal Work Schedule Section */}
           <section
             ref={scheduleSectionRef}
-            className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-none rounded-xl p-4 sm:p-6 space-y-4"
+            className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800/80">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EFECE4] dark:border-[#22211E]">
               <div>
-                <h2 className="text-base font-semibold font-display text-slate-900 dark:text-white flex items-center gap-2">
-                  <CalendarClock className="w-4 h-4 text-blue-600 dark:text-[#60A5FA]" />
+                <h2 className="text-base font-semibold text-[#171614] dark:text-[#F2F1EC] flex items-center gap-2">
+                  <CalendarClock className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
                   <span>Jadwal Masuk &amp; Pulang KP</span>
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Jadwal khusus akun Anda sendiri. Dipakai sebagai acuan otomatis saat absen masuk,
-                  absen pulang, dan penyesuaian riwayat.
+                <p className="text-xs text-[#8A847C] mt-0.5">
+                  Jadwal khusus akun Anda sendiri. Dipakai otomatis saat absen masuk, pulang, dan
+                  penyesuaian riwayat.
                 </p>
               </div>
               {!editingSchedule && scheduleConfigured && (
                 <button
                   type="button"
                   onClick={openScheduleEditor}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-transparent text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0 self-start sm:self-center"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] bg-[#FAF9F6] dark:bg-[#111110] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] transition-colors cursor-pointer shrink-0 self-start sm:self-center"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   <span>Ubah Jadwal</span>
@@ -524,15 +543,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             {editingSchedule ? (
               <form onSubmit={handleScheduleSubmit} className="space-y-4">
                 {scheduleError && (
-                  <div className="p-3 rounded-lg bg-red-50 dark:bg-[#EF4444]/10 border border-red-200 dark:border-[#EF4444]/30 text-xs text-red-700 dark:text-[#FCA5A5]">
+                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-300">
                     {scheduleError}
                   </div>
                 )}
 
                 {/* Quick Apply Bar */}
-                <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#0D1320]/60 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="text-xs text-slate-600 dark:text-slate-300">
-                    <span className="font-medium text-slate-900 dark:text-white">
+                <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#121210] border border-[#EFECE4] dark:border-[#22211E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="text-xs text-[#57534E] dark:text-[#A19E95]">
+                    <span className="font-semibold text-[#171614] dark:text-[#F2F1EC]">
                       Isi Cepat:
                     </span>{' '}
                     Samakan jam ke semua hari kerja aktif
@@ -543,20 +562,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       value={quickIn}
                       onChange={(e) => setQuickIn(e.target.value)}
                       aria-label="Jam masuk cepat"
-                      className="h-9 px-2.5 text-xs rounded-lg bg-white dark:bg-[#090D16] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono-num"
+                      className="h-9 px-2.5 text-xs rounded-xl bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] font-mono-num"
                     />
-                    <span className="text-xs text-slate-400">–</span>
+                    <span className="text-xs text-[#8A847C]">–</span>
                     <input
                       type="time"
                       value={quickOut}
                       onChange={(e) => setQuickOut(e.target.value)}
                       aria-label="Jam pulang cepat"
-                      className="h-9 px-2.5 text-xs rounded-lg bg-white dark:bg-[#090D16] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono-num"
+                      className="h-9 px-2.5 text-xs rounded-xl bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] font-mono-num"
                     />
                     <button
                       type="button"
                       onClick={applyQuickTimeToActiveDays}
-                      className="inline-flex items-center gap-1 px-3 h-9 text-xs font-medium rounded-lg border border-blue-200 dark:border-[#3B82F6]/40 bg-blue-50 dark:bg-[#3B82F6]/15 text-blue-700 dark:text-[#60A5FA] hover:bg-blue-100 dark:hover:bg-[#3B82F6]/25 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 h-9 text-xs font-medium rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/12 text-[#0F766E] dark:text-[#2DD4BF] hover:bg-[#0F766E]/18 transition-colors cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>Terapkan</span>
@@ -564,65 +583,71 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   </div>
                 </div>
 
-                {/* 7-day editor */}
-                <div className="divide-y divide-slate-200/80 dark:divide-slate-800/80 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+                {/* 7-day Toggle Switch Editor */}
+                <div className="divide-y divide-[#EFECE4] dark:divide-[#22211E] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl overflow-hidden">
                   {DAY_OF_WEEK_LIST.map((day) => {
                     const entry = scheduleDraft.days[day.key];
                     return (
                       <div
                         key={day.key}
-                        className="px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white dark:bg-[#111827]"
+                        className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white dark:bg-[#161614]"
                       >
-                        <label className="inline-flex items-center gap-2.5 cursor-pointer select-none min-w-[110px]">
-                          <input
-                            type="checkbox"
-                            checked={entry.enabled}
-                            onChange={() => toggleDayEnabled(day.key)}
-                            className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                          />
+                        <div className="flex items-center gap-3 min-w-[130px]">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={entry.enabled}
+                            aria-label={`Aktifkan hari ${day.label}`}
+                            onClick={() => toggleDayEnabled(day.key)}
+                            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors cursor-pointer ${
+                              entry.enabled
+                                ? 'justify-end bg-[#0F766E] dark:bg-[#2DD4BF]'
+                                : 'justify-start bg-[#DDD9CE] dark:bg-[#2C2B27]'
+                            }`}
+                          >
+                            <motion.span
+                              layout
+                              transition={{ type: 'spring', stiffness: 520, damping: 34 }}
+                              className="inline-block h-4 w-4 rounded-full bg-white dark:bg-[#141413] shadow-xs"
+                            />
+                          </button>
                           <span
                             className={`text-sm font-medium ${
                               entry.enabled
-                                ? 'text-slate-900 dark:text-white'
-                                : 'text-slate-400 dark:text-slate-500'
+                                ? 'text-[#171614] dark:text-[#F2F1EC]'
+                                : 'text-[#8A847C]'
                             }`}
                           >
                             {day.label}
                           </span>
-                        </label>
+                        </div>
 
                         {entry.enabled ? (
                           <div className="flex items-center gap-2 sm:gap-3">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                Masuk
-                              </span>
+                              <span className="text-[11px] text-[#8A847C]">Masuk</span>
                               <input
                                 type="time"
                                 required
                                 value={entry.checkIn}
                                 onChange={(e) => updateDayTime(day.key, 'checkIn', e.target.value)}
-                                className="h-9 px-2.5 text-xs rounded-lg bg-white dark:bg-[#090D16] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono-num focus:outline-none focus:border-blue-600"
+                                className="h-9 px-2.5 text-xs rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] font-mono-num focus:outline-none focus:border-[#171614]"
                               />
                             </div>
-                            <span className="text-slate-400 text-xs">–</span>
+                            <span className="text-[#8A847C] text-xs">–</span>
                             <div className="flex items-center gap-1.5">
-                              <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                Pulang
-                              </span>
+                              <span className="text-[11px] text-[#8A847C]">Pulang</span>
                               <input
                                 type="time"
                                 required
                                 value={entry.checkOut}
                                 onChange={(e) => updateDayTime(day.key, 'checkOut', e.target.value)}
-                                className="h-9 px-2.5 text-xs rounded-lg bg-white dark:bg-[#090D16] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono-num focus:outline-none focus:border-blue-600"
+                                className="h-9 px-2.5 text-xs rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] font-mono-num focus:outline-none focus:border-[#171614]"
                               />
                             </div>
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400 dark:text-slate-500 sm:text-right">
-                            Hari Libur
-                          </span>
+                          <span className="text-xs text-[#8A847C] sm:text-right">Hari Libur</span>
                         )}
                       </div>
                     );
@@ -635,13 +660,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     {scheduleConfigured &&
                       (confirmClearSchedule ? (
                         <div className="inline-flex items-center gap-2">
-                          <span className="text-xs text-slate-500 dark:text-slate-400">
-                            Kosongkan jadwal?
-                          </span>
+                          <span className="text-xs text-[#8A847C]">Kosongkan jadwal?</span>
                           <button
                             type="button"
                             onClick={() => setConfirmClearSchedule(false)}
-                            className="px-2.5 py-1 text-xs rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                            className="px-2.5 py-1 text-xs rounded-lg border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] cursor-pointer"
                           >
                             Batal
                           </button>
@@ -653,7 +676,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                               setConfirmClearSchedule(false);
                               setEditingSchedule(false);
                             }}
-                            className="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EF4444] text-white cursor-pointer"
+                            className="px-2.5 py-1 text-xs font-medium rounded-lg bg-rose-600 text-white cursor-pointer"
                           >
                             Ya, Hapus
                           </button>
@@ -662,7 +685,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setConfirmClearSchedule(true)}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-[#F87171] hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Hapus Jadwal</span>
@@ -678,49 +701,47 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         setScheduleError(null);
                         setConfirmClearSchedule(false);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3.5 h-10 text-xs sm:text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 h-10 text-xs sm:text-sm font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                       <span>Batal</span>
                     </button>
-                    <motion.button
+                    <button
                       type="submit"
-                      whileTap={{ scale: 0.98 }}
                       disabled={savingSchedule}
-                      className="inline-flex items-center gap-1.5 px-5 h-10 text-xs sm:text-sm font-medium rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] disabled:opacity-60 text-white transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-5 h-10 text-xs sm:text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white disabled:opacity-60 text-[#FAF9F6] dark:text-[#141413] cursor-pointer"
                     >
                       <Save className="w-4 h-4" />
                       <span>{savingSchedule ? 'Menyimpan...' : 'Simpan Jadwal KP'}</span>
-                    </motion.button>
+                    </button>
                   </div>
                 </div>
               </form>
             ) : !scheduleConfigured ? (
-              <div className="py-6 px-4 rounded-xl bg-slate-50 dark:bg-[#0D1320]/60 border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-3">
-                <p className="text-sm font-medium text-slate-900 dark:text-white">
+              <div className="py-7 px-4 rounded-xl bg-[#FAF9F6] dark:bg-[#121210] border border-dashed border-[#D6D3CB] dark:border-[#2E2D29] text-center space-y-3">
+                <p className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC]">
                   Jadwal Masuk KP Belum Dibuat
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+                <p className="text-xs text-[#8A847C] max-w-md mx-auto leading-relaxed">
                   Buat jadwal hari kerja, jam masuk, dan jam pulang sesuai aturan tempat KP Anda
                   sendiri.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                  <motion.button
+                  <button
                     type="button"
-                    whileTap={{ scale: 0.98 }}
                     onClick={openScheduleEditor}
-                    className="inline-flex items-center gap-1.5 px-4 h-10 text-xs sm:text-sm font-medium rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 h-10 text-xs sm:text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white text-[#FAF9F6] dark:text-[#141413] cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Buat Jadwal KP Saya</span>
-                  </motion.button>
+                  </button>
 
                   {isOwner && (
                     <button
                       type="button"
                       disabled={savingSchedule}
                       onClick={onRestoreOwnerSchedule}
-                      className="inline-flex items-center gap-1.5 px-3.5 h-10 text-xs sm:text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-transparent text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 h-10 text-xs sm:text-sm font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Pulihkan Jadwal Bawaan</span>
@@ -737,19 +758,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   return (
                     <div
                       key={day.key}
-                      className={`px-3.5 py-2.5 rounded-lg border flex items-center justify-between gap-3 text-xs ${
+                      className={`px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-xs ${
                         isToday
-                          ? 'bg-blue-50/70 dark:bg-[#3B82F6]/10 border-blue-200 dark:border-[#3B82F6]/30'
-                          : 'bg-slate-50/60 dark:bg-[#0D1320]/40 border-slate-200/80 dark:border-slate-800/80'
+                          ? 'bg-[#0F766E]/8 dark:bg-[#2DD4BF]/10 border-[#0F766E]/25 dark:border-[#2DD4BF]/30'
+                          : 'bg-[#FAF9F6] dark:bg-[#121210] border-[#EFECE4] dark:border-[#22211E]'
                       }`}
                     >
                       <span
                         className={`font-medium ${
                           isToday
-                            ? 'text-blue-700 dark:text-[#60A5FA]'
+                            ? 'text-[#0F766E] dark:text-[#2DD4BF]'
                             : active
-                              ? 'text-slate-800 dark:text-slate-200'
-                              : 'text-slate-400 dark:text-slate-500'
+                              ? 'text-[#171614] dark:text-[#F2F1EC]'
+                              : 'text-[#8A847C]'
                         }`}
                       >
                         {day.label}
@@ -758,8 +779,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <span
                         className={`font-mono-num ${
                           active
-                            ? 'font-medium text-slate-900 dark:text-white'
-                            : 'text-slate-400 dark:text-slate-500'
+                            ? 'font-medium text-[#171614] dark:text-[#F2F1EC]'
+                            : 'text-[#8A847C]'
                         }`}
                       >
                         {active ? `${entry!.checkIn} – ${entry!.checkOut}` : 'Libur'}

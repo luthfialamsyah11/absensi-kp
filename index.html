@@ -1,29 +1,30 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Absensi KP — Absensi & Logbook Kerja Praktik Pribadi</title>
-  <meta name="description" content="Aplikasi web absensi harian dan logbook kegiatan Kerja Praktik (KP) pribadi dengan Motion UI dan penyimpanan cloud Firebase." />
-  <meta property="og:title" content="Absensi KP — Absensi & Logbook Kerja Praktik Pribadi" />
-  <meta property="og:description" content="Catat absen masuk dan pulang KP (WFO/WFH/Lapangan), tulis logbook harian, pantau target hari kerja, dan ekspor CSV." />
+  <title>Absensi KP — Logbook &amp; Kehadiran Kerja Praktik</title>
+  <meta name="description" content="Catat kehadiran harian, jam kerja, jadwal, proyek, dan logbook Kerja Praktik secara pribadi dan terstruktur." />
+  <meta property="og:title" content="Absensi KP — Logbook & Kehadiran Kerja Praktik" />
+  <meta property="og:description" content="Catat absen masuk dan pulang KP (WFO/WFH/Lapangan), tulis logbook harian, atur jadwal kerja, dan ekspor laporan rapi." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141413'/%3E%3Cpath d='M9 16.5L13.8 21.3L23 11.2' fill='none' stroke='%23F7F6F3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <script>
     (function () {
       try {
         var saved = localStorage.getItem('absensi-kp-theme');
-        if (saved === 'light') {
-          document.documentElement.classList.remove('dark');
-        } else {
+        if (saved === 'dark') {
           document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
         }
       } catch (e) {}
     })();
   </script>
 </head>
-<body class="bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-[#F8FAFC] antialiased selection:bg-[#3B82F6]/20 dark:selection:bg-[#3B82F6]/30 selection:text-slate-900 dark:selection:text-white transition-colors duration-150">
+<body class="bg-[#F7F6F3] dark:bg-[#10100F] text-[#141413] dark:text-[#F2F1EC] antialiased selection:bg-[#141413]/12 dark:selection:bg-[#F2F1EC]/20 selection:text-[#141413] dark:selection:text-white transition-colors duration-150">
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

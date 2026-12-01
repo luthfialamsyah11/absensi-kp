@@ -401,6 +401,7 @@ export function getWorkModeLabel(mode: WorkMode): string {
 
 export function getStatusMeta(status: AttendanceStatus): {
   label: string;
+  dotClass: string;
   textClass: string;
   bgClass: string;
   borderClass: string;
@@ -409,30 +410,34 @@ export function getStatusMeta(status: AttendanceStatus): {
     case 'hadir':
       return {
         label: 'Hadir',
-        textClass: 'text-emerald-700 dark:text-[#4ADE80]',
-        bgClass: 'bg-emerald-50 dark:bg-[#22C55E]/15',
-        borderClass: 'border-emerald-200 dark:border-[#22C55E]/40',
+        dotClass: 'bg-emerald-600 dark:bg-emerald-400',
+        textClass: 'text-emerald-700 dark:text-emerald-400',
+        bgClass: 'bg-emerald-50/90 dark:bg-emerald-500/12',
+        borderClass: 'border-emerald-200/80 dark:border-emerald-500/30',
       };
     case 'terlambat':
       return {
         label: 'Terlambat',
-        textClass: 'text-amber-700 dark:text-[#FBBF24]',
-        bgClass: 'bg-amber-50 dark:bg-[#F59E0B]/15',
-        borderClass: 'border-amber-200 dark:border-[#F59E0B]/40',
+        dotClass: 'bg-amber-600 dark:bg-amber-400',
+        textClass: 'text-amber-700 dark:text-amber-400',
+        bgClass: 'bg-amber-50/90 dark:bg-amber-500/12',
+        borderClass: 'border-amber-200/80 dark:border-amber-500/30',
       };
     case 'izin':
       return {
         label: 'Izin',
-        textClass: 'text-blue-700 dark:text-[#60A5FA]',
-        bgClass: 'bg-blue-50 dark:bg-[#3B82F6]/15',
-        borderClass: 'border-blue-200 dark:border-[#3B82F6]/40',
+        dotClass: 'bg-indigo-600 dark:bg-indigo-400',
+        textClass: 'text-indigo-700 dark:text-indigo-400',
+        bgClass: 'bg-indigo-50/90 dark:bg-indigo-500/12',
+        borderClass: 'border-indigo-200/80 dark:border-indigo-500/30',
       };
     case 'sakit':
       return {
         label: 'Sakit',
-        textClass: 'text-red-700 dark:text-[#F87171]',
-        bgClass: 'bg-red-50 dark:bg-[#EF4444]/15',
-        borderClass: 'border-red-200 dark:border-[#EF4444]/40',
+        dotClass: 'bg-rose-600 dark:bg-rose-400',
+        textClass: 'text-rose-700 dark:text-rose-400',
+        bgClass: 'bg-rose-50/90 dark:bg-rose-500/12',
+        borderClass: 'border-rose-200/80 dark:border-rose-500/30',
       };
   }
 }

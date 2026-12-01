@@ -133,9 +133,9 @@ function AppContent() {
   const [authReady, setAuthReady] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
-      return window.localStorage.getItem('absensi-kp-theme') === 'light' ? 'light' : 'dark';
+      return window.localStorage.getItem('absensi-kp-theme') === 'dark' ? 'dark' : 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
 
@@ -897,10 +897,10 @@ function AppContent() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-[#F8FAFC] flex items-center justify-center p-6 transition-colors duration-200">
+      <div className="min-h-screen bg-[#F7F6F3] dark:bg-[#10100F] text-[#141413] dark:text-[#F2F1EC] flex items-center justify-center p-6 transition-colors duration-150">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-7 h-7 rounded-full border-2 border-slate-300 dark:border-slate-700 border-t-blue-600 dark:border-t-[#3B82F6] animate-spin" />
-          <p className="text-xs text-slate-500 dark:text-slate-400">Menyiapkan Absensi KP...</p>
+          <div className="w-6 h-6 rounded-full border-2 border-[#D6D2C9] dark:border-[#2E2D29] border-t-[#141413] dark:border-t-[#F2F1EC] animate-spin" />
+          <p className="text-xs text-[#8A867E] dark:text-[#706C65]">Menyiapkan ruang kerja...</p>
         </div>
       </div>
     );
@@ -919,6 +919,9 @@ function AppContent() {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         userName={displayName}
+        userEmail={profile?.email || user.email || ''}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onOpenNewAttendance={openNewAttendanceModal}
         onSignOut={handleSignOut}
         hasActiveSession={Boolean(activeSession)}
@@ -926,10 +929,10 @@ function AppContent() {
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
           >
             {activeTab === 'beranda' && (
               <DashboardView
@@ -981,6 +984,7 @@ function AppContent() {
             {activeTab === 'profil' && (
               <ProfileView
                 profile={profile}
+                userPhotoUrl={user.photoURL}
                 workSchedule={workSchedule}
                 savingProfile={savingProfile}
                 savingSchedule={savingSchedule}

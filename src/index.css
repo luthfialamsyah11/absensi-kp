@@ -3,26 +3,33 @@
 
 @layer base {
   :root {
-    --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-    --font-body: "DM Sans", system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --font-display: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-body: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-editorial: "Instrument Serif", Georgia, serif;
+    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   html {
     font-family: var(--font-body);
     color-scheme: light;
     scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 #f8fafc;
+    scrollbar-color: #d6d2c9 #f7f6f3;
   }
 
   html.dark {
     color-scheme: dark;
-    scrollbar-color: #1e293b #090d16;
+    scrollbar-color: #2e2d29 #10100f;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
     text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  .font-editorial {
+    font-family: var(--font-editorial);
+    letter-spacing: -0.01em;
   }
 
   .font-mono-num {
@@ -31,9 +38,25 @@
   }
 
   :focus-visible {
-    outline: 2px solid #3b82f6;
+    outline: 2px solid #141413;
     outline-offset: 2px;
   }
+
+  html.dark :focus-visible {
+    outline-color: #f2f1ec;
+  }
+}
+
+.surface-card {
+  background-color: #ffffff;
+  border: 1px solid #e6e3dc;
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
+}
+
+html.dark .surface-card {
+  background-color: #171715;
+  border-color: #2a2925;
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -48,7 +71,7 @@
   html,
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #141413 !important;
     color-scheme: light !important;
   }
   .no-print {
@@ -56,7 +79,8 @@
   }
   .print-only-light {
     background: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+    color: #141413 !important;
+    border-color: #d6d2c9 !important;
+    box-shadow: none !important;
   }
 }
