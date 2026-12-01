@@ -533,13 +533,13 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                 Deskripsi Singkat <span className="text-red-500">*</span>
               </label>
               <textarea
-                rows={3}
+                rows={4}
                 required
                 maxLength={FIELD_LIMITS.PROJECT_DESC_MAX}
                 value={draft.description}
                 onChange={(e) => setDraft((p) => ({ ...p, description: e.target.value }))}
                 placeholder="Jelaskan tujuan dan ruang lingkup proyek KP Anda..."
-                className="block w-full min-w-0 px-3 py-2 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
+                className="block w-full min-w-0 px-3 py-2.5 text-sm leading-relaxed rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
               />
             </div>
 

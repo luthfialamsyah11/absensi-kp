@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react';
+import { DateTimeInput } from '@/components/ui/DateTimeInput';
 import {
   clampInt,
   clampString,
@@ -529,25 +530,27 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       Samakan jam ke semua hari aktif:
                     </span>
                     <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
-                      <input
+                      <DateTimeInput
                         type="time"
                         value={quickIn}
                         onChange={(e) => setQuickIn(e.target.value)}
                         aria-label="Jam masuk cepat"
-                        className="h-8 min-w-0 w-full sm:w-auto px-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num"
+                        heightClass="h-9 sm:h-8"
+                        wrapperClassName="sm:w-28"
                       />
                       <span className="hidden sm:inline text-xs text-[var(--text-muted)]">–</span>
-                      <input
+                      <DateTimeInput
                         type="time"
                         value={quickOut}
                         onChange={(e) => setQuickOut(e.target.value)}
                         aria-label="Jam pulang cepat"
-                        className="h-8 min-w-0 w-full sm:w-auto px-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num"
+                        heightClass="h-9 sm:h-8"
+                        wrapperClassName="sm:w-28"
                       />
                       <button
                         type="button"
                         onClick={applyQuickTimeToActiveDays}
-                        className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1 px-2.5 h-8 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                        className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1 px-2.5 h-9 sm:h-8 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
                       >
                         <Check className="w-3 h-3" />
                         <span>Terapkan</span>
@@ -600,29 +603,35 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
                           {entry.enabled ? (
                             <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5">
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <span className="text-[11px] text-[var(--text-muted)] shrink-0">
+                              <div className="space-y-1 sm:space-y-0 sm:flex sm:items-center sm:gap-1.5 min-w-0">
+                                <span className="block sm:inline text-[11px] text-[var(--text-muted)] shrink-0">
                                   Masuk
                                 </span>
-                                <input
+                                <DateTimeInput
                                   type="time"
                                   required
                                   value={entry.checkIn}
                                   onChange={(e) => updateDayTime(day.key, 'checkIn', e.target.value)}
-                                  className="h-8 min-w-0 flex-1 sm:flex-initial px-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num"
+                                  heightClass="h-9 sm:h-8"
+                                  wrapperClassName="sm:w-28"
                                 />
                               </div>
-                              <span className="hidden sm:inline text-[var(--text-muted)] text-xs">–</span>
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <span className="text-[11px] text-[var(--text-muted)] shrink-0">
+                              <span className="hidden sm:inline text-[var(--text-muted)] text-xs">
+                                –
+                              </span>
+                              <div className="space-y-1 sm:space-y-0 sm:flex sm:items-center sm:gap-1.5 min-w-0">
+                                <span className="block sm:inline text-[11px] text-[var(--text-muted)] shrink-0">
                                   Pulang
                                 </span>
-                                <input
+                                <DateTimeInput
                                   type="time"
                                   required
                                   value={entry.checkOut}
-                                  onChange={(e) => updateDayTime(day.key, 'checkOut', e.target.value)}
-                                  className="h-8 min-w-0 flex-1 sm:flex-initial px-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num"
+                                  onChange={(e) =>
+                                    updateDayTime(day.key, 'checkOut', e.target.value)
+                                  }
+                                  heightClass="h-9 sm:h-8"
+                                  wrapperClassName="sm:w-28"
                                 />
                               </div>
                             </div>

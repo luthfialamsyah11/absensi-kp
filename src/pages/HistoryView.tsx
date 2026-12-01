@@ -27,7 +27,17 @@ interface HistoryViewProps {
 }
 
 const FILTER_INPUT_CLASS =
-  'w-full min-w-0 h-9 px-3 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
+  'block w-full min-w-0 max-w-full h-10 sm:h-9 px-3 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
+
+function formatMonthLabelID(ym: string): string {
+  const [yStr, mStr] = ym.split('-');
+  const y = Number(yStr);
+  const m = Number(mStr);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || m < 1 || m > 12) return ym;
+  return new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(
+    new Date(y, m - 1, 1)
+  );
+}
 
 export const HistoryView: React.FC<HistoryViewProps> = ({
   loading,
@@ -45,6 +55,18 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   const [monthFilter, setMonthFilter] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const availableMonths = useMemo(() => {
+    const set = new Set<string>();
+    const now = new Date();
+    set.add(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+    for (const log of logs) {
+      if (log.date && log.date.length >= 7) {
+        set.add(log.date.slice(0, 7));
+      }
+    }
+    return Array.from(set).sort((a, b) => b.localeCompare(a));
+  }, [logs]);
 
   const filteredLogs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -132,15 +154,15 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       </div>
 
       {/* Compact Filter Toolbar */}
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-        <div className="relative">
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="relative min-w-0">
           <Search className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari logbook..."
-            className={`${FILTER_INPUT_CLASS} pl-8`}
+            className={`${FILTER_INPUT_CLASS} pl-9`}
           />
         </div>
 
@@ -173,18 +195,24 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         </select>
 
         <div className="flex items-center gap-2 min-w-0">
-          <input
-            type="month"
+          <select
             value={monthFilter}
             onChange={(e) => setMonthFilter(e.target.value)}
             aria-label="Filter bulan"
-            className={`${FILTER_INPUT_CLASS} flex-1 font-mono-num`}
-          />
+            className={`${FILTER_INPUT_CLASS} flex-1`}
+          >
+            <option value="">Semua Bulan</option>
+            {availableMonths.map((ym) => (
+              <option key={ym} value={ym}>
+                {formatMonthLabelID(ym)}
+              </option>
+            ))}
+          </select>
           {hasActiveFilters && (
             <button
               type="button"
               onClick={resetFilters}
-              className="h-9 px-2.5 text-xs rounded-md border border-[var(--border-input)] text-[var(--text-muted)] hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
+              className="h-10 sm:h-9 px-2.5 text-xs rounded-md border border-[var(--border-input)] text-[var(--text-muted)] hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
             >
               Reset
             </button>

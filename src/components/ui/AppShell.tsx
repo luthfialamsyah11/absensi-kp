@@ -50,7 +50,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const initials = getUserInitials(userName);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex">
+    <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)] flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-[var(--bg-sidebar)] border-r border-[var(--border-subtle)] no-print">
         {/* Brand Header */}
@@ -131,9 +131,9 @@ export const AppShell: React.FC<AppShellProps> = ({
       </aside>
 
       {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 w-full max-w-full">
         {/* Clean Top Bar */}
-        <header className="h-14 bg-[var(--bg-canvas)]/92 backdrop-blur-sm border-b border-[var(--border-subtle)] px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 no-print">
+        <header className="h-14 bg-[var(--bg-canvas)]/92 backdrop-blur-sm border-b border-[var(--border-subtle)] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 no-print">
           <div className="flex items-center gap-2 min-w-0">
             <BrandLogo className="w-6 h-6 lg:hidden shrink-0" />
             <span className="text-xs text-[var(--text-muted)] hidden lg:inline whitespace-nowrap">
@@ -162,7 +162,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </header>
 
         {/* Main Content Area */}
-        <main className="flex-1 px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-7 pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-10 max-w-5xl w-full mx-auto">
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-7 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-10 max-w-5xl w-full min-w-0 mx-auto">
           {children}
         </main>
       </div>

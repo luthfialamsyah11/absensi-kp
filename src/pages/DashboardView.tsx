@@ -8,6 +8,7 @@ import {
   LogOut as LogOutIcon,
   MapPin,
 } from 'lucide-react';
+import { DateTimeInput } from '@/components/ui/DateTimeInput';
 import {
   calculateDurationMinutes,
   clampString,
@@ -188,8 +189,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
           {todaySchedule.configured ? (
             todaySchedule.enabled ? (
-              <p className="text-xs font-mono-num text-[var(--text-muted)]">
-                Jadwal {todaySchedule.dayName}: {todaySchedule.checkIn}–{todaySchedule.checkOut}
+              <p className="text-[11px] sm:text-xs font-mono-num text-[var(--text-muted)]">
+                Jadwal {todaySchedule.dayName}: {todaySchedule.checkIn} – {todaySchedule.checkOut}
               </p>
             ) : (
               <p className="text-xs text-[var(--text-muted)]">{todaySchedule.dayName} · Libur</p>
@@ -288,7 +289,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                 <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 text-xs text-[var(--text-muted)]">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       <label
                         htmlFor="checkout-time-input"
                         className="inline-flex items-center gap-1.5 shrink-0"
@@ -296,12 +297,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <Clock className="w-3.5 h-3.5" />
                         <span>Jam pulang:</span>
                       </label>
-                      <input
+                      <DateTimeInput
                         id="checkout-time-input"
                         type="time"
                         value={checkoutTime}
                         onChange={(e) => setCheckoutTime(e.target.value)}
-                        className="h-9 min-w-0 flex-1 sm:flex-initial px-2.5 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num focus:outline-none focus:border-[var(--progress-fill)]"
+                        heightClass="h-10 sm:h-9"
+                        wrapperClassName="flex-1 sm:w-32 sm:flex-none"
                       />
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -485,12 +487,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         </button>
                       </div>
                     </div>
-                    <input
+                    <DateTimeInput
                       id="quick-checkin-time"
                       type="time"
                       value={quickCheckInTime}
                       onChange={(e) => setQuickCheckInTime(e.target.value)}
-                      className="w-full h-10 px-3 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num focus:outline-none focus:border-[var(--progress-fill)]"
+                      heightClass="h-10"
                     />
                   </div>
 

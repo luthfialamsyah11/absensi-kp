@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { MapPin, X } from 'lucide-react';
+import { DateTimeInput } from '@/components/ui/DateTimeInput';
 import {
   ATTENDANCE_STATUSES,
   calculateDurationMinutes,
@@ -91,7 +92,7 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
     }
   }, [isOpen, editingLog, logs.length, workSchedule]);
 
-  // Lock background page scroll while modal is open (prevents mobile shift/rubber-band)
+  // Lock background page scroll while modal is open (prevents iOS shift/rubber-band)
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -176,7 +177,7 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4 overflow-hidden"
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] overflow-hidden"
           role="dialog"
           aria-modal="true"
           aria-labelledby="attendance-modal-title"
@@ -189,9 +190,9 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: 4 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-lg min-w-0 bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden max-h-[90dvh] flex flex-col"
+            className="w-full max-w-lg min-w-0 bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden max-h-[85dvh] sm:max-h-[90dvh] flex flex-col"
           >
-            {/* Modal Header */}
+            {/* Fixed Modal Header */}
             <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2 shrink-0">
               <h2
                 id="attendance-modal-title"
@@ -209,222 +210,222 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
               </button>
             </div>
 
-            {/* Scrollable Modal Body */}
+            {/* Form Wrapper: Scrollable Body + Fixed Footer */}
             <form
               onSubmit={handleSubmit}
-              className="p-4 sm:p-5 space-y-4 overflow-y-auto overflow-x-hidden overscroll-contain min-w-0"
+              className="flex-1 min-h-0 flex flex-col overflow-hidden"
             >
-              {formError && (
-                <div className="p-3 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 text-xs text-red-700 dark:text-red-300">
-                  {formError}
-                </div>
-              )}
+              <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-4 sm:p-5 space-y-4">
+                {formError && (
+                  <div className="p-3 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 text-xs text-red-700 dark:text-red-300">
+                    {formError}
+                  </div>
+                )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="min-w-0">
-                  <label className="block text-xs text-[var(--text-muted)] mb-1.5">Tanggal</label>
-                  <input
-                    type="date"
-                    required
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    className={`${INPUT_CLASS} font-mono-num`}
-                  />
-                  <p className="text-[11px] text-[var(--text-muted)] mt-1 font-mono-num truncate">
-                    {scheduleForSelectedDate.configured
-                      ? scheduleForSelectedDate.enabled
-                        ? `Jadwal ${scheduleForSelectedDate.dayName}: ${scheduleForSelectedDate.checkIn} – ${scheduleForSelectedDate.checkOut}`
-                        : `Hari ${scheduleForSelectedDate.dayName}: Libur`
-                      : `Hari ${scheduleForSelectedDate.dayName}`}
-                  </p>
-                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="min-w-0">
+                    <label className="block text-xs text-[var(--text-muted)] mb-1.5">Tanggal</label>
+                    <DateTimeInput
+                      type="date"
+                      required
+                      value={date}
+                      onChange={(e) => setDate(e.target.value)}
+                    />
+                    <p className="text-[11px] text-[var(--text-muted)] mt-1 font-mono-num truncate">
+                      {scheduleForSelectedDate.configured
+                        ? scheduleForSelectedDate.enabled
+                          ? `Jadwal ${scheduleForSelectedDate.dayName}: ${scheduleForSelectedDate.checkIn} – ${scheduleForSelectedDate.checkOut}`
+                          : `Hari ${scheduleForSelectedDate.dayName}: Libur`
+                        : `Hari ${scheduleForSelectedDate.dayName}`}
+                    </p>
+                  </div>
 
-                <div className="min-w-0">
-                  <label className="block text-xs text-[var(--text-muted)] mb-1.5">
-                    Hari KP Ke-
-                  </label>
-                  <input
-                    type="number"
-                    min={FIELD_LIMITS.DAY_NUMBER_MIN}
-                    max={FIELD_LIMITS.DAY_NUMBER_MAX}
-                    value={dayNumber}
-                    onChange={(e) => setDayNumber(Number(e.target.value))}
-                    className={`${INPUT_CLASS} font-mono-num`}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="min-w-0">
-                  <label className="block text-xs text-[var(--text-muted)] mb-1.5">Status</label>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {ATTENDANCE_STATUSES.map((st) => {
-                      const meta = getStatusMeta(st);
-                      const selected = status === st;
-                      return (
-                        <button
-                          key={st}
-                          type="button"
-                          onClick={() => setStatus(st)}
-                          className={`h-9 sm:h-8 px-2.5 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
-                            selected
-                              ? 'bg-[var(--btn-primary-bg)] border-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
-                              : 'bg-[var(--bg-input)] border-[var(--border-input)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                          }`}
-                        >
-                          {meta.label}
-                        </button>
-                      );
-                    })}
+                  <div className="min-w-0">
+                    <label className="block text-xs text-[var(--text-muted)] mb-1.5">
+                      Hari KP Ke-
+                    </label>
+                    <input
+                      type="number"
+                      min={FIELD_LIMITS.DAY_NUMBER_MIN}
+                      max={FIELD_LIMITS.DAY_NUMBER_MAX}
+                      value={dayNumber}
+                      onChange={(e) => setDayNumber(Number(e.target.value))}
+                      className={`${INPUT_CLASS} font-mono-num`}
+                    />
                   </div>
                 </div>
 
-                <div className="min-w-0">
-                  <label className="block text-xs text-[var(--text-muted)] mb-1.5">
-                    Mode Kerja
-                  </label>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {WORK_MODES.map((m) => {
-                      const selected = workMode === m;
-                      return (
-                        <button
-                          key={m}
-                          type="button"
-                          onClick={() => setWorkMode(m)}
-                          className={`h-9 sm:h-8 px-2 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
-                            selected
-                              ? 'bg-[var(--btn-primary-bg)] border-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
-                              : 'bg-[var(--bg-input)] border-[var(--border-input)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                          }`}
-                        >
-                          {getWorkModeShort(m)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {!isAbsentStatus && (
-                <div className="space-y-2 min-w-0">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs text-[var(--text-muted)]">Jam Kehadiran</span>
-                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                      {scheduleForSelectedDate.enabled ? (
-                        <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="min-w-0">
+                    <label className="block text-xs text-[var(--text-muted)] mb-1.5">Status</label>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {ATTENDANCE_STATUSES.map((st) => {
+                        const meta = getStatusMeta(st);
+                        const selected = status === st;
+                        return (
                           <button
+                            key={st}
                             type="button"
-                            onClick={() => setCheckInTime(scheduleForSelectedDate.checkIn)}
-                            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                            onClick={() => setStatus(st)}
+                            className={`h-9 sm:h-8 px-2.5 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
+                              selected
+                                ? 'bg-[var(--btn-primary-bg)] border-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                                : 'bg-[var(--bg-input)] border-[var(--border-input)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                            }`}
                           >
-                            Masuk {scheduleForSelectedDate.checkIn}
+                            {meta.label}
                           </button>
-                          <span className="text-[var(--border-input)]">·</span>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="min-w-0">
+                    <label className="block text-xs text-[var(--text-muted)] mb-1.5">
+                      Mode Kerja
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {WORK_MODES.map((m) => {
+                        const selected = workMode === m;
+                        return (
+                          <button
+                            key={m}
+                            type="button"
+                            onClick={() => setWorkMode(m)}
+                            className={`h-9 sm:h-8 px-2 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
+                              selected
+                                ? 'bg-[var(--btn-primary-bg)] border-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                                : 'bg-[var(--bg-input)] border-[var(--border-input)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                            }`}
+                          >
+                            {getWorkModeShort(m)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {!isAbsentStatus && (
+                  <div className="space-y-2 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs text-[var(--text-muted)]">Jam Kehadiran</span>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                        {scheduleForSelectedDate.enabled ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setCheckInTime(scheduleForSelectedDate.checkIn)}
+                              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                            >
+                              Masuk {scheduleForSelectedDate.checkIn}
+                            </button>
+                            <span className="text-[var(--border-input)]">·</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCheckInTime(scheduleForSelectedDate.checkIn);
+                                setCheckOutTime(scheduleForSelectedDate.checkOut);
+                              }}
+                              className="text-[var(--text-primary)] underline underline-offset-2 cursor-pointer"
+                            >
+                              Isi Jadwal ({scheduleForSelectedDate.checkIn} –{' '}
+                              {scheduleForSelectedDate.checkOut})
+                            </button>
+                          </>
+                        ) : (
                           <button
                             type="button"
-                            onClick={() => {
-                              setCheckInTime(scheduleForSelectedDate.checkIn);
-                              setCheckOutTime(scheduleForSelectedDate.checkOut);
-                            }}
+                            onClick={() => setCheckInTime(getCurrentTimeHHMM())}
                             className="text-[var(--text-primary)] underline underline-offset-2 cursor-pointer"
                           >
-                            Isi Jadwal ({scheduleForSelectedDate.checkIn} –{' '}
-                            {scheduleForSelectedDate.checkOut})
+                            Jam Sekarang
                           </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setCheckInTime(getCurrentTimeHHMM())}
-                          className="text-[var(--text-primary)] underline underline-offset-2 cursor-pointer"
-                        >
-                          Jam Sekarang
-                        </button>
-                      )}
+                        )}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="min-w-0">
+                        <label className="block text-[11px] text-[var(--text-muted)] mb-1">
+                          Jam Masuk
+                        </label>
+                        <DateTimeInput
+                          type="time"
+                          value={checkInTime}
+                          onChange={(e) => setCheckInTime(e.target.value)}
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <label className="block text-[11px] text-[var(--text-muted)] mb-1">
+                          Jam Pulang (opsional)
+                        </label>
+                        <DateTimeInput
+                          type="time"
+                          value={checkOutTime}
+                          onChange={(e) => setCheckOutTime(e.target.value)}
+                        />
+                      </div>
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="min-w-0">
-                      <label className="block text-[11px] text-[var(--text-muted)] mb-1">
-                        Jam Masuk
-                      </label>
-                      <input
-                        type="time"
-                        value={checkInTime}
-                        onChange={(e) => setCheckInTime(e.target.value)}
-                        className={`${INPUT_CLASS} font-mono-num`}
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <label className="block text-[11px] text-[var(--text-muted)] mb-1">
-                        Jam Pulang (opsional)
-                      </label>
-                      <input
-                        type="time"
-                        value={checkOutTime}
-                        onChange={(e) => setCheckOutTime(e.target.value)}
-                        className={`${INPUT_CLASS} font-mono-num`}
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
+                )}
 
-              <div className="min-w-0">
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <label className="text-xs text-[var(--text-muted)]">
-                    {isAbsentStatus ? 'Alasan Izin / Keterangan Sakit' : 'Logbook Kegiatan'}
-                  </label>
-                  <span className="text-[11px] font-mono-num text-[var(--text-muted)] shrink-0">
-                    {activityNote.length}/{FIELD_LIMITS.NOTE_MAX}
-                  </span>
-                </div>
-                <textarea
-                  rows={3}
-                  maxLength={FIELD_LIMITS.NOTE_MAX}
-                  value={activityNote}
-                  onChange={(e) => setActivityNote(e.target.value)}
-                  placeholder={
-                    isAbsentStatus
-                      ? 'Tuliskan alasan izin atau keterangan sakit...'
-                      : 'Catat pekerjaan atau progres KP hari ini...'
-                  }
-                  className="block w-full min-w-0 px-3 py-2 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
-                />
-              </div>
-
-              {!isAbsentStatus && (
                 <div className="min-w-0">
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <label className="text-xs text-[var(--text-muted)]">
-                      Koordinat GPS (opsional)
+                      {isAbsentStatus ? 'Alasan Izin / Keterangan Sakit' : 'Logbook Kegiatan'}
                     </label>
-                    <button
-                      type="button"
-                      onClick={handleCaptureLocation}
-                      disabled={locLoading}
-                      className="inline-flex items-center gap-1 text-[11px] text-[var(--text-primary)] underline underline-offset-2 shrink-0 cursor-pointer"
-                    >
-                      <MapPin className="w-3 h-3" />
-                      <span>{locLoading ? 'Mengambil...' : 'Ambil Koordinat'}</span>
-                    </button>
+                    <span className="text-[11px] font-mono-num text-[var(--text-muted)] shrink-0">
+                      {activityNote.length}/{FIELD_LIMITS.NOTE_MAX}
+                    </span>
                   </div>
-                  <input
-                    type="text"
-                    maxLength={FIELD_LIMITS.LOCATION_MAX}
-                    value={locationLabel}
-                    onChange={(e) => setLocationLabel(e.target.value)}
-                    placeholder="Belum disematkan"
-                    className={`${INPUT_CLASS} text-xs font-mono-num`}
+                  <textarea
+                    rows={3}
+                    maxLength={FIELD_LIMITS.NOTE_MAX}
+                    value={activityNote}
+                    onChange={(e) => setActivityNote(e.target.value)}
+                    placeholder={
+                      isAbsentStatus
+                        ? 'Tuliskan alasan izin atau keterangan sakit...'
+                        : 'Catat pekerjaan atau progres KP hari ini...'
+                    }
+                    className="block w-full min-w-0 px-3 py-2 text-sm leading-relaxed rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
                   />
                 </div>
-              )}
 
-              <div className="pt-3.5 border-t border-[var(--border-subtle)] grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2">
+                {!isAbsentStatus && (
+                  <div className="min-w-0">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <label className="text-xs text-[var(--text-muted)]">
+                        Koordinat GPS (opsional)
+                      </label>
+                      <button
+                        type="button"
+                        onClick={handleCaptureLocation}
+                        disabled={locLoading}
+                        className="inline-flex items-center gap-1 text-[11px] text-[var(--text-primary)] underline underline-offset-2 shrink-0 cursor-pointer"
+                      >
+                        <MapPin className="w-3 h-3" />
+                        <span>{locLoading ? 'Mengambil...' : 'Ambil Koordinat'}</span>
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      maxLength={FIELD_LIMITS.LOCATION_MAX}
+                      value={locationLabel}
+                      onChange={(e) => setLocationLabel(e.target.value)}
+                      placeholder="Belum disematkan"
+                      className={`${INPUT_CLASS} text-xs font-mono-num`}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Fixed Modal Footer */}
+              <div className="px-4 sm:px-5 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 h-10 sm:h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
+                  className="px-4 h-10 sm:h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
                 >
                   Batal
                 </button>

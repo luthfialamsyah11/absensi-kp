@@ -284,7 +284,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
         </div>
       </div>
 
-      {/* Unduh Laporan Modal (PDF Only — No Print Dialog) */}
+      {/* Unduh Laporan Modal (PDF & HTML — No Print Dialog) */}
       <AnimatePresence>
         {showReportModal && (
           <motion.div
@@ -292,7 +292,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.14 }}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] overflow-y-auto overflow-x-hidden overscroll-contain p-3 sm:p-5 md:p-6"
+            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 pb-[calc(1rem+env(safe-area-inset-bottom))] overflow-hidden"
             role="dialog"
             aria-modal="true"
             aria-labelledby="download-report-title"
@@ -301,14 +301,14 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             }}
           >
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 4 }}
+              initial={{ opacity: 0, scale: 0.98, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.98, y: 4 }}
               transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-4xl min-w-0 mx-auto space-y-3 sm:space-y-4 pb-6"
+              className="w-full max-w-4xl min-w-0 max-h-[86dvh] sm:max-h-[90dvh] bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden flex flex-col"
             >
-              {/* Modal Action Bar */}
-              <div className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky top-0 z-10 shadow-sm">
+              {/* Fixed Modal Action Bar */}
+              <div className="px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
                 <div className="min-w-0 flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p
@@ -336,7 +336,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                     type="button"
                     disabled={exportingHtml}
                     onClick={handleDownloadHtml}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 h-9 sm:h-8 text-xs font-medium rounded-md border border-[var(--border-input)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 h-10 sm:h-8 text-xs font-medium rounded-md border border-[var(--border-input)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer"
                   >
                     {exportingHtml ? (
                       <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" />
@@ -350,7 +350,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                     type="button"
                     disabled={exportingPdf}
                     onClick={handleDownloadPdf}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 h-9 sm:h-8 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] disabled:opacity-60 text-[var(--btn-primary-text)] transition-colors whitespace-nowrap cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 h-10 sm:h-8 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] disabled:opacity-60 text-[var(--btn-primary-text)] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     {exportingPdf ? (
                       <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" />
@@ -372,8 +372,10 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 </div>
               </div>
 
-              {/* A4 White Document Preview */}
-              <div className="bg-white text-[#0A0A0A] rounded-lg p-4 sm:p-8 md:p-10 border border-[#E5E5E5] overflow-x-hidden">
+              {/* Scrollable Preview Body */}
+              <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-3 sm:p-5 bg-[var(--bg-canvas)]">
+                {/* A4 White Document Preview */}
+                <div className="bg-white text-[#0A0A0A] rounded-lg p-4 sm:p-8 md:p-10 border border-[#E5E5E5] overflow-x-hidden">
                 <div className="border-b border-neutral-300 pb-4 mb-5">
                   <h2 className="text-base sm:text-lg font-bold text-[#0A0A0A] leading-snug">
                     Laporan Kehadiran &amp; Logbook Kerja Praktik (KP)
@@ -554,6 +556,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                     </div>
                   </div>
                 </div>
+              </div>
               </div>
             </motion.div>
           </motion.div>
