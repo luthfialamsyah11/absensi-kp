@@ -648,7 +648,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <div className="text-xs font-mono-num text-[var(--text-secondary)] shrink-0 pl-3.5 sm:pl-0">
                       {log.checkInTime ? (
                         <span>
-                          {log.checkInTime}–{log.checkOutTime || '...'}
+                          {log.checkInTime} – {log.checkOutTime || '...'}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">

@@ -1,7 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Download, FileDown, FileText, Loader2, X } from 'lucide-react';
-import { downloadAttendanceCsv, downloadAttendancePdf } from '@/lib/reportExport';
+import { Code2, Download, FileDown, FileText, Loader2, X } from 'lucide-react';
+import {
+  downloadAttendanceCsv,
+  downloadAttendanceHtml,
+  downloadAttendancePdf,
+  formatTimeRange,
+} from '@/lib/reportExport';
 import {
   formatDateID,
   formatDuration,
@@ -29,6 +34,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 }) => {
   const [showReportModal, setShowReportModal] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
+  const [exportingHtml, setExportingHtml] = useState(false);
   const [exportingCsv, setExportingCsv] = useState(false);
 
   useEffect(() => {
@@ -83,6 +89,24 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       onNotify?.('error', 'Gagal membuat file PDF. Silakan coba lagi.');
     } finally {
       setExportingPdf(false);
+    }
+  };
+
+  const handleDownloadHtml = async () => {
+    if (exportingHtml) return;
+    setExportingHtml(true);
+    try {
+      await downloadAttendanceHtml({
+        profile,
+        summary,
+        orderedLogs,
+        generatedDateLabel,
+      });
+      onNotify?.('success', 'Laporan HTML berhasil diunduh.');
+    } catch {
+      onNotify?.('error', 'Gagal mengunduh file HTML. Silakan coba lagi.');
+    } finally {
+      setExportingHtml(false);
     }
   };
 
@@ -177,7 +201,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 <div className="flex items-center justify-between gap-2 text-[11px] font-mono-num text-[var(--text-muted)]">
                   <span>
                     {getWorkModeShort(log.workMode)} ·{' '}
-                    {log.checkInTime ? `${log.checkInTime}–${log.checkOutTime || '...'}` : '—'}
+                    {formatTimeRange(log.checkInTime, log.checkOutTime)}
                   </span>
                   <span>
                     {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
@@ -199,11 +223,11 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             <thead>
               <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[11px] font-medium text-[var(--text-muted)]">
                 <th className="py-2.5 px-3.5 lg:px-4">Tanggal</th>
-                <th className="py-2.5 px-3 lg:px-4">Hari</th>
-                <th className="py-2.5 px-3 lg:px-4">Mode</th>
-                <th className="py-2.5 px-3 lg:px-4">Status</th>
-                <th className="py-2.5 px-3 lg:px-4 text-right">Jam</th>
-                <th className="py-2.5 px-3 lg:px-4 text-right">Durasi</th>
+                <th className="py-2.5 px-3 lg:px-4 text-center">Hari</th>
+                <th className="py-2.5 px-3 lg:px-4 text-center">Mode</th>
+                <th className="py-2.5 px-3 lg:px-4 text-center">Status</th>
+                <th className="py-2.5 px-3 lg:px-4 text-center">Jam</th>
+                <th className="py-2.5 px-3 lg:px-4 text-center">Durasi</th>
                 <th className="py-2.5 px-3.5 lg:px-4">Catatan Aktivitas</th>
               </tr>
             </thead>
@@ -220,21 +244,21 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                     <td className="py-2.5 px-3.5 lg:px-4 font-mono-num whitespace-nowrap font-medium text-[var(--text-primary)]">
                       {getDayNameForDate(log.date)}, {formatDateID(log.date)}
                     </td>
-                    <td className="py-2.5 px-3 lg:px-4 font-mono-num whitespace-nowrap text-[var(--text-muted)]">
+                    <td className="py-2.5 px-3 lg:px-4 font-mono-num whitespace-nowrap text-center text-[var(--text-muted)]">
                       #{log.dayNumber}
                     </td>
-                    <td className="py-2.5 px-3 lg:px-4 whitespace-nowrap text-[var(--text-secondary)]">
+                    <td className="py-2.5 px-3 lg:px-4 whitespace-nowrap text-center text-[var(--text-secondary)]">
                       {getWorkModeShort(log.workMode)}
                     </td>
-                    <td className="py-2.5 px-3 lg:px-4 whitespace-nowrap">
+                    <td className="py-2.5 px-3 lg:px-4 whitespace-nowrap text-center">
                       <span className={`font-medium ${getStatusMeta(log.status).textClass}`}>
                         {getStatusMeta(log.status).label}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 lg:px-4 text-right font-mono-num whitespace-nowrap text-[var(--text-primary)]">
-                      {log.checkInTime ? `${log.checkInTime}–${log.checkOutTime || '...'}` : '—'}
+                    <td className="py-2.5 px-3 lg:px-4 text-center font-mono-num whitespace-nowrap text-[var(--text-primary)]">
+                      {formatTimeRange(log.checkInTime, log.checkOutTime)}
                     </td>
-                    <td className="py-2.5 px-3 lg:px-4 text-right font-mono-num whitespace-nowrap text-[var(--text-muted)]">
+                    <td className="py-2.5 px-3 lg:px-4 text-center font-mono-num whitespace-nowrap text-[var(--text-muted)]">
                       {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
                     </td>
                     <td className="py-2.5 px-3.5 lg:px-4 text-[var(--text-secondary)]">
@@ -282,7 +306,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                       Unduh Laporan KP
                     </p>
                     <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                      Langsung mengunduh dokumen resmi format PDF ukuran A4.
+                      Unduh dokumen resmi ukuran A4 dalam format PDF atau HTML.
                     </p>
                   </div>
                   <button
@@ -295,7 +319,21 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
+                <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
+                  <button
+                    type="button"
+                    disabled={exportingHtml}
+                    onClick={handleDownloadHtml}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 h-9 sm:h-8 text-xs font-medium rounded-md border border-[var(--border-input)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    {exportingHtml ? (
+                      <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" />
+                    ) : (
+                      <Code2 className="w-3.5 h-3.5 shrink-0" />
+                    )}
+                    <span>{exportingHtml ? 'Menyiapkan...' : 'Unduh HTML'}</span>
+                  </button>
+
                   <button
                     type="button"
                     disabled={exportingPdf}
@@ -376,8 +414,8 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 {/* Mobile-friendly Log Preview inside A4 Modal */}
                 <div className="md:hidden space-y-2.5">
                   <p className="text-[11px] text-neutral-500">
-                    Pratinjau ringkas ({orderedLogs.length} entri · PDF diunduh dalam tabel A4
-                    lengkap):
+                    Pratinjau ringkas ({orderedLogs.length} entri · PDF &amp; HTML diunduh dalam
+                    tabel A4 lengkap):
                   </p>
                   {orderedLogs.length === 0 ? (
                     <div className="border border-neutral-200 rounded p-5 text-center text-xs text-neutral-500">
@@ -399,9 +437,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                           <div className="flex items-center justify-between gap-2 text-[11px] font-mono-num text-neutral-500">
                             <span>
                               {getWorkModeShort(log.workMode)} ·{' '}
-                              {log.checkInTime
-                                ? `${log.checkInTime}–${log.checkOutTime || '...'}`
-                                : '—'}
+                              {formatTimeRange(log.checkInTime, log.checkOutTime)}
                             </span>
                             <span>
                               {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
@@ -426,15 +462,19 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                         <th className="border border-neutral-300 py-2 px-2.5 font-semibold">
                           Tanggal
                         </th>
-                        <th className="border border-neutral-300 py-2 px-2.5 font-semibold">Hari</th>
-                        <th className="border border-neutral-300 py-2 px-2.5 font-semibold">Mode</th>
-                        <th className="border border-neutral-300 py-2 px-2.5 font-semibold">
+                        <th className="border border-neutral-300 py-2 px-2.5 font-semibold text-center">
+                          Hari
+                        </th>
+                        <th className="border border-neutral-300 py-2 px-2.5 font-semibold text-center">
+                          Mode
+                        </th>
+                        <th className="border border-neutral-300 py-2 px-2.5 font-semibold text-center">
                           Status
                         </th>
-                        <th className="border border-neutral-300 py-2 px-2.5 font-semibold text-right">
+                        <th className="border border-neutral-300 py-2 px-2.5 font-semibold text-center">
                           Jam
                         </th>
-                        <th className="border border-neutral-300 py-2 px-2.5 font-semibold text-right">
+                        <th className="border border-neutral-300 py-2 px-2.5 font-semibold text-center">
                           Durasi
                         </th>
                         <th className="border border-neutral-300 py-2 px-2.5 font-semibold">
@@ -458,21 +498,19 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                             <td className="border border-neutral-300 py-2 px-2.5 font-mono-num whitespace-nowrap">
                               {getDayNameForDate(log.date)}, {formatDateID(log.date)}
                             </td>
-                            <td className="border border-neutral-300 py-2 px-2.5 font-mono-num whitespace-nowrap">
+                            <td className="border border-neutral-300 py-2 px-2.5 font-mono-num text-center whitespace-nowrap">
                               #{log.dayNumber}
                             </td>
-                            <td className="border border-neutral-300 py-2 px-2.5 whitespace-nowrap">
+                            <td className="border border-neutral-300 py-2 px-2.5 text-center whitespace-nowrap">
                               {getWorkModeShort(log.workMode)}
                             </td>
-                            <td className="border border-neutral-300 py-2 px-2.5 whitespace-nowrap">
+                            <td className="border border-neutral-300 py-2 px-2.5 text-center whitespace-nowrap">
                               {getStatusMeta(log.status).label}
                             </td>
-                            <td className="border border-neutral-300 py-2 px-2.5 text-right font-mono-num whitespace-nowrap">
-                              {log.checkInTime
-                                ? `${log.checkInTime}–${log.checkOutTime || '...'}`
-                                : '—'}
+                            <td className="border border-neutral-300 py-2 px-2.5 text-center font-mono-num whitespace-nowrap">
+                              {formatTimeRange(log.checkInTime, log.checkOutTime)}
                             </td>
-                            <td className="border border-neutral-300 py-2 px-2.5 text-right font-mono-num whitespace-nowrap">
+                            <td className="border border-neutral-300 py-2 px-2.5 text-center font-mono-num whitespace-nowrap">
                               {log.durationMinutes > 0
                                 ? formatDuration(log.durationMinutes)
                                 : '—'}

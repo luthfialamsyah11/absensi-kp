@@ -6,7 +6,7 @@ import {
   FileSpreadsheet,
   Layers,
   LogOut,
-  User,
+  Settings,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
@@ -33,7 +33,7 @@ const NAV_ITEMS: {
   { id: 'riwayat', label: 'Riwayat & Logbook', shortLabel: 'Riwayat', icon: ClipboardList },
   { id: 'proyek', label: 'Proyek KP', shortLabel: 'Proyek', icon: Layers },
   { id: 'rekap', label: 'Rekap & Laporan', shortLabel: 'Rekap', icon: FileSpreadsheet },
-  { id: 'profil', label: 'Profil & Jadwal', shortLabel: 'Profil', icon: User },
+  { id: 'profil', label: 'Pengaturan', shortLabel: 'Pengaturan', icon: Settings },
 ];
 
 export const AppShell: React.FC<AppShellProps> = ({

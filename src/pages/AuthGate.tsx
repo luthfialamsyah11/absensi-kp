@@ -50,7 +50,7 @@ const PROJECT_MODULES: {
   },
   {
     icon: CalendarClock,
-    title: 'Profil & Jadwal Kerja',
+    title: 'Pengaturan',
     desc: 'Atur identitas peserta, target KP, serta jadwal masuk dan pulang Senin–Minggu sesuai tempat KP Anda.',
   },
 ];

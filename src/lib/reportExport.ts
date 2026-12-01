@@ -18,6 +18,20 @@ function escapeCsvCell(value: string | number): string {
   return s;
 }
 
+function escapeHtml(value: string | number | undefined | null): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function formatTimeRange(checkInTime: string, checkOutTime: string): string {
+  if (!checkInTime) return '—';
+  return `${checkInTime} – ${checkOutTime || '...'}`;
+}
+
 /**
  * Cross-device file download helper supporting Desktop, Android Chrome,
  * iOS Safari, and Tablet browsers. Keeps the Object URL alive long enough
@@ -226,7 +240,7 @@ export async function downloadAttendancePdf(params: {
           `#${log.dayNumber}`,
           getWorkModeShort(log.workMode),
           getStatusMeta(log.status).label,
-          log.checkInTime ? `${log.checkInTime}–${log.checkOutTime || '...'}` : '-',
+          log.checkInTime ? `${log.checkInTime} – ${log.checkOutTime || '...'}` : '-',
           log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '-',
           log.activityNote || '-',
         ]);
@@ -257,12 +271,12 @@ export async function downloadAttendancePdf(params: {
       fillColor: [250, 251, 252],
     },
     columnStyles: {
-      0: { cellWidth: 33 },
+      0: { cellWidth: 32 },
       1: { cellWidth: 11, halign: 'center' },
       2: { cellWidth: 16, halign: 'center' },
-      3: { cellWidth: 18 },
-      4: { cellWidth: 23, halign: 'right' },
-      5: { cellWidth: 20, halign: 'right' },
+      3: { cellWidth: 18, halign: 'center' },
+      4: { cellWidth: 26, halign: 'center' },
+      5: { cellWidth: 19, halign: 'center' },
       6: { cellWidth: 'auto' },
     },
   });
@@ -322,5 +336,133 @@ export async function downloadAttendancePdf(params: {
   const filename = `laporan-absensi-kp-${new Date().toISOString().slice(0, 10)}.pdf`;
   const pdfBlob = doc.output('blob');
   await downloadBlob(pdfBlob, filename);
+  return filename;
+}
+
+export async function downloadAttendanceHtml(params: {
+  profile: UserProfile | null;
+  summary: InternshipSummary;
+  orderedLogs: AttendanceLog[];
+  generatedDateLabel: string;
+}): Promise<string> {
+  const { profile, summary, orderedLogs, generatedDateLabel } = params;
+
+  const rowsHtml =
+    orderedLogs.length === 0
+      ? `<tr><td colspan="7" style="text-align:center;padding:24px;color:#71717a;">Belum ada riwayat absensi KP.</td></tr>`
+      : orderedLogs
+          .map(
+            (log) => `
+          <tr>
+            <td style="white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${escapeHtml(
+              `${getDayNameForDate(log.date)}, ${formatDateID(log.date)}`
+            )}</td>
+            <td style="white-space:nowrap;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">#${escapeHtml(
+              log.dayNumber
+            )}</td>
+            <td style="white-space:nowrap;text-align:center;">${escapeHtml(
+              getWorkModeShort(log.workMode)
+            )}</td>
+            <td style="white-space:nowrap;text-align:center;">${escapeHtml(
+              getStatusMeta(log.status).label
+            )}</td>
+            <td style="white-space:nowrap;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;">${escapeHtml(
+              formatTimeRange(log.checkInTime, log.checkOutTime)
+            )}</td>
+            <td style="white-space:nowrap;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;">${escapeHtml(
+              log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'
+            )}</td>
+            <td>${escapeHtml(log.activityNote || '—')}</td>
+          </tr>`
+          )
+          .join('');
+
+  const htmlDoc = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Laporan Absensi KP - ${escapeHtml(profile?.displayName || 'Peserta KP')}</title>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; color: #0a0a0a; background: #fafafa; margin: 0; padding: 20px; line-height: 1.5; }
+    .sheet { max-width: 900px; margin: 0 auto; background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 28px; }
+    h1 { font-size: 19px; margin: 0 0 4px; }
+    .univ { font-size: 13px; font-weight: 600; color: #334155; margin: 0 0 12px; }
+    .meta { font-size: 13px; color: #52525b; margin: 0 0 20px; padding-bottom: 14px; border-bottom: 1px solid #e5e5e5; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+    .stat { border: 1px solid #e5e5e5; border-radius: 6px; padding: 10px 12px; }
+    .stat-label { font-size: 11px; color: #71717a; }
+    .stat-value { font-size: 13px; font-weight: 600; margin-top: 2px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #d4d4d8; padding: 8px 10px; text-align: left; vertical-align: middle; }
+    th { background: #f4f4f5; font-weight: 600; color: #27272a; }
+    .c { text-align: center; }
+    .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 36px; font-size: 12px; text-align: center; }
+    .sign-line { margin-top: 56px; border-top: 1px solid #71717a; padding-top: 6px; font-weight: 600; }
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .sheet { padding: 16px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .sheet { border: 0; padding: 0; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <h1>Laporan Kehadiran &amp; Logbook Kerja Praktik (KP)</h1>
+    <p class="univ">${escapeHtml(UNIVERSITY_NAME)}</p>
+    <p class="meta">
+      <strong>${escapeHtml(profile?.displayName || 'Peserta KP')}</strong>
+      ${profile?.nim ? ` &middot; NIM: ${escapeHtml(profile.nim)}` : ''}
+      ${profile?.instansi ? ` &middot; Instansi: ${escapeHtml(profile.instansi)}` : ''}
+      ${profile?.divisi ? ` (${escapeHtml(profile.divisi)})` : ''}
+      ${profile?.pembimbing ? `<br/>Pembimbing Lapangan: ${escapeHtml(profile.pembimbing)}` : ''}
+      <br/>Tanggal Unduh: ${escapeHtml(generatedDateLabel)}
+    </p>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Hadir / Target</div><div class="stat-value">${escapeHtml(summary.attendedDays)} / ${escapeHtml(summary.targetDays)} hari</div></div>
+      <div class="stat"><div class="stat-label">Total Jam Kerja</div><div class="stat-value">${escapeHtml(formatDuration(summary.totalMinutes))}</div></div>
+      <div class="stat"><div class="stat-label">Sebaran Mode</div><div class="stat-value">WFO ${escapeHtml(summary.wfoDays)} &middot; WFH ${escapeHtml(summary.wfhDays)} &middot; Lap ${escapeHtml(summary.fieldDays)}</div></div>
+      <div class="stat"><div class="stat-label">Terlambat / Izin</div><div class="stat-value">${escapeHtml(summary.lateDays)} telat &middot; ${escapeHtml(summary.leaveDays)} izin</div></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th class="c">Hari</th>
+            <th class="c">Mode</th>
+            <th class="c">Status</th>
+            <th class="c">Jam</th>
+            <th class="c">Durasi</th>
+            <th>Catatan Aktivitas</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+    <div class="signatures">
+      <div>
+        <div>Mengetahui,<br/>Pembimbing Lapangan</div>
+        <div class="sign-line">${escapeHtml(profile?.pembimbing || '........................................')}</div>
+      </div>
+      <div>
+        <div>${escapeHtml(generatedDateLabel)}<br/>Peserta Kerja Praktik</div>
+        <div class="sign-line">${escapeHtml(profile?.displayName || '........................................')}</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+  const filename = `laporan-absensi-kp-${new Date().toISOString().slice(0, 10)}.html`;
+  const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8;' });
+  await downloadBlob(blob, filename);
   return filename;
 }

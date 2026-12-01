@@ -319,10 +319,10 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               <thead>
                 <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[11px] font-medium text-[var(--text-muted)]">
                   <th className="py-2.5 px-3.5 lg:px-4">Tanggal</th>
-                  <th className="py-2.5 px-3 lg:px-4">Mode</th>
-                  <th className="py-2.5 px-3 lg:px-4">Status</th>
-                  <th className="py-2.5 px-3 lg:px-4 text-right">Jam</th>
-                  <th className="py-2.5 px-3 lg:px-4 text-right">Durasi</th>
+                  <th className="py-2.5 px-3 lg:px-4 text-center">Mode</th>
+                  <th className="py-2.5 px-3 lg:px-4 text-center">Status</th>
+                  <th className="py-2.5 px-3 lg:px-4 text-center">Jam</th>
+                  <th className="py-2.5 px-3 lg:px-4 text-center">Durasi</th>
                   <th className="py-2.5 px-3 lg:px-4">Logbook</th>
                   <th className="py-2.5 px-3.5 lg:px-4 text-right">Aksi</th>
                 </tr>
@@ -336,7 +336,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                       key={log.id}
                       className="hover:bg-[var(--bg-hover)] transition-colors align-top"
                     >
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-3 px-3.5 lg:px-4 whitespace-nowrap">
                         <div className="font-mono-num font-medium text-[var(--text-primary)]">
                           {getDayNameForDate(log.date)}, {formatDateID(log.date)}
                         </div>
@@ -344,23 +344,23 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                           Hari #{log.dayNumber}
                         </div>
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 text-center whitespace-nowrap">
                         <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--bg-subtle)] border border-[var(--border-main)] text-[var(--text-secondary)]">
                           {getWorkModeShort(log.workMode)}
                         </span>
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1.5 font-medium ${st.textClass}`}>
+                      <td className="py-3 px-3 lg:px-4 text-center whitespace-nowrap">
+                        <span className={`inline-flex items-center justify-center gap-1.5 font-medium ${st.textClass}`}>
                           <span className={`w-1.5 h-1.5 rounded-full ${st.dotClass}`} />
                           {st.label}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-num text-[var(--text-primary)] whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 text-center font-mono-num text-[var(--text-primary)] whitespace-nowrap">
                         {log.checkInTime
                           ? `${log.checkInTime} – ${log.checkOutTime || 'Aktif'}`
                           : '—'}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-num text-[var(--text-muted)] whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 text-center font-mono-num text-[var(--text-muted)] whitespace-nowrap">
                         {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
                       </td>
                       <td className="py-3 px-4 max-w-sm">
