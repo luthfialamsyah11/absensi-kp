@@ -161,9 +161,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="h-12 w-60 rounded-md bg-neutral-200 dark:bg-[#191919] animate-pulse" />
-        <div className="h-52 rounded-lg bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] animate-pulse" />
-        <div className="h-24 rounded-lg bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] animate-pulse" />
+        <div className="h-12 w-60 rounded-md bg-[var(--bg-subtle)] animate-pulse" />
+        <div className="h-52 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-main)] animate-pulse" />
+        <div className="h-24 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-main)] animate-pulse" />
       </div>
     );
   }
@@ -173,32 +173,32 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-[#0A0A0A] dark:text-white">
+          <h1 className="text-xl font-semibold text-[var(--text-primary)]">
             Hari KP ke-{activeSession ? activeSession.dayNumber : logs.length + 1}
           </h1>
-          <p className="text-xs text-neutral-500 mt-1">
+          <p className="text-xs text-[var(--text-muted)] mt-1">
             {dateString}
             {profile?.instansi ? ` · ${profile.instansi}` : ''}
           </p>
         </div>
 
         <div className="flex sm:flex-col items-baseline sm:items-end justify-between gap-1.5 shrink-0">
-          <p className="text-2xl font-semibold font-mono-num text-[#0A0A0A] dark:text-white leading-none">
+          <p className="text-2xl font-semibold font-mono-num text-[var(--text-primary)] leading-none">
             {timeString}
           </p>
           {todaySchedule.configured ? (
             todaySchedule.enabled ? (
-              <p className="text-xs font-mono-num text-neutral-500">
+              <p className="text-xs font-mono-num text-[var(--text-muted)]">
                 Jadwal {todaySchedule.dayName}: {todaySchedule.checkIn}–{todaySchedule.checkOut}
               </p>
             ) : (
-              <p className="text-xs text-neutral-500">{todaySchedule.dayName} · Libur</p>
+              <p className="text-xs text-[var(--text-muted)]">{todaySchedule.dayName} · Libur</p>
             )
           ) : (
             <button
               type="button"
               onClick={onNavigateToSchedule}
-              className="text-xs text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-white underline underline-offset-2 cursor-pointer"
+              className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] underline underline-offset-2 cursor-pointer"
             >
               Atur jadwal masuk KP
             </button>
@@ -207,7 +207,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Primary Attendance Workbench */}
-      <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden">
+      <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden">
         <AnimatePresence mode="wait">
           {activeSession ? (
             <motion.div
@@ -217,16 +217,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.14 }}
             >
-              <div className="px-5 py-4 bg-[#FAFAFA] dark:bg-[#141414] border-b border-[#EAEAEA] dark:border-[#1F1F1F] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="px-5 py-4 bg-[var(--bg-subtle)] border-b border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1 min-w-0">
-                  <div className="inline-flex items-center gap-2 text-xs font-medium text-[#0A0A0A] dark:text-white">
+                  <div className="inline-flex items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                     <span>
                       Sesi Aktif · Hari ke-{activeSession.dayNumber} ·{' '}
                       {getWorkModeShort(activeSession.workMode)}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-500 font-mono-num">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--text-muted)] font-mono-num">
                     <span>
                       Masuk {activeSession.checkInTime || '--:--'} ·{' '}
                       {formatDateID(activeSession.date)}
@@ -242,7 +242,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           onClick={() =>
                             onUpdateSessionCheckIn(activeSession, activeSessionSchedule.checkIn)
                           }
-                          className="font-sans text-[#0A0A0A] dark:text-white underline underline-offset-2 cursor-pointer"
+                          className="font-sans text-[var(--text-primary)] underline underline-offset-2 cursor-pointer"
                         >
                           Sesuaikan ke {activeSessionSchedule.checkIn}
                         </button>
@@ -251,10 +251,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
 
                 <div className="sm:text-right shrink-0">
-                  <p className="text-xl font-semibold font-mono-num text-[#0A0A0A] dark:text-white">
+                  <p className="text-xl font-semibold font-mono-num text-[var(--text-primary)]">
                     {formatDuration(activeElapsedMins)}
                   </p>
-                  <p className="text-[11px] font-mono-num text-neutral-500 mt-0.5">
+                  <p className="text-[11px] font-mono-num text-[var(--text-muted)] mt-0.5">
                     {activeSessionSchedule.enabled
                       ? `Jadwal ${activeSessionSchedule.checkIn}–${activeSessionSchedule.checkOut}`
                       : `Sekarang ${timeString}`}
@@ -267,11 +267,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="checkout-logbook"
-                      className="text-xs font-medium text-neutral-700 dark:text-neutral-300"
+                      className="text-xs font-medium text-[var(--text-secondary)]"
                     >
                       Logbook Aktivitas Hari Ini
                     </label>
-                    <span className="text-[11px] font-mono-num text-neutral-500">
+                    <span className="text-[11px] font-mono-num text-[var(--text-muted)]">
                       {checkoutNote.length}/{FIELD_LIMITS.NOTE_MAX}
                     </span>
                   </div>
@@ -282,12 +282,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     value={checkoutNote}
                     onChange={(e) => setCheckoutNote(e.target.value)}
                     placeholder="Catat pekerjaan atau progres KP yang diselesaikan hari ini..."
-                    className="w-full px-3 py-2.5 text-sm rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 resize-none transition-colors"
+                    className="w-full px-3 py-2.5 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] resize-none transition-colors"
                   />
                 </div>
 
-                <div className="pt-4 border-t border-[#EAEAEA] dark:border-[#1F1F1F] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+                <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
                     <label htmlFor="checkout-time-input" className="inline-flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5" />
                       <span>Jam pulang:</span>
@@ -297,7 +297,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="time"
                       value={checkoutTime}
                       onChange={(e) => setCheckoutTime(e.target.value)}
-                      className="h-9 px-2.5 text-xs rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white font-mono-num focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400"
+                      className="h-9 px-2.5 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num focus:outline-none focus:border-[var(--progress-fill)]"
                     />
                     {activeSessionSchedule.enabled && (
                       <button
@@ -305,8 +305,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         onClick={() => setCheckoutTime(activeSessionSchedule.checkOut)}
                         className={`px-2.5 h-7 rounded text-[11px] font-mono-num transition-colors cursor-pointer ${
                           checkoutTime === activeSessionSchedule.checkOut
-                            ? 'bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] font-medium'
-                            : 'bg-neutral-100 dark:bg-[#1A1A1A] text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
+                            ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-medium'
+                            : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         Jadwal {activeSessionSchedule.checkOut}
@@ -315,7 +315,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setCheckoutTime(getCurrentTimeHHMM())}
-                      className="px-2.5 h-7 rounded text-[11px] bg-neutral-100 dark:bg-[#1A1A1A] text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors cursor-pointer"
+                      className="px-2.5 h-7 rounded text-[11px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                     >
                       Sekarang
                     </button>
@@ -333,7 +333,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         locationLabel: activeSession.locationLabel || locationLabel,
                       })
                     }
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 h-9 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <LogOutIcon className="w-3.5 h-3.5" />
                     <span>{submitting ? 'Menyimpan...' : 'Selesai & Absen Pulang'}</span>
@@ -355,11 +355,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {/* Mode Kerja */}
                   <div>
                     <div className="h-5 flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                      <label className="text-xs font-medium text-[var(--text-secondary)]">
                         Mode Kerja
                       </label>
                     </div>
-                    <div className="h-10 grid grid-cols-3 gap-1 p-1 rounded-md bg-neutral-100 dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#242424]">
+                    <div className="h-10 grid grid-cols-3 gap-1 p-1 rounded-md bg-[var(--bg-input)] border border-[var(--border-input)]">
                       {WORK_MODES.map((m) => {
                         const selected = workMode === m;
                         return (
@@ -369,15 +369,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             onClick={() => setWorkMode(m)}
                             className={`relative h-full text-xs font-medium rounded transition-colors cursor-pointer ${
                               selected
-                                ? 'text-[#0A0A0A] dark:text-white'
-                                : 'text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-neutral-200'
+                                ? 'text-[var(--nav-active-text)]'
+                                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                             }`}
                           >
                             {selected && (
                               <motion.span
                                 layoutId="workmode-pill"
                                 transition={{ type: 'spring', stiffness: 480, damping: 38 }}
-                                className="absolute inset-0 rounded bg-white dark:bg-[#1E1E1E] border border-[#E5E5E5] dark:border-[#2E2E2E]"
+                                className="absolute inset-0 rounded bg-[var(--nav-active-bg)] border border-[var(--nav-active-border)]"
                                 aria-hidden="true"
                               />
                             )}
@@ -391,25 +391,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {/* Status Masuk */}
                   <div>
                     <div className="h-5 flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                      <label className="text-xs font-medium text-[var(--text-secondary)]">
                         Status Kehadiran
                       </label>
                     </div>
-                    <div className="h-10 grid grid-cols-2 gap-1 p-1 rounded-md bg-neutral-100 dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#242424]">
+                    <div className="h-10 grid grid-cols-2 gap-1 p-1 rounded-md bg-[var(--bg-input)] border border-[var(--border-input)]">
                       <button
                         type="button"
                         onClick={() => setQuickStatus('hadir')}
                         className={`relative h-full text-xs font-medium rounded transition-colors cursor-pointer ${
                           quickStatus === 'hadir'
-                            ? 'text-[#0A0A0A] dark:text-white'
-                            : 'text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-neutral-200'
+                            ? 'text-[var(--nav-active-text)]'
+                            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         {quickStatus === 'hadir' && (
                           <motion.span
                             layoutId="status-pill"
                             transition={{ type: 'spring', stiffness: 480, damping: 38 }}
-                            className="absolute inset-0 rounded bg-white dark:bg-[#1E1E1E] border border-[#E5E5E5] dark:border-[#2E2E2E]"
+                            className="absolute inset-0 rounded bg-[var(--nav-active-bg)] border border-[var(--nav-active-border)]"
                             aria-hidden="true"
                           />
                         )}
@@ -423,15 +423,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         onClick={() => setQuickStatus('terlambat')}
                         className={`relative h-full text-xs font-medium rounded transition-colors cursor-pointer ${
                           quickStatus === 'terlambat'
-                            ? 'text-[#0A0A0A] dark:text-white'
-                            : 'text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-neutral-200'
+                            ? 'text-[var(--nav-active-text)]'
+                            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         {quickStatus === 'terlambat' && (
                           <motion.span
                             layoutId="status-pill"
                             transition={{ type: 'spring', stiffness: 480, damping: 38 }}
-                            className="absolute inset-0 rounded bg-white dark:bg-[#1E1E1E] border border-[#E5E5E5] dark:border-[#2E2E2E]"
+                            className="absolute inset-0 rounded bg-[var(--nav-active-bg)] border border-[var(--nav-active-border)]"
                             aria-hidden="true"
                           />
                         )}
@@ -448,7 +448,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <div className="h-5 flex items-center justify-between gap-2 mb-1.5">
                       <label
                         htmlFor="quick-checkin-time"
-                        className="text-xs font-medium text-neutral-600 dark:text-neutral-400"
+                        className="text-xs font-medium text-[var(--text-secondary)]"
                       >
                         Jam Masuk
                       </label>
@@ -459,20 +459,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             onClick={() => setQuickCheckInTime(todaySchedule.checkIn)}
                             className={`font-mono-num cursor-pointer transition-colors ${
                               quickCheckInTime === todaySchedule.checkIn
-                                ? 'text-[#0A0A0A] dark:text-white font-medium'
-                                : 'text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-white'
+                                ? 'text-[var(--text-primary)] font-medium'
+                                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                             }`}
                           >
                             Jadwal ({todaySchedule.checkIn})
                           </button>
                         )}
                         {todaySchedule.enabled && (
-                          <span className="text-neutral-300 dark:text-neutral-700">·</span>
+                          <span className="text-[var(--border-input)]">·</span>
                         )}
                         <button
                           type="button"
                           onClick={() => setQuickCheckInTime(getCurrentTimeHHMM())}
-                          className="text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-white transition-colors cursor-pointer"
+                          className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                         >
                           Sekarang
                         </button>
@@ -483,14 +483,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="time"
                       value={quickCheckInTime}
                       onChange={(e) => setQuickCheckInTime(e.target.value)}
-                      className="w-full h-10 px-3 text-sm rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white font-mono-num focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400"
+                      className="w-full h-10 px-3 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num focus:outline-none focus:border-[var(--progress-fill)]"
                     />
                   </div>
 
                   {/* Lokasi GPS */}
                   <div>
                     <div className="h-5 flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                      <label className="text-xs font-medium text-[var(--text-secondary)]">
                         Lokasi GPS (Opsional)
                       </label>
                     </div>
@@ -498,7 +498,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="button"
                       onClick={captureGPS}
                       disabled={locLoading}
-                      className="w-full h-10 inline-flex items-center justify-center gap-2 px-3 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-[#FAFAFA] dark:bg-[#0A0A0A] text-neutral-600 dark:text-neutral-400 hover:text-[#0A0A0A] dark:hover:text-white hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors cursor-pointer"
+                      className="w-full h-10 inline-flex items-center justify-center gap-2 px-3 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-input)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--progress-fill)] transition-colors cursor-pointer"
                     >
                       <MapPin className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate font-mono-num">
@@ -514,11 +514,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
 
               {/* Action Footer Bar */}
-              <div className="px-5 py-3.5 bg-[#FAFAFA] dark:bg-[#0D0D0D] border-t border-[#EAEAEA] dark:border-[#1F1F1F] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="px-5 py-3.5 bg-[var(--bg-subtle)] border-t border-[var(--border-subtle)] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5">
                 <button
                   type="button"
                   onClick={onOpenManualAttendance}
-                  className="text-xs text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-white transition-colors py-1 text-center sm:text-left cursor-pointer"
+                  className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors py-1 text-center sm:text-left cursor-pointer"
                 >
                   Catat Izin / Sakit / Entri Manual
                 </button>
@@ -537,7 +537,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       locationLabel,
                     })
                   }
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 h-9 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>{submitting ? 'Mencatat...' : 'Absen Masuk'}</span>
@@ -549,58 +549,58 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </section>
 
       {/* Pixel-Perfect 1px Hairline Metric Grid (2x2 mobile, 4x1 desktop) */}
-      <section className="border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden bg-[#EAEAEA] dark:bg-[#222222] grid grid-cols-2 lg:grid-cols-4 gap-px">
-        <div className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
-          <p className="text-xs text-neutral-500">Kehadiran</p>
-          <p className="text-lg sm:text-xl font-semibold font-mono-num text-[#0A0A0A] dark:text-white">
+      <section className="border border-[var(--border-main)] rounded-lg overflow-hidden bg-[var(--border-main)] grid grid-cols-2 lg:grid-cols-4 gap-px">
+        <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
+          <p className="text-xs text-[var(--text-muted)]">Kehadiran</p>
+          <p className="text-lg sm:text-xl font-semibold font-mono-num text-[var(--text-primary)]">
             {summary.attendedDays}
-            <span className="text-sm font-normal text-neutral-500">/{summary.targetDays}</span>
+            <span className="text-sm font-normal text-[var(--text-muted)]">/{summary.targetDays}</span>
           </p>
-          <p className="text-[11px] text-neutral-500">Sisa {summary.remainingDays} hari</p>
+          <p className="text-[11px] text-[var(--text-muted)]">Sisa {summary.remainingDays} hari</p>
         </div>
 
-        <div className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
-          <p className="text-xs text-neutral-500">Total Jam</p>
-          <p className="text-lg sm:text-xl font-semibold font-mono-num text-[#0A0A0A] dark:text-white truncate">
+        <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
+          <p className="text-xs text-[var(--text-muted)]">Total Jam</p>
+          <p className="text-lg sm:text-xl font-semibold font-mono-num text-[var(--text-primary)] truncate">
             {formatDuration(summary.totalMinutes)}
           </p>
-          <p className="text-[11px] text-neutral-500 truncate">
+          <p className="text-[11px] text-[var(--text-muted)] truncate">
             WFO {summary.wfoDays} · WFH {summary.wfhDays} · Lap {summary.fieldDays}
           </p>
         </div>
 
-        <div className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
-          <p className="text-xs text-neutral-500">Rata-Rata / Hari</p>
-          <p className="text-lg sm:text-xl font-semibold font-mono-num text-[#0A0A0A] dark:text-white truncate">
+        <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
+          <p className="text-xs text-[var(--text-muted)]">Rata-Rata / Hari</p>
+          <p className="text-lg sm:text-xl font-semibold font-mono-num text-[var(--text-primary)] truncate">
             {summary.avgMinutesPerDay > 0 ? formatDuration(summary.avgMinutesPerDay) : '—'}
           </p>
-          <p className="text-[11px] text-neutral-500">
+          <p className="text-[11px] text-[var(--text-muted)]">
             Target {profile?.targetJamHarian || 8} jam/hari
           </p>
         </div>
 
-        <div className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
-          <p className="text-xs text-neutral-500">Terlambat &amp; Izin</p>
-          <p className="text-lg sm:text-xl font-semibold font-mono-num text-[#0A0A0A] dark:text-white">
+        <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
+          <p className="text-xs text-[var(--text-muted)]">Terlambat &amp; Izin</p>
+          <p className="text-lg sm:text-xl font-semibold font-mono-num text-[var(--text-primary)]">
             {summary.lateDays}
-            <span className="text-xs font-sans font-normal text-neutral-500 ml-1">telat</span>
+            <span className="text-xs font-sans font-normal text-[var(--text-muted)] ml-1">telat</span>
           </p>
-          <p className="text-[11px] text-neutral-500">{summary.leaveDays} hari izin/sakit</p>
+          <p className="text-[11px] text-[var(--text-muted)]">{summary.leaveDays} hari izin/sakit</p>
         </div>
       </section>
 
       {/* Two-Column Lower Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Recent Logs */}
-        <section className="lg:col-span-7 bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden">
-          <div className="h-11 px-5 border-b border-[#EAEAEA] dark:border-[#1F1F1F] flex items-center justify-between gap-3">
-            <h2 className="text-xs font-semibold text-[#0A0A0A] dark:text-white">
+        <section className="lg:col-span-7 bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden">
+          <div className="h-11 px-5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
+            <h2 className="text-xs font-semibold text-[var(--text-primary)]">
               Logbook Terbaru
             </h2>
             <button
               type="button"
               onClick={onNavigateToHistory}
-              className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
             >
               <span>Lihat semua</span>
               <ArrowRight className="w-3 h-3" />
@@ -608,43 +608,43 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {logs.length === 0 ? (
-            <div className="p-6 text-xs text-neutral-500 leading-relaxed">
-              Belum ada catatan absensi. Klik <strong className="text-[#0A0A0A] dark:text-white">Absen Masuk</strong> di atas untuk memulai.
+            <div className="p-6 text-xs text-[var(--text-muted)] leading-relaxed">
+              Belum ada catatan absensi. Klik <strong className="text-[var(--text-primary)]">Absen Masuk</strong> di atas untuk memulai.
             </div>
           ) : (
-            <div className="divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F]">
+            <div className="divide-y divide-[var(--border-subtle)]">
               {logs.slice(0, 6).map((log) => {
                 const st = getStatusMeta(log.status);
                 return (
                   <div
                     key={log.id}
-                    className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#FAFAFA] dark:hover:bg-[#151515] transition-colors"
+                    className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[var(--bg-hover)] transition-colors"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${st.dotClass}`} />
-                        <span className="font-mono-num font-medium text-[#0A0A0A] dark:text-[#EDEDED]">
+                        <span className="font-mono-num font-medium text-[var(--text-primary)]">
                           {getDayNameForDate(log.date)}, {formatDateID(log.date)}
                         </span>
-                        <span className="text-neutral-400 dark:text-neutral-600 font-mono-num">
+                        <span className="text-[var(--text-muted)] font-mono-num">
                           #{log.dayNumber}
                         </span>
-                        <span className="text-[11px] text-neutral-500">
+                        <span className="text-[11px] text-[var(--text-muted)]">
                           {getWorkModeShort(log.workMode)}
                         </span>
                         <span className={`text-[11px] ${st.textClass}`}>{st.label}</span>
                       </div>
-                      <p className="text-xs text-neutral-500 dark:text-neutral-400 line-clamp-1 pl-3.5">
+                      <p className="text-xs text-[var(--text-secondary)] line-clamp-1 pl-3.5">
                         {log.activityNote || 'Tanpa catatan aktivitas'}
                       </p>
                     </div>
-                    <div className="text-xs font-mono-num text-neutral-600 dark:text-neutral-400 shrink-0 pl-3.5 sm:pl-0">
+                    <div className="text-xs font-mono-num text-[var(--text-secondary)] shrink-0 pl-3.5 sm:pl-0">
                       {log.checkInTime ? (
                         <span>
                           {log.checkInTime}–{log.checkOutTime || '...'}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-neutral-500">
+                        <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
                           <Check className="w-3 h-3" /> Tercatat
                         </span>
                       )}
@@ -657,65 +657,63 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </section>
 
         {/* Internship & Schedule Info */}
-        <section className="lg:col-span-5 bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F]">
+        <section className="lg:col-span-5 bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden divide-y divide-[var(--border-subtle)]">
           <div>
-            <div className="h-11 px-5 border-b border-[#EAEAEA] dark:border-[#1F1F1F] flex items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold text-[#0A0A0A] dark:text-white">Info KP</h2>
+            <div className="h-11 px-5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+              <h2 className="text-xs font-semibold text-[var(--text-primary)]">Info KP</h2>
               <button
                 type="button"
                 onClick={onNavigateToProfile}
-                className="text-xs text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-white cursor-pointer"
+                className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 {profile?.instansi ? 'Ubah' : 'Lengkapi'}
               </button>
             </div>
 
             <div className="p-5 space-y-4">
+              <p className="text-xs font-medium text-[var(--text-primary)] text-center pb-3 border-b border-[var(--border-subtle)]">
+                {UNIVERSITY_NAME}
+              </p>
+
               <dl className="space-y-2 text-xs">
                 <div className="flex justify-between gap-3">
-                  <dt className="text-neutral-500 shrink-0">Instansi</dt>
-                  <dd className="text-[#0A0A0A] dark:text-[#EDEDED] font-medium truncate text-right">
+                  <dt className="text-[var(--text-muted)] shrink-0">Instansi</dt>
+                  <dd className="text-[var(--text-primary)] font-medium truncate text-right">
                     {profile?.instansi || 'Belum diisi'}
                   </dd>
                 </div>
                 {profile?.divisi && (
                   <div className="flex justify-between gap-3">
-                    <dt className="text-neutral-500 shrink-0">Divisi</dt>
-                    <dd className="text-[#0A0A0A] dark:text-[#EDEDED] truncate text-right">
+                    <dt className="text-[var(--text-muted)] shrink-0">Divisi</dt>
+                    <dd className="text-[var(--text-primary)] truncate text-right">
                       {profile.divisi}
                     </dd>
                   </div>
                 )}
                 {profile?.pembimbing && (
                   <div className="flex justify-between gap-3">
-                    <dt className="text-neutral-500 shrink-0">Pembimbing</dt>
-                    <dd className="text-[#0A0A0A] dark:text-[#EDEDED] truncate text-right">
+                    <dt className="text-[var(--text-muted)] shrink-0">Pembimbing</dt>
+                    <dd className="text-[var(--text-primary)] truncate text-right">
                       {profile.pembimbing}
                     </dd>
                   </div>
                 )}
-                <div className="flex items-start justify-between gap-4">
-                  <dt className="text-neutral-500 shrink-0">Kampus</dt>
-                  <dd className="text-neutral-600 dark:text-neutral-400 leading-snug text-right">
-                    {UNIVERSITY_NAME}
-                  </dd>
-                </div>
               </dl>
 
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] text-neutral-500">
+                <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
                   <span>Progres target</span>
-                  <span className="font-mono-num text-[#0A0A0A] dark:text-white">
+                  <span className="font-mono-num text-[var(--text-primary)]">
                     {summary.attendedDays}/{summary.targetDays} ({summary.progressPct}%)
                   </span>
                 </div>
-                <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-[#222222] overflow-hidden">
+                <div className="h-1.5 w-full rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                   <motion.div
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: summary.progressPct / 100 }}
                     transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                     style={{ transformOrigin: 'left' }}
-                    className="h-full w-full bg-[#0A0A0A] dark:bg-white"
+                    className="h-full w-full bg-[var(--progress-fill)]"
                   />
                 </div>
               </div>
@@ -724,20 +722,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <div className="p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold text-[#0A0A0A] dark:text-white">
+              <h2 className="text-xs font-semibold text-[var(--text-primary)]">
                 Jadwal Masuk KP
               </h2>
               <button
                 type="button"
                 onClick={onNavigateToSchedule}
-                className="text-xs text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-white cursor-pointer"
+                className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 {scheduleGroups.length > 0 ? 'Ubah' : 'Atur'}
               </button>
             </div>
 
             {scheduleGroups.length === 0 ? (
-              <p className="text-xs text-neutral-500 leading-relaxed">
+              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                 Jadwal belum diatur. Buat jadwal kerja sendiri agar jam masuk &amp; pulang terisi
                 otomatis.
               </p>
@@ -753,13 +751,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <span
                         className={
                           isToday
-                            ? 'text-[#0A0A0A] dark:text-white font-medium'
-                            : 'text-neutral-500'
+                            ? 'text-[var(--text-primary)] font-medium'
+                            : 'text-[var(--text-muted)]'
                         }
                       >
                         {item.daysLabel}
                       </span>
-                      <span className="font-mono-num text-[#0A0A0A] dark:text-[#EDEDED]">
+                      <span className="font-mono-num text-[var(--text-primary)]">
                         {item.checkIn} – {item.checkOut}
                       </span>
                     </div>

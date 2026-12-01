@@ -15,7 +15,7 @@ const OPTIONS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: 'light', label: 'Mode Terang', icon: Sun },
-  { id: 'system', label: 'Ikuti Sistem', icon: Monitor },
+  { id: 'system', label: 'Mode Sistem', icon: Monitor },
   { id: 'dark', label: 'Mode Gelap', icon: Moon },
 ];
 
@@ -28,7 +28,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
     <div
       role="radiogroup"
       aria-label="Pilih tema tampilan"
-      className="inline-flex items-center p-0.5 rounded-md bg-neutral-100 dark:bg-[#161616] border border-[#EAEAEA] dark:border-[#242424] shrink-0"
+      className="inline-flex items-center p-0.5 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-main)] shrink-0"
     >
       {OPTIONS.map((opt) => {
         const Icon = opt.icon;
@@ -44,15 +44,15 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
             onClick={() => onChange(opt.id)}
             className={`relative w-7 h-7 rounded inline-flex items-center justify-center transition-colors cursor-pointer ${
               selected
-                ? 'text-[#0A0A0A] dark:text-white'
-                : 'text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-neutral-200'
+                ? 'text-[var(--nav-active-text)]'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
             {selected && (
               <motion.span
                 layoutId={layoutId}
                 transition={{ type: 'spring', stiffness: 480, damping: 38 }}
-                className="absolute inset-0 rounded bg-white dark:bg-[#242424] border border-[#E5E5E5] dark:border-[#333333]"
+                className="absolute inset-0 rounded bg-[var(--bg-surface)] border border-[var(--border-input)]"
                 aria-hidden="true"
               />
             )}

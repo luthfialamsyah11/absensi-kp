@@ -42,7 +42,7 @@ interface AttendanceModalProps {
 }
 
 const INPUT_CLASS =
-  'w-full h-9 px-3 text-sm rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 transition-colors';
+  'w-full h-9 px-3 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
 
 export const AttendanceModal: React.FC<AttendanceModalProps> = ({
   isOpen,
@@ -182,12 +182,12 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: 4 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-lg bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#262626] rounded-lg overflow-hidden max-h-[90vh] flex flex-col"
+            className="w-full max-w-lg bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden max-h-[90vh] flex flex-col"
           >
-            <div className="px-5 py-3.5 border-b border-[#EAEAEA] dark:border-[#222222] flex items-center justify-between shrink-0">
+            <div className="px-5 py-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between shrink-0">
               <h2
                 id="attendance-modal-title"
-                className="text-sm font-semibold text-[#0A0A0A] dark:text-white"
+                className="text-sm font-semibold text-[var(--text-primary)]"
               >
                 {editingLog ? 'Ubah Catatan Absensi' : 'Catat Absensi Manual'}
               </h2>
@@ -195,7 +195,7 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup"
-                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-neutral-500 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-[#1D1D1D] transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -254,8 +254,8 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                           onClick={() => setStatus(st)}
                           className={`h-8 px-2.5 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
                             selected
-                              ? 'bg-[#0A0A0A] dark:bg-white border-[#0A0A0A] dark:border-white text-white dark:text-[#0A0A0A]'
-                              : 'bg-[#FAFAFA] dark:bg-[#0A0A0A] border-[#E5E5E5] dark:border-[#262626] text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
+                              ? 'bg-[var(--btn-primary-bg)] border-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                              : 'bg-[var(--bg-input)] border-[var(--border-input)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                           }`}
                         >
                           {meta.label}
@@ -277,8 +277,8 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                           onClick={() => setWorkMode(m)}
                           className={`h-8 px-2 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
                             selected
-                              ? 'bg-[#0A0A0A] dark:bg-white border-[#0A0A0A] dark:border-white text-white dark:text-[#0A0A0A]'
-                              : 'bg-[#FAFAFA] dark:bg-[#0A0A0A] border-[#E5E5E5] dark:border-[#262626] text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
+                              ? 'bg-[var(--btn-primary-bg)] border-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                              : 'bg-[var(--bg-input)] border-[var(--border-input)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                           }`}
                         >
                           {getWorkModeShort(m)}
@@ -371,7 +371,7 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                       ? 'Tuliskan alasan izin atau keterangan sakit...'
                       : 'Catat pekerjaan atau progres KP hari ini...'
                   }
-                  className="w-full px-3 py-2 text-sm rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 resize-none"
+                  className="w-full px-3 py-2 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
                 />
               </div>
 
@@ -400,18 +400,18 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                 </div>
               )}
 
-              <div className="pt-3.5 border-t border-[#EAEAEA] dark:border-[#222222] grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2">
+              <div className="pt-3.5 border-t border-[var(--border-subtle)] grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 h-9 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-white dark:bg-transparent text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-[#191919] transition-colors cursor-pointer"
+                  className="px-4 h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 h-9 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] disabled:opacity-60 transition-colors cursor-pointer"
+                  className="px-4 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] disabled:opacity-60 transition-colors cursor-pointer"
                 >
                   {saving ? 'Menyimpan...' : editingLog ? 'Simpan Perubahan' : 'Simpan Absen'}
                 </button>

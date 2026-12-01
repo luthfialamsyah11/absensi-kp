@@ -50,13 +50,13 @@ export const AppShell: React.FC<AppShellProps> = ({
   const initials = getUserInitials(userName);
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-[#EDEDED] flex">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-white dark:bg-[#0D0D0D] border-r border-[#EAEAEA] dark:border-[#1F1F1F] no-print">
+      <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-[var(--bg-sidebar)] border-r border-[var(--border-subtle)] no-print">
         {/* Brand Header */}
-        <div className="h-14 px-4 flex items-center gap-2.5 border-b border-[#EAEAEA] dark:border-[#1F1F1F] shrink-0">
+        <div className="h-14 px-4 flex items-center gap-2.5 border-b border-[var(--border-subtle)] shrink-0">
           <BrandLogo className="w-7 h-7" />
-          <span className="text-sm font-semibold tracking-tight text-[#0A0A0A] dark:text-white truncate">
+          <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)] truncate">
             Absensi KP
           </span>
         </div>
@@ -74,20 +74,20 @@ export const AppShell: React.FC<AppShellProps> = ({
                 onClick={() => onSelectTab(item.id)}
                 className={`relative w-full h-9 flex items-center justify-between gap-2.5 px-3 rounded-md text-[13px] transition-colors whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'text-[#0A0A0A] dark:text-white font-medium'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-[#0A0A0A] dark:hover:text-white hover:bg-neutral-100/70 dark:hover:bg-[#151515]'
+                    ? 'text-[var(--nav-active-text)] font-medium'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="sidebar-active-pill"
                     transition={{ type: 'spring', stiffness: 480, damping: 38 }}
-                    className="absolute inset-0 rounded-md bg-neutral-100 dark:bg-[#191919] border border-[#E5E5E5] dark:border-[#262626]"
+                    className="absolute inset-0 rounded-md bg-[var(--nav-active-bg)] border border-[var(--nav-active-border)]"
                     aria-hidden="true"
                   />
                 )}
                 <span className="relative z-10 flex items-center gap-2.5 min-w-0">
-                  <Icon className="w-4 h-4 shrink-0 opacity-85" />
+                  <Icon className="w-4 h-4 shrink-0 opacity-90" />
                   <span className="truncate">{item.label}</span>
                 </span>
                 {item.id === 'beranda' && hasActiveSession && (
@@ -102,27 +102,27 @@ export const AppShell: React.FC<AppShellProps> = ({
         </nav>
 
         {/* Account Footer */}
-        <div className="p-3 border-t border-[#EAEAEA] dark:border-[#1F1F1F] space-y-1.5 shrink-0">
+        <div className="p-3 border-t border-[var(--border-subtle)] space-y-1.5 shrink-0">
           <button
             type="button"
             onClick={() => onSelectTab('profil')}
-            className="w-full flex items-center gap-2.5 px-2 py-2 rounded-md hover:bg-neutral-100 dark:hover:bg-[#161616] transition-colors text-left min-w-0 cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-2 py-2 rounded-md hover:bg-[var(--bg-hover)] transition-colors text-left min-w-0 cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-full bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] text-xs font-semibold tracking-tight flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[var(--avatar-bg)] text-[var(--avatar-text)] text-xs font-semibold tracking-tight flex items-center justify-center shrink-0">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-[#0A0A0A] dark:text-white truncate">
+              <p className="text-xs font-medium text-[var(--text-primary)] truncate">
                 {userName}
               </p>
-              <p className="text-[11px] text-neutral-500 truncate">UBP Karawang</p>
+              <p className="text-[11px] text-[var(--text-muted)] truncate">UBP Karawang</p>
             </div>
           </button>
 
           <button
             type="button"
             onClick={onSignOut}
-            className="w-full h-8 flex items-center gap-2.5 px-2.5 text-xs font-medium text-neutral-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-md transition-colors cursor-pointer"
+            className="w-full h-8 flex items-center gap-2.5 px-2.5 text-xs font-medium text-[var(--text-muted)] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-md transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
             <span>Keluar Akun</span>
@@ -133,14 +133,14 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Clean Top Bar */}
-        <header className="h-14 bg-[#FAFAFA]/92 dark:bg-[#0A0A0A]/92 backdrop-blur-sm border-b border-[#EAEAEA] dark:border-[#1F1F1F] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 no-print">
+        <header className="h-14 bg-[var(--bg-canvas)]/92 backdrop-blur-sm border-b border-[var(--border-subtle)] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 no-print">
           <div className="flex items-center gap-2 min-w-0">
             <BrandLogo className="w-6 h-6 lg:hidden" />
-            <span className="text-xs text-neutral-500 hidden lg:inline whitespace-nowrap">
+            <span className="text-xs text-[var(--text-muted)] hidden lg:inline whitespace-nowrap">
               Absensi KP
             </span>
-            <span className="text-neutral-300 dark:text-neutral-700 hidden lg:inline">/</span>
-            <span className="text-sm font-medium text-[#0A0A0A] dark:text-white truncate">
+            <span className="text-[var(--border-input)] hidden lg:inline">/</span>
+            <span className="text-sm font-medium text-[var(--text-primary)] truncate">
               <span className="sm:hidden">{currentItem.shortLabel}</span>
               <span className="hidden sm:inline">{currentItem.label}</span>
             </span>
@@ -169,7 +169,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Mobile Bottom Navigation */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-[#0D0D0D]/95 backdrop-blur-md border-t border-[#EAEAEA] dark:border-[#1F1F1F] z-30 grid grid-cols-5 h-16 pb-[env(safe-area-inset-bottom)] no-print"
+        className="lg:hidden fixed bottom-0 inset-x-0 bg-[var(--bg-sidebar)]/95 backdrop-blur-md border-t border-[var(--border-subtle)] z-30 grid grid-cols-5 h-16 pb-[env(safe-area-inset-bottom)] no-print"
         aria-label="Navigasi seluler"
       >
         {NAV_ITEMS.map((item) => {
@@ -183,15 +183,15 @@ export const AppShell: React.FC<AppShellProps> = ({
               onClick={() => onSelectTab(item.id)}
               className={`relative flex flex-col items-center justify-center gap-1 px-1 text-[10px] transition-colors cursor-pointer min-w-0 ${
                 isActive
-                  ? 'text-[#0A0A0A] dark:text-white font-medium'
-                  : 'text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-neutral-300'
+                  ? 'text-[var(--nav-active-text)] font-medium'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               {isActive && (
                 <motion.span
                   layoutId="mobile-active-line"
                   transition={{ type: 'spring', stiffness: 480, damping: 38 }}
-                  className="absolute top-0 inset-x-5 h-[2px] bg-[#0A0A0A] dark:bg-white"
+                  className="absolute top-0 inset-x-5 h-[2px] bg-[var(--nav-active-text)]"
                   aria-hidden="true"
                 />
               )}

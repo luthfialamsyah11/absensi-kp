@@ -116,22 +116,20 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const applyTheme = () => {
-      const useDark = theme === 'dark' || (theme === 'system' && media.matches);
-      document.documentElement.classList.toggle('dark', useDark);
-    };
+    const root = document.documentElement;
+    if (theme === 'light') {
+      root.classList.remove('dark', 'theme-system');
+    } else if (theme === 'dark') {
+      root.classList.add('dark');
+      root.classList.remove('theme-system');
+    } else {
+      root.classList.add('dark', 'theme-system');
+    }
 
-    applyTheme();
     try {
       window.localStorage.setItem('absensi-kp-theme', theme);
     } catch {
       // ignore storage errors
-    }
-
-    if (theme === 'system') {
-      media.addEventListener('change', applyTheme);
-      return () => media.removeEventListener('change', applyTheme);
     }
   }, [theme]);
 
@@ -851,9 +849,9 @@ function AppContent() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-[#EDEDED] flex items-center justify-center p-6">
-        <div className="flex items-center gap-2.5 text-xs text-neutral-500">
-          <div className="w-4 h-4 rounded-full border-[1.5px] border-neutral-300 dark:border-neutral-700 border-t-neutral-900 dark:border-t-white animate-spin" />
+      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex items-center justify-center p-6">
+        <div className="flex items-center gap-2.5 text-xs text-[var(--text-muted)]">
+          <div className="w-4 h-4 rounded-full border-[1.5px] border-[var(--border-input)] border-t-[var(--progress-fill)] animate-spin" />
           <span>Memuat Absensi KP...</span>
         </div>
       </div>

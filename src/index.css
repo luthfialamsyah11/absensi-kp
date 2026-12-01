@@ -5,6 +5,100 @@
   :root {
     --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Light Mode (Crisp White) */
+    --bg-canvas: #fafafa;
+    --bg-sidebar: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f5f5f5;
+    --bg-input: #fafafa;
+    --bg-hover: #f5f5f5;
+    --border-main: #eaeaea;
+    --border-subtle: #eaeaea;
+    --border-input: #e5e5e5;
+    --text-primary: #0a0a0a;
+    --text-secondary: #52525b;
+    --text-muted: #71717a;
+
+    --nav-active-bg: #f4f4f5;
+    --nav-active-border: #e5e5e5;
+    --nav-active-text: #0a0a0a;
+
+    --btn-primary-bg: #0a0a0a;
+    --btn-primary-hover: #262626;
+    --btn-primary-text: #ffffff;
+
+    --avatar-bg: #0a0a0a;
+    --avatar-text: #ffffff;
+    --progress-fill: #0a0a0a;
+    --switch-on-bg: #0a0a0a;
+    --switch-on-knob: #ffffff;
+  }
+
+  /* Dark Mode (Pure Monochrome Black - Vercel / Linear) */
+  html.dark {
+    color-scheme: dark;
+    scrollbar-color: #2e2e2e #0a0a0a;
+
+    --bg-canvas: #0a0a0a;
+    --bg-sidebar: #0d0d0d;
+    --bg-surface: #111111;
+    --bg-subtle: #151515;
+    --bg-input: #0a0a0a;
+    --bg-hover: #171717;
+    --border-main: #222222;
+    --border-subtle: #1f1f1f;
+    --border-input: #262626;
+    --text-primary: #ededed;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+
+    --nav-active-bg: #191919;
+    --nav-active-border: #262626;
+    --nav-active-text: #ffffff;
+
+    --btn-primary-bg: #ffffff;
+    --btn-primary-hover: #e5e5e5;
+    --btn-primary-text: #0a0a0a;
+
+    --avatar-bg: #ffffff;
+    --avatar-text: #0a0a0a;
+    --progress-fill: #ffffff;
+    --switch-on-bg: #ffffff;
+    --switch-on-knob: #0a0a0a;
+  }
+
+  /* System Mode (Midnight Slate Navy - KUROBE Style) */
+  html.dark.theme-system {
+    color-scheme: dark;
+    scrollbar-color: #263554 #0b0f1a;
+
+    --bg-canvas: #0b0f1a;
+    --bg-sidebar: #0e1525;
+    --bg-surface: #111a2c;
+    --bg-subtle: #152036;
+    --bg-input: #0d1424;
+    --bg-hover: #17233b;
+    --border-main: #1e2d4a;
+    --border-subtle: #192640;
+    --border-input: #243556;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --nav-active-bg: rgba(37, 99, 235, 0.16);
+    --nav-active-border: rgba(59, 130, 246, 0.3);
+    --nav-active-text: #60a5fa;
+
+    --btn-primary-bg: #2563eb;
+    --btn-primary-hover: #1d4ed8;
+    --btn-primary-text: #ffffff;
+
+    --avatar-bg: #3b6298;
+    --avatar-text: #ffffff;
+    --progress-fill: #3b82f6;
+    --switch-on-bg: #2563eb;
+    --switch-on-knob: #ffffff;
   }
 
   html {
@@ -12,11 +106,6 @@
     color-scheme: light;
     scrollbar-width: thin;
     scrollbar-color: #d4d4d8 #fafafa;
-  }
-
-  html.dark {
-    color-scheme: dark;
-    scrollbar-color: #2e2e2e #0a0a0a;
   }
 
   h1, h2, h3, h4 {
@@ -29,12 +118,8 @@
   }
 
   :focus-visible {
-    outline: 1.5px solid #0a0a0a;
+    outline: 1.5px solid var(--progress-fill);
     outline-offset: 2px;
-  }
-
-  html.dark :focus-visible {
-    outline-color: #ffffff;
   }
 }
 

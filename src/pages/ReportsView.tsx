@@ -248,10 +248,10 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
       <div className={showPrintPreview ? 'space-y-5 no-print' : 'space-y-5'}>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 no-print">
           <div>
-            <h1 className="text-xl font-semibold text-[#0A0A0A] dark:text-white">
+            <h1 className="text-xl font-semibold text-[var(--text-primary)]">
               Rekap &amp; Ekspor Laporan
             </h1>
-            <p className="text-xs text-neutral-500 mt-0.5">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Unduh CSV atau buka pratinjau cetak laporan resmi ukuran A4.
             </p>
           </div>
@@ -259,7 +259,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
             <button
               type="button"
               onClick={() => setShowPrintPreview(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-white dark:bg-[#111111] text-[#0A0A0A] dark:text-[#EDEDED] hover:bg-neutral-50 dark:hover:bg-[#1A1A1A] transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors whitespace-nowrap cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5 shrink-0" />
               <span>Pratinjau Cetak</span>
@@ -268,7 +268,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
               type="button"
               onClick={handleDownloadCsv}
               disabled={logs.length === 0}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] disabled:opacity-50 text-white dark:text-[#0A0A0A] transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] disabled:opacity-50 text-[var(--btn-primary-text)] transition-colors whitespace-nowrap cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
               <span>Unduh CSV</span>
@@ -277,53 +277,53 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
         </div>
 
         {/* Pixel-Perfect 1px Hairline Summary Grid */}
-        <div className="border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden bg-[#EAEAEA] dark:bg-[#222222] grid grid-cols-2 lg:grid-cols-4 gap-px print-only-light">
-          <div className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
-            <p className="text-xs text-neutral-500">Hadir / Target</p>
-            <p className="text-lg font-semibold font-mono-num text-[#0A0A0A] dark:text-white print:text-black">
+        <div className="border border-[var(--border-main)] rounded-lg overflow-hidden bg-[var(--border-main)] grid grid-cols-2 lg:grid-cols-4 gap-px print-only-light">
+          <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
+            <p className="text-xs text-[var(--text-muted)]">Hadir / Target</p>
+            <p className="text-lg font-semibold font-mono-num text-[var(--text-primary)] print:text-black">
               {summary.attendedDays}/{summary.targetDays}
-              <span className="text-xs font-sans font-normal text-neutral-500 ml-1">hari</span>
+              <span className="text-xs font-sans font-normal text-[var(--text-muted)] ml-1">hari</span>
             </p>
           </div>
-          <div className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
-            <p className="text-xs text-neutral-500">Total Jam</p>
-            <p className="text-lg font-semibold font-mono-num text-[#0A0A0A] dark:text-white print:text-black truncate">
+          <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
+            <p className="text-xs text-[var(--text-muted)]">Total Jam</p>
+            <p className="text-lg font-semibold font-mono-num text-[var(--text-primary)] print:text-black truncate">
               {formatDuration(summary.totalMinutes)}
             </p>
           </div>
-          <div className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
-            <p className="text-xs text-neutral-500">Sebaran Mode</p>
-            <p className="text-sm font-medium font-mono-num text-[#0A0A0A] dark:text-white print:text-black pt-1 truncate">
+          <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
+            <p className="text-xs text-[var(--text-muted)]">Sebaran Mode</p>
+            <p className="text-sm font-medium font-mono-num text-[var(--text-primary)] print:text-black pt-1 truncate">
               WFO {summary.wfoDays} · WFH {summary.wfhDays} · Lap {summary.fieldDays}
             </p>
           </div>
-          <div className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
-            <p className="text-xs text-neutral-500">Telat / Izin</p>
-            <p className="text-sm font-medium font-mono-num text-[#0A0A0A] dark:text-white print:text-black pt-1 truncate">
+          <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
+            <p className="text-xs text-[var(--text-muted)]">Telat / Izin</p>
+            <p className="text-sm font-medium font-mono-num text-[var(--text-primary)] print:text-black pt-1 truncate">
               {summary.lateDays} telat · {summary.leaveDays} izin
             </p>
           </div>
         </div>
 
         {/* Table */}
-        <div className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden print-only-light">
-          <div className="md:hidden print:hidden divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F]">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden print-only-light">
+          <div className="md:hidden print:hidden divide-y divide-[var(--border-subtle)]">
             {logs.length === 0 ? (
-              <div className="py-10 px-4 text-center text-xs text-neutral-500">
+              <div className="py-10 px-4 text-center text-xs text-[var(--text-muted)]">
                 Belum ada riwayat absensi KP untuk dirangkum.
               </div>
             ) : (
               logs.map((log) => (
                 <div key={log.id} className="p-4 space-y-1">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-mono-num text-xs font-medium text-[#0A0A0A] dark:text-white">
+                    <span className="font-mono-num text-xs font-medium text-[var(--text-primary)]">
                       {getDayNameForDate(log.date)}, {formatDateID(log.date)} · #{log.dayNumber}
                     </span>
                     <span className={`text-xs ${getStatusMeta(log.status).textClass}`}>
                       {getStatusMeta(log.status).label}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono-num text-neutral-500">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono-num text-[var(--text-muted)]">
                     <span>
                       {getWorkModeShort(log.workMode)} ·{' '}
                       {log.checkInTime ? `${log.checkInTime}–${log.checkOutTime || '...'}` : '—'}
@@ -333,7 +333,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                     </span>
                   </div>
                   {log.activityNote && (
-                    <p className="text-xs text-neutral-600 dark:text-neutral-400 pt-0.5">
+                    <p className="text-xs text-[var(--text-secondary)] pt-0.5">
                       {log.activityNote}
                     </p>
                   )}
@@ -345,7 +345,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
           <div className="hidden md:block print:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#EAEAEA] dark:border-[#1F1F1F] bg-[#FAFAFA] dark:bg-[#141414] print:bg-neutral-100 text-[11px] font-medium text-neutral-500 print:text-neutral-700">
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] print:bg-neutral-100 text-[11px] font-medium text-[var(--text-muted)] print:text-neutral-700">
                   <th className="py-2.5 px-4">Tanggal</th>
                   <th className="py-2.5 px-4">Hari</th>
                   <th className="py-2.5 px-4">Mode</th>
@@ -355,10 +355,10 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                   <th className="py-2.5 px-4">Catatan Aktivitas</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F] text-xs">
+              <tbody className="divide-y divide-[var(--border-subtle)] text-xs">
                 {logs.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-10 px-4 text-center text-neutral-500">
+                    <td colSpan={7} className="py-10 px-4 text-center text-[var(--text-muted)]">
                       Belum ada riwayat absensi KP untuk dirangkum.
                     </td>
                   </tr>
@@ -366,15 +366,15 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                   logs.map((log) => (
                     <tr
                       key={log.id}
-                      className="hover:bg-[#FAFAFA] dark:hover:bg-[#151515] transition-colors"
+                      className="hover:bg-[var(--bg-hover)] transition-colors"
                     >
-                      <td className="py-2.5 px-4 font-mono-num whitespace-nowrap font-medium text-[#0A0A0A] dark:text-[#EDEDED]">
+                      <td className="py-2.5 px-4 font-mono-num whitespace-nowrap font-medium text-[var(--text-primary)]">
                         {getDayNameForDate(log.date)}, {formatDateID(log.date)}
                       </td>
-                      <td className="py-2.5 px-4 font-mono-num whitespace-nowrap text-neutral-500">
+                      <td className="py-2.5 px-4 font-mono-num whitespace-nowrap text-[var(--text-muted)]">
                         #{log.dayNumber}
                       </td>
-                      <td className="py-2.5 px-4 whitespace-nowrap text-neutral-600 dark:text-neutral-400">
+                      <td className="py-2.5 px-4 whitespace-nowrap text-[var(--text-secondary)]">
                         {getWorkModeShort(log.workMode)}
                       </td>
                       <td className="py-2.5 px-4 whitespace-nowrap">
@@ -382,13 +382,13 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                           {getStatusMeta(log.status).label}
                         </span>
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono-num whitespace-nowrap text-[#0A0A0A] dark:text-[#EDEDED]">
+                      <td className="py-2.5 px-4 text-right font-mono-num whitespace-nowrap text-[var(--text-primary)]">
                         {log.checkInTime ? `${log.checkInTime}–${log.checkOutTime || '...'}` : '—'}
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono-num whitespace-nowrap text-neutral-500">
+                      <td className="py-2.5 px-4 text-right font-mono-num whitespace-nowrap text-[var(--text-muted)]">
                         {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
                       </td>
-                      <td className="py-2.5 px-4 text-neutral-600 dark:text-neutral-400">
+                      <td className="py-2.5 px-4 text-[var(--text-secondary)]">
                         {log.activityNote || '—'}
                       </td>
                     </tr>
@@ -417,12 +417,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
               transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
               className="max-w-4xl mx-auto space-y-4 print:max-w-none"
             >
-              <div className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#262626] rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+              <div className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
                     Pratinjau Cetak Laporan KP
                   </p>
-                  <p className="text-xs text-neutral-500 mt-0.5">
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
                     Cetak langsung ke PDF atau unduh berkas HTML siap cetak.
                   </p>
                 </div>
@@ -430,7 +430,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                   <button
                     type="button"
                     onClick={handleDownloadPrintableHtml}
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] transition-colors whitespace-nowrap cursor-pointer"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5 shrink-0" />
                     <span>Unduh HTML</span>
@@ -438,7 +438,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white hover:bg-neutral-50 dark:hover:bg-[#1A1A1A] transition-colors whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md border border-[var(--border-input)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5 shrink-0" />
                     <span>Print / PDF</span>
@@ -446,7 +446,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                   <button
                     type="button"
                     onClick={() => setShowPrintPreview(false)}
-                    className="inline-flex items-center justify-center gap-1 px-2.5 h-8 text-xs text-neutral-500 hover:text-black dark:hover:text-white cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1 px-2.5 h-8 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                     aria-label="Tutup pratinjau cetak"
                   >
                     <X className="w-4 h-4" />

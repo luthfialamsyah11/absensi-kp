@@ -28,7 +28,7 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onDismis
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-auto flex items-start justify-between gap-3 px-3.5 py-2.5 rounded-md border border-[#EAEAEA] dark:border-[#262626] bg-white dark:bg-[#141414] text-[#0A0A0A] dark:text-[#EDEDED] text-xs shadow-lg"
+            className="pointer-events-auto flex items-start justify-between gap-3 px-3.5 py-2.5 rounded-md border border-[var(--border-main)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs shadow-lg"
           >
             <div className="flex items-start gap-2">
               {toast.type === 'success' ? (

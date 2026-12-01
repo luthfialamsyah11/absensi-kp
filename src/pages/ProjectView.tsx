@@ -56,10 +56,10 @@ const STAGE_SUGGESTIONS = [
 ];
 
 const INPUT_CLASS =
-  'w-full h-9 px-3 text-sm rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 transition-colors';
+  'w-full h-9 px-3 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
 
 const SMALL_INPUT_CLASS =
-  'h-8 px-2.5 text-xs rounded-md bg-white dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 transition-colors';
+  'h-8 px-2.5 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
 
 function makeId(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
@@ -473,10 +473,10 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
       <form onSubmit={handleSaveSubmit} className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold text-[#0A0A0A] dark:text-white">
+            <h1 className="text-xl font-semibold text-[var(--text-primary)]">
               {project ? 'Edit Proyek KP' : 'Buat Proyek KP Baru'}
             </h1>
-            <p className="text-xs text-neutral-500 mt-0.5">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Tersimpan pribadi khusus untuk akun Google Anda.
             </p>
           </div>
@@ -484,14 +484,14 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             <button
               type="button"
               onClick={cancelEdit}
-              className="px-3.5 h-9 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-white dark:bg-[#111111] text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white cursor-pointer"
+              className="px-3.5 h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 h-9 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] disabled:opacity-60 text-white dark:text-[#0A0A0A] cursor-pointer"
+              className="px-4 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] disabled:opacity-60 text-[var(--btn-primary-text)] cursor-pointer"
             >
               {saving ? 'Menyimpan...' : 'Simpan Proyek'}
             </button>
@@ -505,16 +505,16 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         )}
 
         {/* Section 1: Basic Info */}
-        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-4">
-          <div className="border-b border-[#EAEAEA] dark:border-[#1F1F1F] pb-3">
-            <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-5 space-y-4">
+          <div className="border-b border-[var(--border-subtle)] pb-3">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               1. Informasi Proyek
             </h2>
           </div>
 
           <div className="space-y-3.5">
             <div>
-              <label className="block text-xs text-neutral-500 mb-1.5">
+              <label className="block text-xs text-[var(--text-muted)] mb-1.5">
                 Judul Proyek <span className="text-red-500">*</span>
               </label>
               <input
@@ -529,7 +529,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs text-neutral-500 mb-1.5">
+              <label className="block text-xs text-[var(--text-muted)] mb-1.5">
                 Deskripsi Singkat <span className="text-red-500">*</span>
               </label>
               <textarea
@@ -539,13 +539,13 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                 value={draft.description}
                 onChange={(e) => setDraft((p) => ({ ...p, description: e.target.value }))}
                 placeholder="Jelaskan tujuan dan ruang lingkup proyek KP Anda..."
-                className="w-full px-3 py-2 text-sm rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 resize-none"
+                className="w-full px-3 py-2 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs text-neutral-500 mb-1.5">Tahap Saat Ini</label>
+                <label className="block text-xs text-[var(--text-muted)] mb-1.5">Tahap Saat Ini</label>
                 <input
                   type="text"
                   list="stage-suggestions"
@@ -563,7 +563,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-neutral-500 mb-1.5">
+                <label className="block text-xs text-[var(--text-muted)] mb-1.5">
                   Catatan Tahap (Opsional)
                 </label>
                 <input
@@ -578,7 +578,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs text-neutral-500 mb-1.5">
+              <label className="block text-xs text-[var(--text-muted)] mb-1.5">
                 Link Repository / Demo (Opsional)
               </label>
               <input
@@ -594,20 +594,20 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         </section>
 
         {/* Section 2: Tech Stack */}
-        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EAEAEA] dark:border-[#1F1F1F] pb-3">
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
             <div>
-              <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 2. Teknologi / Stack (Opsional)
               </h2>
-              <p className="text-xs text-neutral-500 mt-0.5">
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
                 Backend, Frontend, Mobile, Database, atau Tools yang digunakan.
               </p>
             </div>
             <button
               type="button"
               onClick={addStackGroup}
-              className="inline-flex items-center justify-center gap-1 px-3 h-8 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-[#EDEDED] hover:bg-neutral-50 dark:hover:bg-[#1A1A1A] shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 px-3 h-8 text-xs font-medium rounded-md border border-[var(--border-input)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Tambah Bagian</span>
@@ -615,13 +615,13 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           </div>
 
           {draft.techStacks.length === 0 ? (
-            <p className="text-xs text-neutral-500">Belum ada bagian teknologi.</p>
+            <p className="text-xs text-[var(--text-muted)]">Belum ada bagian teknologi.</p>
           ) : (
             <div className="space-y-3">
               {draft.techStacks.map((stack) => (
                 <div
                   key={stack.id}
-                  className="p-3.5 rounded-md bg-[#FAFAFA] dark:bg-[#141414] border border-[#EAEAEA] dark:border-[#222222] space-y-3"
+                  className="p-3.5 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-main)] space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1">
@@ -644,7 +644,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                       type="button"
                       onClick={() => removeStackGroup(stack.id)}
                       aria-label="Hapus bagian"
-                      className="p-1.5 rounded text-neutral-500 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
+                      className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -671,7 +671,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                           type="button"
                           onClick={() => removeStackItem(stack.id, idx)}
                           aria-label="Hapus baris"
-                          className="p-1.5 rounded text-neutral-500 hover:text-red-600 cursor-pointer shrink-0"
+                          className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 cursor-pointer shrink-0"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -680,7 +680,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                     <button
                       type="button"
                       onClick={() => addStackItem(stack.id)}
-                      className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-black dark:hover:text-white cursor-pointer pt-0.5"
+                      className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer pt-0.5"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Tambah Baris</span>
@@ -693,20 +693,20 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         </section>
 
         {/* Section 3: Roles & Modules */}
-        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EAEAEA] dark:border-[#1F1F1F] pb-3">
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
             <div>
-              <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 3. Pembagian Role &amp; Modul (Opsional)
               </h2>
-              <p className="text-xs text-neutral-500 mt-0.5">
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
                 Isi jika proyek memiliki pembagian hak akses pengguna.
               </p>
             </div>
             <button
               type="button"
               onClick={addRole}
-              className="inline-flex items-center justify-center gap-1 px-3 h-8 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-[#EDEDED] hover:bg-neutral-50 dark:hover:bg-[#1A1A1A] shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 px-3 h-8 text-xs font-medium rounded-md border border-[var(--border-input)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Tambah Role</span>
@@ -714,13 +714,13 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           </div>
 
           {draft.roles.length === 0 ? (
-            <p className="text-xs text-neutral-500">Kosongkan jika proyek tidak memakai role akses.</p>
+            <p className="text-xs text-[var(--text-muted)]">Kosongkan jika proyek tidak memakai role akses.</p>
           ) : (
             <div className="space-y-3">
               {draft.roles.map((role) => (
                 <div
                   key={role.id}
-                  className="p-3.5 rounded-md bg-[#FAFAFA] dark:bg-[#141414] border border-[#EAEAEA] dark:border-[#222222] space-y-3"
+                  className="p-3.5 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-main)] space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1">
@@ -743,7 +743,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                       type="button"
                       onClick={() => removeRole(role.id)}
                       aria-label="Hapus role"
-                      className="p-1.5 rounded text-neutral-500 hover:text-red-600 cursor-pointer"
+                      className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -754,7 +754,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                     value={role.summary}
                     onChange={(e) => updateRole(role.id, { summary: e.target.value })}
                     placeholder="Ringkasan wewenang role ini..."
-                    className="w-full px-2.5 py-2 text-xs rounded-md bg-white dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 resize-none"
+                    className="w-full px-2.5 py-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
                   />
 
                   <div className="space-y-2">
@@ -798,7 +798,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                             type="button"
                             onClick={() => removeCapability(role.id, cIdx)}
                             aria-label="Hapus modul"
-                            className="p-1.5 rounded text-neutral-500 hover:text-red-600 cursor-pointer"
+                            className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -808,7 +808,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                     <button
                       type="button"
                       onClick={() => addCapability(role.id)}
-                      className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-black dark:hover:text-white cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Tambah Modul</span>
@@ -821,16 +821,16 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         </section>
 
         {/* Section 4: Highlight */}
-        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-3.5">
-          <div className="border-b border-[#EAEAEA] dark:border-[#1F1F1F] pb-3">
-            <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-5 space-y-3.5">
+          <div className="border-b border-[var(--border-subtle)] pb-3">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               4. Catatan / Fitur Tambahan (Opsional)
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div className="sm:col-span-2">
-              <label className="block text-xs text-neutral-500 mb-1.5">Judul</label>
+              <label className="block text-xs text-[var(--text-muted)] mb-1.5">Judul</label>
               <input
                 type="text"
                 maxLength={140}
@@ -841,7 +841,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs text-neutral-500 mb-1.5">Label Status</label>
+              <label className="block text-xs text-[var(--text-muted)] mb-1.5">Label Status</label>
               <input
                 type="text"
                 maxLength={60}
@@ -854,14 +854,14 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs text-neutral-500 mb-1.5">Penjelasan</label>
+            <label className="block text-xs text-[var(--text-muted)] mb-1.5">Penjelasan</label>
             <textarea
               rows={2}
               maxLength={500}
               value={draft.highlightDescription || ''}
               onChange={(e) => setDraft((p) => ({ ...p, highlightDescription: e.target.value }))}
               placeholder="Catatan tambahan proyek KP..."
-              className="w-full px-3 py-2 text-sm rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 resize-none"
+              className="w-full px-3 py-2 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
             />
           </div>
         </section>
@@ -872,11 +872,11 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             {project &&
               (confirmClear ? (
                 <div className="inline-flex items-center gap-2">
-                  <span className="text-xs text-neutral-500">Hapus data proyek ini?</span>
+                  <span className="text-xs text-[var(--text-muted)]">Hapus data proyek ini?</span>
                   <button
                     type="button"
                     onClick={() => setConfirmClear(false)}
-                    className="px-2.5 h-8 text-xs rounded-md border border-[#E5E5E5] dark:border-[#262626] text-neutral-500 cursor-pointer"
+                    className="px-2.5 h-8 text-xs rounded-md border border-[var(--border-input)] text-[var(--text-muted)] cursor-pointer"
                   >
                     Batal
                   </button>
@@ -909,14 +909,14 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             <button
               type="button"
               onClick={cancelEdit}
-              className="px-4 h-9 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-white dark:bg-[#111111] text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white cursor-pointer"
+              className="px-4 h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 h-9 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] disabled:opacity-60 text-white dark:text-[#0A0A0A] cursor-pointer"
+              className="px-4 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] disabled:opacity-60 text-[var(--btn-primary-text)] cursor-pointer"
             >
               {saving ? 'Menyimpan...' : 'Simpan Proyek KP'}
             </button>
@@ -929,15 +929,15 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
   // 2. EMPTY STATE
   if (!project) {
     return (
-      <div className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-8 sm:p-12 text-center space-y-4">
-        <div className="w-10 h-10 rounded-md bg-neutral-100 dark:bg-[#191919] border border-[#EAEAEA] dark:border-[#262626] text-[#0A0A0A] dark:text-white flex items-center justify-center mx-auto">
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-8 sm:p-12 text-center space-y-4">
+        <div className="w-10 h-10 rounded-md bg-[var(--nav-active-bg)] border border-[var(--nav-active-border)] text-[var(--nav-active-text)] flex items-center justify-center mx-auto">
           <FolderPlus className="w-4 h-4" />
         </div>
         <div className="space-y-1.5 max-w-md mx-auto">
-          <h1 className="text-lg font-semibold text-[#0A0A0A] dark:text-white">
+          <h1 className="text-lg font-semibold text-[var(--text-primary)]">
             Belum Ada Proyek KP
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
             Setiap akun Google memiliki dokumentasi Proyek KP sendiri. Buat proyek Anda untuk
             mencatat deskripsi, tech stack, dan pembagian role.
           </p>
@@ -946,7 +946,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           <button
             type="button"
             onClick={startCreate}
-            className="inline-flex items-center gap-1.5 px-4 h-9 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Buat Proyek KP</span>
@@ -957,7 +957,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
               type="button"
               disabled={saving}
               onClick={onRestoreOwnerDefault}
-              className="inline-flex items-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-white dark:bg-transparent text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Pulihkan Bawaan</span>
@@ -974,14 +974,14 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
 
   return (
     <div className="space-y-5">
-      <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5">
+      <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-5">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0">
-            <p className="text-xs text-neutral-500">Proyek KP · {UNIVERSITY_NAME}</p>
-            <h1 className="text-xl font-semibold text-[#0A0A0A] dark:text-white">
+            <p className="text-xs text-[var(--text-muted)]">Proyek KP · {UNIVERSITY_NAME}</p>
+            <h1 className="text-xl font-semibold text-[var(--text-primary)]">
               {project.title}
             </h1>
-            <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-2xl leading-relaxed">
+            <p className="text-sm text-[var(--text-secondary)] max-w-2xl leading-relaxed">
               {project.description}
             </p>
             {project.repoUrl && (
@@ -989,7 +989,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                 href={project.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-mono-num text-[#0A0A0A] dark:text-white underline underline-offset-2 pt-1"
+                className="inline-flex items-center gap-1.5 text-xs font-mono-num text-[var(--nav-active-text)] underline underline-offset-2 pt-1"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span className="truncate max-w-xs sm:max-w-md">{project.repoUrl}</span>
@@ -997,21 +997,21 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             )}
           </div>
 
-          <div className="sm:text-right shrink-0 space-y-2.5 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#EAEAEA] dark:border-[#1F1F1F] flex sm:flex-col items-center sm:items-end justify-between gap-3">
+          <div className="sm:text-right shrink-0 space-y-2.5 pt-3 sm:pt-0 border-t sm:border-t-0 border-[var(--border-subtle)] flex sm:flex-col items-center sm:items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] text-neutral-500">Status</p>
-              <p className="text-xs font-medium text-[#0A0A0A] dark:text-white inline-flex items-center gap-1.5 mt-0.5">
+              <p className="text-[11px] text-[var(--text-muted)]">Status</p>
+              <p className="text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 mt-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 <span>{project.stageLabel || 'Dalam Pengembangan'}</span>
               </p>
               {project.stageNote && (
-                <p className="text-[11px] text-neutral-500 mt-0.5">{project.stageNote}</p>
+                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">{project.stageNote}</p>
               )}
             </div>
             <button
               type="button"
               onClick={startEdit}
-              className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-white dark:bg-[#161616] text-[#0A0A0A] dark:text-[#EDEDED] hover:bg-neutral-50 dark:hover:bg-[#1F1F1F] transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer shrink-0"
             >
               <Pencil className="w-3 h-3" />
               <span>Edit</span>
@@ -1022,7 +1022,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
 
       {kpis.length > 0 && (
         <section
-          className={`border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden bg-[#EAEAEA] dark:bg-[#222222] grid grid-cols-2 ${
+          className={`border border-[var(--border-main)] rounded-lg overflow-hidden bg-[var(--border-main)] grid grid-cols-2 ${
             kpis.length >= 4
               ? 'lg:grid-cols-4'
               : kpis.length === 3
@@ -1031,29 +1031,29 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           } gap-px`}
         >
           {kpis.map((item, idx) => (
-            <div key={`${item.label}-${idx}`} className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
-              <p className="text-xs text-neutral-500 truncate">{item.label}</p>
-              <p className="text-base font-semibold font-mono-num text-[#0A0A0A] dark:text-white truncate">
+            <div key={`${item.label}-${idx}`} className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
+              <p className="text-xs text-[var(--text-muted)] truncate">{item.label}</p>
+              <p className="text-base font-semibold font-mono-num text-[var(--text-primary)] truncate">
                 {item.value}
               </p>
-              <p className="text-[11px] text-neutral-500 truncate">{item.sub}</p>
+              <p className="text-[11px] text-[var(--text-muted)] truncate">{item.sub}</p>
             </div>
           ))}
         </section>
       )}
 
       {project.roles.length > 0 && activeRole && (
-        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden">
-          <div className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAEAEA] dark:border-[#1F1F1F]">
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden">
+          <div className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-subtle)]">
             <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4 text-neutral-500" />
-              <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+              <Shield className="w-4 h-4 text-[var(--text-muted)]" />
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 Pembagian {project.roles.length} Role Akses (RBAC)
               </h2>
             </div>
 
             {project.roles.length > 1 && (
-              <div className="flex flex-wrap gap-0.5 p-0.5 rounded-md bg-neutral-100 dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#242424] w-full sm:w-auto shrink-0">
+              <div className="flex flex-wrap gap-0.5 p-0.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] w-full sm:w-auto shrink-0">
                 {project.roles.map((role) => {
                   const isSelected = activeRole.id === role.id;
                   return (
@@ -1063,15 +1063,15 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                       onClick={() => setSelectedRoleId(role.id)}
                       className={`relative flex-1 sm:flex-initial px-3 py-1 text-xs font-medium rounded transition-colors cursor-pointer whitespace-nowrap text-center ${
                         isSelected
-                          ? 'text-[#0A0A0A] dark:text-white'
-                          : 'text-neutral-500 hover:text-black dark:hover:text-white'
+                          ? 'text-[var(--nav-active-text)]'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       {isSelected && (
                         <motion.span
                           layoutId="project-role-tab"
                           transition={{ type: 'spring', stiffness: 480, damping: 38 }}
-                          className="absolute inset-0 rounded bg-white dark:bg-[#1E1E1E] border border-[#E5E5E5] dark:border-[#2E2E2E]"
+                          className="absolute inset-0 rounded bg-[var(--nav-active-bg)] border border-[var(--nav-active-border)]"
                           aria-hidden="true"
                         />
                       )}
@@ -1092,31 +1092,31 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
               transition={{ duration: 0.14 }}
             >
               {(activeRole.subtitle || activeRole.summary) && (
-                <div className="px-5 py-3.5 bg-[#FAFAFA] dark:bg-[#141414] border-b border-[#EAEAEA] dark:border-[#1F1F1F] space-y-1">
-                  <p className="text-xs font-semibold text-[#0A0A0A] dark:text-white">
+                <div className="px-5 py-3.5 bg-[var(--bg-subtle)] border-b border-[var(--border-subtle)] space-y-1">
+                  <p className="text-xs font-semibold text-[var(--text-primary)]">
                     {activeRole.title}
                     {activeRole.subtitle && (
-                      <span className="font-normal text-neutral-500"> — {activeRole.subtitle}</span>
+                      <span className="font-normal text-[var(--text-muted)]"> — {activeRole.subtitle}</span>
                     )}
                   </p>
                   {activeRole.summary && (
-                    <p className="text-xs text-neutral-500 leading-relaxed">{activeRole.summary}</p>
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{activeRole.summary}</p>
                   )}
                 </div>
               )}
 
               {activeRole.capabilities.length > 0 && (
-                <div className="divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F]">
+                <div className="divide-y divide-[var(--border-subtle)]">
                   {activeRole.capabilities.map((cap, idx) => (
                     <div
                       key={`${cap.module}-${idx}`}
                       className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-medium text-[#0A0A0A] dark:text-[#EDEDED]">
+                        <p className="text-xs font-medium text-[var(--text-primary)]">
                           {cap.module}
                         </p>
-                        {cap.note && <p className="text-xs text-neutral-500 mt-0.5">{cap.note}</p>}
+                        {cap.note && <p className="text-xs text-[var(--text-muted)] mt-0.5">{cap.note}</p>}
                       </div>
                       <span
                         className={`text-xs font-medium shrink-0 inline-flex items-center gap-1.5 ${getAccessTextClass(
@@ -1142,17 +1142,17 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
       )}
 
       {rbacMatrix.length > 0 && project.roles.length >= 2 && (
-        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#EAEAEA] dark:border-[#1F1F1F]">
-            <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[var(--border-subtle)]">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               Matriks Hak Akses
             </h2>
           </div>
 
-          <div className="md:hidden divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F]">
+          <div className="md:hidden divide-y divide-[var(--border-subtle)]">
             {rbacMatrix.map((row) => (
               <div key={row.feature} className="p-4 space-y-2">
-                <p className="text-xs font-medium text-[#0A0A0A] dark:text-white">{row.feature}</p>
+                <p className="text-xs font-medium text-[var(--text-primary)]">{row.feature}</p>
                 <div
                   className="grid gap-2 text-[11px]"
                   style={{
@@ -1163,7 +1163,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                     const val = row.values[role.id] || '—';
                     return (
                       <div key={role.id}>
-                        <span className="block text-neutral-500 truncate">{role.title}</span>
+                        <span className="block text-[var(--text-muted)] truncate">{role.title}</span>
                         <span className={getMatrixCellClass(val)}>{val}</span>
                       </div>
                     );
@@ -1176,7 +1176,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#EAEAEA] dark:border-[#1F1F1F] text-[11px] font-medium text-neutral-500 bg-[#FAFAFA] dark:bg-[#141414]">
+                <tr className="border-b border-[var(--border-subtle)] text-[11px] font-medium text-[var(--text-muted)] bg-[var(--bg-subtle)]">
                   <th className="py-2.5 px-5">Fitur / Modul</th>
                   {project.roles.map((role) => (
                     <th key={role.id} className="py-2.5 px-4">
@@ -1185,13 +1185,13 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F] text-xs">
+              <tbody className="divide-y divide-[var(--border-subtle)] text-xs">
                 {rbacMatrix.map((row) => (
                   <tr
                     key={row.feature}
-                    className="hover:bg-[#FAFAFA] dark:hover:bg-[#151515] transition-colors"
+                    className="hover:bg-[var(--bg-hover)] transition-colors"
                   >
-                    <td className="py-2.5 px-5 font-medium text-[#0A0A0A] dark:text-[#EDEDED]">
+                    <td className="py-2.5 px-5 font-medium text-[var(--text-primary)]">
                       {row.feature}
                     </td>
                     {project.roles.map((role) => {
@@ -1222,30 +1222,30 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           {project.techStacks.map((stack) => (
             <div
               key={stack.id}
-              className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-3"
+              className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-5 space-y-3"
             >
-              <div className="flex items-center gap-2 border-b border-[#EAEAEA] dark:border-[#1F1F1F] pb-3">
+              <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
                 {renderStackIcon(stack.icon)}
                 <div>
-                  <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                     {stack.title}
                   </h2>
-                  {stack.subtitle && <p className="text-xs text-neutral-500">{stack.subtitle}</p>}
+                  {stack.subtitle && <p className="text-xs text-[var(--text-muted)]">{stack.subtitle}</p>}
                 </div>
               </div>
-              <dl className="divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F] text-xs">
+              <dl className="divide-y divide-[var(--border-subtle)] text-xs">
                 {stack.items.map((it, idx) => (
                   <div
                     key={`${it.label}-${idx}`}
                     className="py-2 flex items-center justify-between gap-4"
                   >
-                    <dt className="text-neutral-500 flex items-center gap-1.5">
+                    <dt className="text-[var(--text-muted)] flex items-center gap-1.5">
                       {it.label.toLowerCase().includes('database') && (
                         <Database className="w-3.5 h-3.5 opacity-70" />
                       )}
                       <span>{it.label}</span>
                     </dt>
-                    <dd className="text-[#0A0A0A] dark:text-[#EDEDED] font-medium text-right">
+                    <dd className="text-[var(--text-primary)] font-medium text-right">
                       {it.value}
                     </dd>
                   </div>
@@ -1257,15 +1257,15 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
       )}
 
       {project.highlightTitle && (
-        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <Wrench className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" />
+            <Wrench className="w-4 h-4 text-[var(--text-muted)] shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 {project.highlightTitle}
               </h3>
               {project.highlightDescription && (
-                <p className="text-xs text-neutral-500 mt-1 leading-relaxed max-w-2xl">
+                <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed max-w-2xl">
                   {project.highlightDescription}
                 </p>
               )}
