@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ClipboardList, Clock, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { ClipboardList, Clock, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import {
   ATTENDANCE_STATUSES,
   formatDateID,
@@ -25,6 +25,9 @@ interface HistoryViewProps {
   onDeleteLog: (log: AttendanceLog) => Promise<void>;
   onBulkApplySchedule?: () => Promise<void>;
 }
+
+const FILTER_INPUT_CLASS =
+  'w-full h-9 px-3 text-xs rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 transition-colors';
 
 export const HistoryView: React.FC<HistoryViewProps> = ({
   loading,
@@ -87,18 +90,21 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   );
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <p className="text-[11px] font-mono-num uppercase tracking-[0.1em] text-[#8A847C] dark:text-[#78746C]">
-            Buku Hadir · {logs.length} catatan
-          </p>
-          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#171614] dark:text-[#F2F1EC]">
-            Riwayat &amp; Logbook KP
-          </h1>
-          <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#A19E95]">
-            Telusuri, saring, dan kelola seluruh catatan kehadiran serta aktivitas KP Anda.
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-semibold text-[#0A0A0A] dark:text-white">
+              Riwayat &amp; Logbook
+            </h1>
+            {!loading && (
+              <span className="px-1.5 py-0.5 rounded text-[11px] font-mono-num bg-neutral-100 dark:bg-[#1A1A1A] border border-[#EAEAEA] dark:border-[#262626] text-neutral-600 dark:text-neutral-400">
+                {logs.length}
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            Catatan kehadiran harian dan aktivitas KP Anda.
           </p>
         </div>
 
@@ -108,33 +114,33 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               type="button"
               disabled={updatingBulk}
               onClick={onBulkApplySchedule}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 h-10 text-xs sm:text-sm font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] bg-white dark:bg-[#161614] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] hover:border-[#CFCBC0] dark:hover:border-[#3A3833] disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 h-9 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-white dark:bg-[#111111] text-[#0A0A0A] dark:text-[#EDEDED] hover:bg-neutral-50 dark:hover:bg-[#1A1A1A] disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Clock className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
+              <Clock className="w-3.5 h-3.5 shrink-0" />
               <span>{updatingBulk ? 'Memperbarui...' : 'Sesuaikan Jadwal'}</span>
             </button>
           )}
           <button
             type="button"
             onClick={onAddManual}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 h-10 text-xs sm:text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white text-[#FAF9F6] dark:text-[#141413] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Plus className="w-4 h-4 shrink-0" />
+            <Plus className="w-3.5 h-3.5 shrink-0" />
             <span>Catat Absen</span>
           </button>
         </div>
-      </header>
+      </div>
 
-      {/* Streamlined Filter Bar */}
-      <div className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
-        <div className="relative lg:col-span-5">
-          <Search className="w-4 h-4 text-[#8A847C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+      {/* Compact Filter Toolbar */}
+      <div className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="relative">
+          <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari catatan logbook atau lokasi..."
-            className="w-full h-9 pl-9 pr-3 text-xs sm:text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] placeholder:text-[#9C968E] dark:placeholder:text-[#5E5B55] focus:outline-none focus:bg-white dark:focus:bg-[#141412] focus:border-[#171614] dark:focus:border-[#A19E95]"
+            placeholder="Cari logbook..."
+            className={`${FILTER_INPUT_CLASS} pl-8`}
           />
         </div>
 
@@ -142,7 +148,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           value={modeFilter}
           onChange={(e) => setModeFilter(e.target.value as 'all' | WorkMode)}
           aria-label="Filter mode kerja"
-          className="lg:col-span-2 h-9 px-3 text-xs sm:text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] focus:outline-none focus:border-[#171614] dark:focus:border-[#A19E95]"
+          className={FILTER_INPUT_CLASS}
         >
           <option value="all">Semua Mode</option>
           {WORK_MODES.map((m) => (
@@ -156,7 +162,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'all' | AttendanceStatus)}
           aria-label="Filter status"
-          className="lg:col-span-2 h-9 px-3 text-xs sm:text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] focus:outline-none focus:border-[#171614] dark:focus:border-[#A19E95]"
+          className={FILTER_INPUT_CLASS}
         >
           <option value="all">Semua Status</option>
           {ATTENDANCE_STATUSES.map((st) => (
@@ -166,129 +172,109 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           ))}
         </select>
 
-        <div className="lg:col-span-3 flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <input
             type="month"
             value={monthFilter}
             onChange={(e) => setMonthFilter(e.target.value)}
             aria-label="Filter bulan"
-            className="w-full h-9 px-3 text-xs sm:text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] font-mono-num focus:outline-none focus:border-[#171614] dark:focus:border-[#A19E95]"
+            className={`${FILTER_INPUT_CLASS} font-mono-num`}
           />
           {hasActiveFilters && (
             <button
               type="button"
               onClick={resetFilters}
-              aria-label="Reset filter"
-              className="h-9 px-2.5 inline-flex items-center gap-1 text-xs font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] hover:bg-[#F6F5F0] dark:hover:bg-[#1E1E1B] shrink-0 cursor-pointer"
+              className="h-9 px-2.5 text-xs rounded-md border border-[#E5E5E5] dark:border-[#262626] text-neutral-500 hover:text-black dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
-              <span>Reset</span>
+              Reset
             </button>
           )}
         </div>
       </div>
 
-      {!loading && logs.length > 0 && (
-        <div className="flex items-center justify-between text-xs text-[#8A847C] dark:text-[#78746C] px-0.5">
-          <span>
-            Menampilkan{' '}
-            <span className="font-mono-num font-medium text-[#171614] dark:text-[#F2F1EC]">
-              {filteredLogs.length}
-            </span>{' '}
-            dari{' '}
-            <span className="font-mono-num font-medium text-[#171614] dark:text-[#F2F1EC]">
-              {logs.length}
-            </span>{' '}
-            catatan
-          </span>
-        </div>
-      )}
-
-      {/* Ledger Content */}
+      {/* Table */}
       {loading ? (
-        <div className="h-64 rounded-2xl bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] animate-pulse" />
+        <div className="h-56 rounded-lg bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] animate-pulse" />
       ) : filteredLogs.length === 0 ? (
-        <div className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-10 text-center space-y-3">
-          <ClipboardList className="w-6 h-6 text-[#8A847C] mx-auto" />
-          <p className="text-sm text-[#57534E] dark:text-[#A19E95]">
+        <div className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-10 text-center space-y-3">
+          <ClipboardList className="w-5 h-5 text-neutral-400 mx-auto" />
+          <p className="text-xs text-neutral-500">
             {logs.length === 0
-              ? 'Belum ada catatan absensi KP yang tersimpan.'
-              : 'Tidak ada catatan yang cocok dengan filter saat ini.'}
+              ? 'Belum ada catatan absensi KP.'
+              : 'Tidak ada catatan yang cocok dengan filter.'}
           </p>
           {hasActiveFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="px-4 h-9 text-xs font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] hover:bg-[#F6F5F0] dark:hover:bg-[#1E1E1B] cursor-pointer"
+              className="px-3.5 h-8 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white cursor-pointer"
             >
-              Hapus Semua Filter
+              Reset Filter
             </button>
           ) : (
             <button
               type="button"
               onClick={onAddManual}
-              className="px-4 h-9 text-xs font-medium rounded-xl bg-[#171614] dark:bg-[#F2F1EC] text-[#FAF9F6] dark:text-[#141413] cursor-pointer"
+              className="px-3.5 h-8 text-xs font-medium rounded-md bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] cursor-pointer"
             >
               Catat Absen Pertama
             </button>
           )}
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
-          {/* Mobile Stacked Ledger */}
-          <div className="md:hidden divide-y divide-[#EFECE4] dark:divide-[#22211E]">
+        <div className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden">
+          {/* Mobile List */}
+          <div className="md:hidden divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F]">
             {filteredLogs.map((log) => {
               const st = getStatusMeta(log.status);
               const isConfirming = confirmDeleteId === log.id;
               return (
-                <div key={log.id} className="p-4 space-y-2.5">
-                  <div className="flex items-start justify-between gap-3">
+                <div key={log.id} className="p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-mono-num text-xs font-medium text-[#171614] dark:text-[#F2F1EC]">
+                      <p className="font-mono-num text-xs font-medium text-[#0A0A0A] dark:text-white">
                         {getDayNameForDate(log.date)}, {formatDateID(log.date)}
                       </p>
-                      <p className="font-mono-num text-[11px] text-[#8A847C] mt-0.5">
+                      <p className="font-mono-num text-[11px] text-neutral-500 mt-0.5">
                         Hari #{log.dayNumber} · {getWorkModeShort(log.workMode)}
                       </p>
                     </div>
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-xs font-medium shrink-0 ${st.textClass}`}
-                    >
+                    <span className={`inline-flex items-center gap-1.5 text-xs shrink-0 ${st.textClass}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${st.dotClass}`} />
-                      <span>{st.label}</span>
+                      {st.label}
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-num text-[#57534E] dark:text-[#A19E95]">
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono-num text-neutral-600 dark:text-neutral-300">
                     <span>
                       {log.checkInTime
                         ? `${log.checkInTime} – ${log.checkOutTime || 'Aktif'}`
-                        : 'Tanpa jam kerja'}
+                        : '—'}
                     </span>
-                    <span className="text-[#8A847C]">
+                    <span className="text-neutral-500">
                       {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
                     </span>
                   </div>
 
                   {log.activityNote && (
-                    <p className="text-xs text-[#57534E] dark:text-[#A19E95] leading-relaxed">
+                    <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
                       {log.activityNote}
                     </p>
                   )}
 
                   {log.locationLabel && (
-                    <p className="text-[11px] font-mono-num text-[#8A847C] truncate">
+                    <p className="text-[11px] font-mono-num text-neutral-500 truncate">
                       GPS: {log.locationLabel}
                     </p>
                   )}
 
-                  <div className="pt-2 border-t border-[#EFECE4] dark:border-[#22211E] flex items-center justify-end gap-2">
+                  <div className="pt-2 border-t border-[#EAEAEA] dark:border-[#1F1F1F] flex items-center justify-end gap-2">
                     {isConfirming ? (
                       <>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] cursor-pointer"
+                          className="px-2.5 h-8 text-xs rounded-md border border-[#E5E5E5] dark:border-[#262626] text-neutral-600 dark:text-neutral-400 cursor-pointer"
                         >
                           Batal
                         </button>
@@ -296,9 +282,9 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                           type="button"
                           disabled={deletingId === log.id}
                           onClick={() => handleConfirmDelete(log)}
-                          className="px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-600 text-white cursor-pointer"
+                          className="px-2.5 h-8 text-xs font-medium rounded-md bg-red-600 text-white cursor-pointer"
                         >
-                          {deletingId === log.id ? 'Menghapus...' : 'Ya, Hapus'}
+                          {deletingId === log.id ? 'Menghapus...' : 'Hapus'}
                         </button>
                       </>
                     ) : (
@@ -306,17 +292,17 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onEditLog(log)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 h-8 text-xs rounded-md border border-[#E5E5E5] dark:border-[#262626] text-neutral-600 dark:text-neutral-300 cursor-pointer"
                         >
-                          <Pencil className="w-3.5 h-3.5" />
+                          <Pencil className="w-3 h-3" />
                           <span>Ubah</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(log.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E5E2D9] dark:border-[#2A2926] text-[#8A847C] hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 h-8 text-xs rounded-md border border-[#E5E5E5] dark:border-[#262626] text-neutral-500 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3 h-3" />
                           <span>Hapus</span>
                         </button>
                       </>
@@ -327,75 +313,71 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             })}
           </div>
 
-          {/* Desktop Precision Ledger Table */}
+          {/* Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#EFECE4] dark:border-[#22211E] bg-[#FAF9F6] dark:bg-[#121210] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8A847C] dark:text-[#78746C]">
-                  <th className="py-3 px-5">Tanggal &amp; Hari</th>
-                  <th className="py-3 px-4">Mode</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Masuk – Pulang</th>
-                  <th className="py-3 px-4 text-right">Durasi</th>
-                  <th className="py-3 px-4">Logbook Kegiatan</th>
-                  <th className="py-3 px-5 text-right">Aksi</th>
+                <tr className="border-b border-[#EAEAEA] dark:border-[#1F1F1F] bg-[#FAFAFA] dark:bg-[#141414] text-[11px] font-medium text-neutral-500">
+                  <th className="py-2.5 px-4">Tanggal</th>
+                  <th className="py-2.5 px-4">Mode</th>
+                  <th className="py-2.5 px-4">Status</th>
+                  <th className="py-2.5 px-4 text-right">Jam</th>
+                  <th className="py-2.5 px-4 text-right">Durasi</th>
+                  <th className="py-2.5 px-4">Logbook</th>
+                  <th className="py-2.5 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFECE4] dark:divide-[#22211E] text-sm">
+              <tbody className="divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F] text-xs">
                 {filteredLogs.map((log) => {
                   const st = getStatusMeta(log.status);
                   const isConfirming = confirmDeleteId === log.id;
                   return (
                     <tr
                       key={log.id}
-                      className="hover:bg-[#FAF9F6] dark:hover:bg-[#1B1B18] transition-colors align-top"
+                      className="hover:bg-[#FAFAFA] dark:hover:bg-[#151515] transition-colors align-top"
                     >
-                      <td className="py-3.5 px-5 whitespace-nowrap">
-                        <div className="font-mono-num text-xs font-medium text-[#171614] dark:text-[#F2F1EC]">
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <div className="font-mono-num font-medium text-[#0A0A0A] dark:text-[#EDEDED]">
                           {getDayNameForDate(log.date)}, {formatDateID(log.date)}
                         </div>
-                        <div className="font-mono-num text-[11px] text-[#8A847C] mt-0.5">
-                          Hari ke-{log.dayNumber}
+                        <div className="font-mono-num text-[11px] text-neutral-500">
+                          Hari #{log.dayNumber}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <span className="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#F4F3EE] dark:bg-[#1E1E1B] text-[#57534E] dark:text-[#A19E95]">
-                          {getWorkModeShort(log.workMode)}
-                        </span>
+                      <td className="py-3 px-4 whitespace-nowrap text-neutral-600 dark:text-neutral-400">
+                        {getWorkModeShort(log.workMode)}
                       </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center gap-1.5 text-xs font-medium ${st.textClass}`}
-                        >
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className={`inline-flex items-center gap-1.5 font-medium ${st.textClass}`}>
                           <span className={`w-1.5 h-1.5 rounded-full ${st.dotClass}`} />
-                          <span>{st.label}</span>
+                          {st.label}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono-num text-xs text-[#171614] dark:text-[#F2F1EC] whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono-num text-[#0A0A0A] dark:text-[#EDEDED] whitespace-nowrap">
                         {log.checkInTime
                           ? `${log.checkInTime} – ${log.checkOutTime || 'Aktif'}`
                           : '—'}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono-num text-xs text-[#57534E] dark:text-[#A19E95] whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono-num text-neutral-500 whitespace-nowrap">
                         {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
                       </td>
-                      <td className="py-3.5 px-4 max-w-sm">
-                        <p className="text-xs text-[#57534E] dark:text-[#A19E95] line-clamp-2 leading-relaxed">
-                          {log.activityNote || <span className="text-[#BDB9B0]">—</span>}
+                      <td className="py-3 px-4 max-w-sm">
+                        <p className="text-neutral-700 dark:text-neutral-300 line-clamp-2 leading-relaxed">
+                          {log.activityNote || <span className="text-neutral-400">—</span>}
                         </p>
                         {log.locationLabel && (
-                          <p className="text-[11px] font-mono-num text-[#8A847C] mt-0.5 truncate max-w-[240px]">
+                          <p className="text-[11px] font-mono-num text-neutral-500 mt-0.5 truncate max-w-[240px]">
                             {log.locationLabel}
                           </p>
                         )}
                       </td>
-                      <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
                         {isConfirming ? (
                           <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="px-2.5 py-1 text-[11px] rounded-lg border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] cursor-pointer"
+                              className="px-2 py-1 text-[11px] rounded border border-[#E5E5E5] dark:border-[#262626] text-neutral-500 cursor-pointer"
                             >
                               Batal
                             </button>
@@ -403,7 +385,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                               type="button"
                               disabled={deletingId === log.id}
                               onClick={() => handleConfirmDelete(log)}
-                              className="px-2.5 py-1 text-[11px] font-medium rounded-lg bg-rose-600 text-white cursor-pointer"
+                              className="px-2 py-1 text-[11px] font-medium rounded bg-red-600 text-white cursor-pointer"
                             >
                               Hapus
                             </button>
@@ -414,7 +396,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                               type="button"
                               onClick={() => onEditLog(log)}
                               aria-label="Ubah catatan"
-                              className="p-2 rounded-lg text-[#8A847C] hover:text-[#171614] dark:hover:text-[#F2F1EC] hover:bg-[#F4F3EE] dark:hover:bg-[#22211E] transition-colors cursor-pointer"
+                              className="p-1.5 rounded text-neutral-500 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-[#1F1F1F] transition-colors cursor-pointer"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
@@ -422,7 +404,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                               type="button"
                               onClick={() => setConfirmDeleteId(log.id)}
                               aria-label="Hapus catatan"
-                              className="p-2 rounded-lg text-[#8A847C] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+                              className="p-1.5 rounded text-neutral-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>

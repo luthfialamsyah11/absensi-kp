@@ -8,9 +8,7 @@ import {
   Pencil,
   Plus,
   RotateCcw,
-  Save,
   Trash2,
-  X,
 } from 'lucide-react';
 import {
   clampInt,
@@ -54,7 +52,7 @@ interface ProfileViewProps {
 }
 
 const INPUT_CLASS =
-  'w-full h-10 px-3 text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] placeholder:text-[#9C968E] dark:placeholder:text-[#5E5B55] focus:outline-none focus:bg-white dark:focus:bg-[#141412] focus:border-[#171614] dark:focus:border-[#A19E95]';
+  'w-full h-9 px-3 text-sm rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 transition-colors';
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   profile,
@@ -189,7 +187,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const applyQuickTimeToActiveDays = () => {
     setScheduleError(null);
     if (!isValidTimeHHMM(quickIn) || !isValidTimeHHMM(quickOut)) {
-      setScheduleError('Isi jam masuk dan jam pulang yang valid sebelum menerapkan.');
+      setScheduleError('Isi jam masuk dan jam pulang yang valid.');
       return;
     }
     if (quickOut <= quickIn) {
@@ -221,7 +219,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       if (!entry.enabled) continue;
       activeCount += 1;
       if (!isValidTimeHHMM(entry.checkIn) || !isValidTimeHHMM(entry.checkOut)) {
-        setScheduleError(`Lengkapi jam masuk dan jam pulang untuk hari ${d.label}.`);
+        setScheduleError(`Lengkapi jam masuk dan jam pulang hari ${d.label}.`);
         return;
       }
       if (entry.checkOut <= entry.checkIn) {
@@ -231,7 +229,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     }
 
     if (activeCount === 0) {
-      setScheduleError('Pilih minimal 1 hari kerja aktif untuk menyimpan jadwal KP.');
+      setScheduleError('Aktifkan minimal 1 hari kerja.');
       return;
     }
 
@@ -239,76 +237,74 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     setEditingSchedule(false);
   };
 
-  const initial = ((profile?.displayName || 'K').trim()[0] || 'K').toUpperCase();
+  const initials = (profile?.displayName || 'K')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase();
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-1">
-        <p className="text-[11px] font-mono-num uppercase tracking-[0.1em] text-[#8A847C]">
-          Pengaturan Akun
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-semibold text-[#0A0A0A] dark:text-white">Pengaturan</h1>
+        <p className="text-xs text-neutral-500 mt-0.5">
+          Identitas peserta KP, target hari, dan jadwal kerja akun Anda.
         </p>
-        <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#171614] dark:text-[#F2F1EC]">
-          Profil, Info KP &amp; Jadwal Kerja
-        </h1>
-        <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#A19E95]">
-          Atur identitas diri, tempat Kerja Praktik, target, serta jadwal masuk KP khusus akun Anda.
-        </p>
-      </header>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Account Summary & Active Schedule */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left Column: Account & Compact Schedule */}
         <div className="lg:col-span-4 space-y-5">
-          <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 space-y-4 shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
-            <div className="flex items-center gap-3.5">
+          <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-4">
+            <div className="flex items-center gap-3">
               {userPhotoUrl ? (
                 <img
                   src={userPhotoUrl}
                   alt={profile?.displayName || 'Peserta KP'}
                   referrerPolicy="no-referrer"
-                  className="w-12 h-12 rounded-full object-cover border border-[#E5E2D9] dark:border-[#2A2926] shrink-0"
+                  className="w-10 h-10 rounded-full object-cover border border-[#EAEAEA] dark:border-[#262626] shrink-0"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-full bg-[#171614] dark:bg-[#F2F1EC] text-[#FAF9F6] dark:text-[#141413] text-base font-semibold flex items-center justify-center shrink-0">
-                  {initial}
+                <div className="w-10 h-10 rounded-full bg-neutral-200 dark:bg-[#222222] text-[#0A0A0A] dark:text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                  {initials}
                 </div>
               )}
               <div className="min-w-0">
-                <p className="text-base font-semibold text-[#171614] dark:text-[#F2F1EC] truncate">
+                <p className="text-sm font-semibold text-[#0A0A0A] dark:text-white truncate">
                   {profile?.displayName || 'Peserta KP'}
                 </p>
-                <p className="text-xs text-[#8A847C] truncate">{profile?.email || ''}</p>
-                <p className="text-[11px] font-medium text-[#0F766E] dark:text-[#2DD4BF] mt-0.5 truncate">
-                  {UNIVERSITY_NAME}
-                </p>
+                <p className="text-xs text-neutral-500 truncate">{profile?.email || ''}</p>
               </div>
             </div>
 
-            <dl className="pt-3 border-t border-[#EFECE4] dark:border-[#22211E] divide-y divide-[#EFECE4] dark:divide-[#22211E] text-xs">
-              <div className="py-2 flex items-center justify-between gap-3">
-                <dt className="text-[#8A847C]">Instansi</dt>
-                <dd className="text-[#171614] dark:text-[#F2F1EC] font-medium truncate text-right">
+            <dl className="pt-3 border-t border-[#EAEAEA] dark:border-[#1F1F1F] space-y-2 text-xs">
+              <div className="flex justify-between gap-3">
+                <dt className="text-neutral-500">Kampus</dt>
+                <dd className="text-[#0A0A0A] dark:text-[#EDEDED] truncate text-right">
+                  {UNIVERSITY_NAME}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-neutral-500">Instansi</dt>
+                <dd className="text-[#0A0A0A] dark:text-[#EDEDED] font-medium truncate text-right">
                   {profile?.instansi || 'Belum diisi'}
                 </dd>
               </div>
-              <div className="py-2 flex items-center justify-between gap-3">
-                <dt className="text-[#8A847C]">Divisi</dt>
-                <dd className="text-[#171614] dark:text-[#F2F1EC] font-medium truncate text-right">
-                  {profile?.divisi || 'Belum diisi'}
-                </dd>
-              </div>
-              <div className="py-2 flex items-center justify-between gap-3">
-                <dt className="text-[#8A847C]">Target KP</dt>
-                <dd className="font-mono-num text-[#171614] dark:text-[#F2F1EC] font-medium">
-                  {profile?.targetHariMagang || 60} hari · {profile?.targetJamHarian || 8} jam
+              <div className="flex justify-between gap-3">
+                <dt className="text-neutral-500">Target</dt>
+                <dd className="font-mono-num text-[#0A0A0A] dark:text-[#EDEDED]">
+                  {profile?.targetHariMagang || 60} hr · {profile?.targetJamHarian || 8} jam/hr
                 </dd>
               </div>
             </dl>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 pt-1">
               <button
                 type="button"
                 onClick={onSwitchAccount}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 h-10 text-xs font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] hover:bg-[#FAF9F6] dark:hover:bg-[#1E1E1B] transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-1.5 h-8 px-3 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-[#EDEDED] hover:bg-neutral-50 dark:hover:bg-[#1A1A1A] transition-colors cursor-pointer"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
                 <span>Ganti Akun</span>
@@ -316,7 +312,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 h-10 text-xs font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-300 dark:hover:border-rose-500/40 hover:bg-rose-50/50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-1.5 h-8 px-3 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] text-neutral-500 hover:text-red-600 dark:hover:text-red-400 hover:border-red-200 dark:hover:border-red-500/30 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
                 <span>Keluar</span>
@@ -324,14 +320,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
           </section>
 
-          <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 space-y-3 shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
+          <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <CalendarClock className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
-                <h2 className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC]">
-                  Ringkasan Jadwal KP
-                </h2>
-              </div>
+              <h2 className="text-xs font-semibold text-[#0A0A0A] dark:text-white flex items-center gap-1.5">
+                <CalendarClock className="w-3.5 h-3.5 text-neutral-500" />
+                <span>Ringkasan Jadwal</span>
+              </h2>
               <button
                 type="button"
                 onClick={() => {
@@ -343,36 +337,35 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     });
                   }, 80);
                 }}
-                className="text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer"
+                className="text-xs text-neutral-500 hover:text-black dark:hover:text-white cursor-pointer"
               >
                 {scheduleConfigured ? 'Ubah' : 'Atur'}
               </button>
             </div>
 
             {scheduleGroups.length === 0 ? (
-              <p className="text-xs text-[#8A847C] leading-relaxed">
-                Jadwal masuk KP belum diatur untuk akun ini. Buat jadwal Anda sendiri di panel
-                sebelah kanan.
+              <p className="text-xs text-neutral-500 leading-relaxed">
+                Jadwal masuk KP belum diatur untuk akun ini.
               </p>
             ) : (
-              <div className="divide-y divide-[#EFECE4] dark:divide-[#22211E] text-xs">
+              <div className="divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F] text-xs">
                 {scheduleGroups.map((item) => {
-                  const isTodayGroup = item.dayKeys.includes(todayKey);
+                  const isToday = item.dayKeys.includes(todayKey);
                   return (
                     <div
                       key={`${item.daysLabel}-${item.checkIn}`}
-                      className="py-2.5 flex items-center justify-between gap-3"
+                      className="py-2 flex items-center justify-between gap-3"
                     >
                       <span
                         className={
-                          isTodayGroup
-                            ? 'text-[#0F766E] dark:text-[#2DD4BF] font-medium'
-                            : 'text-[#57534E] dark:text-[#A19E95]'
+                          isToday
+                            ? 'text-[#0A0A0A] dark:text-white font-medium'
+                            : 'text-neutral-500'
                         }
                       >
                         {item.daysLabel}
                       </span>
-                      <span className="font-mono-num font-medium text-[#171614] dark:text-[#F2F1EC] whitespace-nowrap">
+                      <span className="font-mono-num text-[#0A0A0A] dark:text-[#EDEDED]">
                         {item.checkIn} – {item.checkOut}
                       </span>
                     </div>
@@ -383,413 +376,399 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </section>
         </div>
 
-        {/* Right Column: Profile Edit Form + Personal Schedule Editor */}
-        <div className="lg:col-span-8 space-y-6">
-          <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
-            <div className="pb-4 mb-5 border-b border-[#EFECE4] dark:border-[#22211E]">
-              <h2 className="text-base font-semibold text-[#171614] dark:text-[#F2F1EC]">
-                Data Identitas &amp; Target KP
-              </h2>
-              <p className="text-xs text-[#8A847C] mt-0.5">
-                Tampil pada ringkasan Beranda dan kop laporan resmi saat dicetak.
-              </p>
-            </div>
-
-            <form onSubmit={handleProfileSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                    Nama Lengkap
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={FIELD_LIMITS.DISPLAY_NAME_MAX}
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    className={INPUT_CLASS}
-                  />
+        {/* Right Column: Vercel-Style Settings Cards */}
+        <div className="lg:col-span-8 space-y-5">
+          {/* Card 1: Profile Form */}
+          <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden">
+            <form onSubmit={handleProfileSubmit}>
+              <div className="p-5 space-y-4">
+                <div className="border-b border-[#EAEAEA] dark:border-[#1F1F1F] pb-3">
+                  <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+                    Identitas &amp; Target KP
+                  </h2>
+                  <p className="text-xs text-neutral-500 mt-0.5">
+                    Digunakan pada ringkasan beranda dan kop laporan cetak.
+                  </p>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                    NIM
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={FIELD_LIMITS.NIM_MAX}
-                    value={nim}
-                    onChange={(e) => setNim(e.target.value)}
-                    placeholder="Opsional"
-                    className={`${INPUT_CLASS} font-mono-num`}
-                  />
-                </div>
-              </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs text-neutral-500 mb-1.5">Nama Lengkap</label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={FIELD_LIMITS.DISPLAY_NAME_MAX}
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                    Nama Perusahaan / Instansi
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={FIELD_LIMITS.INSTANSI_MAX}
-                    value={instansi}
-                    onChange={(e) => setInstansi(e.target.value)}
-                    placeholder="Contoh: PT Teknologi Nusantara"
-                    className={INPUT_CLASS}
-                  />
+                  <div>
+                    <label className="block text-xs text-neutral-500 mb-1.5">NIM</label>
+                    <input
+                      type="text"
+                      maxLength={FIELD_LIMITS.NIM_MAX}
+                      value={nim}
+                      onChange={(e) => setNim(e.target.value)}
+                      placeholder="Opsional"
+                      className={`${INPUT_CLASS} font-mono-num`}
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                    Divisi / Posisi KP
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={FIELD_LIMITS.DIVISI_MAX}
-                    value={divisi}
-                    onChange={(e) => setDivisi(e.target.value)}
-                    placeholder="Contoh: Frontend Engineering"
-                    className={INPUT_CLASS}
-                  />
-                </div>
-              </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs text-neutral-500 mb-1.5">
+                      Perusahaan / Instansi
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={FIELD_LIMITS.INSTANSI_MAX}
+                      value={instansi}
+                      onChange={(e) => setInstansi(e.target.value)}
+                      placeholder="Contoh: PT Teknologi Nusantara"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                    Pembimbing Lapangan
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={FIELD_LIMITS.PEMBIMBING_MAX}
-                    value={pembimbing}
-                    onChange={(e) => setPembimbing(e.target.value)}
-                    placeholder="Opsional"
-                    className={INPUT_CLASS}
-                  />
+                  <div>
+                    <label className="block text-xs text-neutral-500 mb-1.5">Divisi / Posisi</label>
+                    <input
+                      type="text"
+                      maxLength={FIELD_LIMITS.DIVISI_MAX}
+                      value={divisi}
+                      onChange={(e) => setDivisi(e.target.value)}
+                      placeholder="Contoh: Frontend Engineering"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                    Target Hari KP
-                  </label>
-                  <input
-                    type="number"
-                    min={FIELD_LIMITS.TARGET_DAYS_MIN}
-                    max={FIELD_LIMITS.TARGET_DAYS_MAX}
-                    value={targetHariMagang}
-                    onChange={(e) => setTargetHariMagang(Number(e.target.value))}
-                    className={`${INPUT_CLASS} font-mono-num`}
-                  />
-                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div>
+                    <label className="block text-xs text-neutral-500 mb-1.5">
+                      Pembimbing Lapangan
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={FIELD_LIMITS.PEMBIMBING_MAX}
+                      value={pembimbing}
+                      onChange={(e) => setPembimbing(e.target.value)}
+                      placeholder="Opsional"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                    Target Jam / Hari
-                  </label>
-                  <input
-                    type="number"
-                    min={FIELD_LIMITS.TARGET_HOURS_MIN}
-                    max={FIELD_LIMITS.TARGET_HOURS_MAX}
-                    value={targetJamHarian}
-                    onChange={(e) => setTargetJamHarian(Number(e.target.value))}
-                    className={`${INPUT_CLASS} font-mono-num`}
-                  />
+                  <div>
+                    <label className="block text-xs text-neutral-500 mb-1.5">Target Hari</label>
+                    <input
+                      type="number"
+                      min={FIELD_LIMITS.TARGET_DAYS_MIN}
+                      max={FIELD_LIMITS.TARGET_DAYS_MAX}
+                      value={targetHariMagang}
+                      onChange={(e) => setTargetHariMagang(Number(e.target.value))}
+                      className={`${INPUT_CLASS} font-mono-num`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-neutral-500 mb-1.5">Target Jam / Hari</label>
+                    <input
+                      type="number"
+                      min={FIELD_LIMITS.TARGET_HOURS_MIN}
+                      max={FIELD_LIMITS.TARGET_HOURS_MAX}
+                      value={targetJamHarian}
+                      onChange={(e) => setTargetJamHarian(Number(e.target.value))}
+                      className={`${INPUT_CLASS} font-mono-num`}
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#EFECE4] dark:border-[#22211E] flex items-center justify-end">
+              <div className="px-5 py-3 bg-[#FAFAFA] dark:bg-[#0D0D0D] border-t border-[#EAEAEA] dark:border-[#1F1F1F] flex justify-end">
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="w-full sm:w-auto inline-flex items-center justify-center px-5 h-10 text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white disabled:opacity-60 text-[#FAF9F6] dark:text-[#141413] transition-colors cursor-pointer"
+                  className="px-4 h-8 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] disabled:opacity-60 text-white dark:text-[#0A0A0A] transition-colors cursor-pointer"
                 >
-                  <span>{savingProfile ? 'Menyimpan...' : 'Simpan Profil'}</span>
+                  {savingProfile ? 'Menyimpan...' : 'Simpan Profil'}
                 </button>
               </div>
             </form>
           </section>
 
-          {/* Personal Work Schedule Section */}
+          {/* Card 2: Personal Schedule Editor */}
           <section
             ref={scheduleSectionRef}
-            className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none"
+            className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EFECE4] dark:border-[#22211E]">
-              <div>
-                <h2 className="text-base font-semibold text-[#171614] dark:text-[#F2F1EC] flex items-center gap-2">
-                  <CalendarClock className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
-                  <span>Jadwal Masuk &amp; Pulang KP</span>
-                </h2>
-                <p className="text-xs text-[#8A847C] mt-0.5">
-                  Jadwal khusus akun Anda sendiri. Dipakai otomatis saat absen masuk, pulang, dan
-                  penyesuaian riwayat.
-                </p>
-              </div>
-              {!editingSchedule && scheduleConfigured && (
-                <button
-                  type="button"
-                  onClick={openScheduleEditor}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] bg-[#FAF9F6] dark:bg-[#111110] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] transition-colors cursor-pointer shrink-0 self-start sm:self-center"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                  <span>Ubah Jadwal</span>
-                </button>
-              )}
-            </div>
-
-            {editingSchedule ? (
-              <form onSubmit={handleScheduleSubmit} className="space-y-4">
-                {scheduleError && (
-                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-300">
-                    {scheduleError}
-                  </div>
-                )}
-
-                {/* Quick Apply Bar */}
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#121210] border border-[#EFECE4] dark:border-[#22211E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="text-xs text-[#57534E] dark:text-[#A19E95]">
-                    <span className="font-semibold text-[#171614] dark:text-[#F2F1EC]">
-                      Isi Cepat:
-                    </span>{' '}
-                    Samakan jam ke semua hari kerja aktif
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      type="time"
-                      value={quickIn}
-                      onChange={(e) => setQuickIn(e.target.value)}
-                      aria-label="Jam masuk cepat"
-                      className="h-9 px-2.5 text-xs rounded-xl bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] font-mono-num"
-                    />
-                    <span className="text-xs text-[#8A847C]">–</span>
-                    <input
-                      type="time"
-                      value={quickOut}
-                      onChange={(e) => setQuickOut(e.target.value)}
-                      aria-label="Jam pulang cepat"
-                      className="h-9 px-2.5 text-xs rounded-xl bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] font-mono-num"
-                    />
-                    <button
-                      type="button"
-                      onClick={applyQuickTimeToActiveDays}
-                      className="inline-flex items-center gap-1 px-3 h-9 text-xs font-medium rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/12 text-[#0F766E] dark:text-[#2DD4BF] hover:bg-[#0F766E]/18 transition-colors cursor-pointer"
-                    >
-                      <Check className="w-3.5 h-3.5" />
-                      <span>Terapkan</span>
-                    </button>
-                  </div>
+            <div className="p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAEAEA] dark:border-[#1F1F1F] pb-3">
+                <div>
+                  <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+                    Jadwal Masuk &amp; Pulang KP
+                  </h2>
+                  <p className="text-xs text-neutral-500 mt-0.5">
+                    Jadwal khusus akun Anda sendiri sebagai acuan otomatis saat absen.
+                  </p>
                 </div>
+                {!editingSchedule && scheduleConfigured && (
+                  <button
+                    type="button"
+                    onClick={openScheduleEditor}
+                    className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-[#EDEDED] hover:bg-neutral-50 dark:hover:bg-[#1A1A1A] cursor-pointer shrink-0 self-start sm:self-center"
+                  >
+                    <Pencil className="w-3 h-3" />
+                    <span>Ubah Jadwal</span>
+                  </button>
+                )}
+              </div>
 
-                {/* 7-day Toggle Switch Editor */}
-                <div className="divide-y divide-[#EFECE4] dark:divide-[#22211E] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl overflow-hidden">
-                  {DAY_OF_WEEK_LIST.map((day) => {
-                    const entry = scheduleDraft.days[day.key];
-                    return (
-                      <div
-                        key={day.key}
-                        className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white dark:bg-[#161614]"
+              {editingSchedule ? (
+                <form onSubmit={handleScheduleSubmit} className="space-y-4">
+                  {scheduleError && (
+                    <div className="p-3 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 text-xs text-red-700 dark:text-red-300">
+                      {scheduleError}
+                    </div>
+                  )}
+
+                  {/* Quick Apply Bar */}
+                  <div className="p-3 rounded-md bg-[#FAFAFA] dark:bg-[#141414] border border-[#EAEAEA] dark:border-[#222222] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <span className="text-xs text-neutral-500">
+                      Samakan jam ke semua hari aktif:
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="time"
+                        value={quickIn}
+                        onChange={(e) => setQuickIn(e.target.value)}
+                        aria-label="Jam masuk cepat"
+                        className="h-8 px-2 text-xs rounded-md bg-white dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white font-mono-num"
+                      />
+                      <span className="text-xs text-neutral-500">–</span>
+                      <input
+                        type="time"
+                        value={quickOut}
+                        onChange={(e) => setQuickOut(e.target.value)}
+                        aria-label="Jam pulang cepat"
+                        className="h-8 px-2 text-xs rounded-md bg-white dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white font-mono-num"
+                      />
+                      <button
+                        type="button"
+                        onClick={applyQuickTimeToActiveDays}
+                        className="inline-flex items-center gap-1 px-2.5 h-8 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-white dark:bg-[#1A1A1A] text-[#0A0A0A] dark:text-white hover:bg-neutral-100 dark:hover:bg-[#242424] cursor-pointer"
                       >
-                        <div className="flex items-center gap-3 min-w-[130px]">
-                          <button
-                            type="button"
-                            role="switch"
-                            aria-checked={entry.enabled}
-                            aria-label={`Aktifkan hari ${day.label}`}
-                            onClick={() => toggleDayEnabled(day.key)}
-                            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors cursor-pointer ${
-                              entry.enabled
-                                ? 'justify-end bg-[#0F766E] dark:bg-[#2DD4BF]'
-                                : 'justify-start bg-[#DDD9CE] dark:bg-[#2C2B27]'
-                            }`}
-                          >
-                            <motion.span
-                              layout
-                              transition={{ type: 'spring', stiffness: 520, damping: 34 }}
-                              className="inline-block h-4 w-4 rounded-full bg-white dark:bg-[#141413] shadow-xs"
-                            />
-                          </button>
-                          <span
-                            className={`text-sm font-medium ${
-                              entry.enabled
-                                ? 'text-[#171614] dark:text-[#F2F1EC]'
-                                : 'text-[#8A847C]'
-                            }`}
-                          >
-                            {day.label}
-                          </span>
-                        </div>
+                        <Check className="w-3 h-3" />
+                        <span>Terapkan</span>
+                      </button>
+                    </div>
+                  </div>
 
-                        {entry.enabled ? (
-                          <div className="flex items-center gap-2 sm:gap-3">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[11px] text-[#8A847C]">Masuk</span>
+                  {/* 7-day Toggle Switch List */}
+                  <div className="divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F] border border-[#EAEAEA] dark:border-[#222222] rounded-md overflow-hidden">
+                    {DAY_OF_WEEK_LIST.map((day) => {
+                      const entry = scheduleDraft.days[day.key];
+                      return (
+                        <div
+                          key={day.key}
+                          className="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white dark:bg-[#111111]"
+                        >
+                          <div className="flex items-center gap-3 min-w-[120px]">
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={entry.enabled}
+                              aria-label={`Aktifkan hari ${day.label}`}
+                              onClick={() => toggleDayEnabled(day.key)}
+                              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors cursor-pointer ${
+                                entry.enabled
+                                  ? 'justify-end bg-[#0A0A0A] dark:bg-white'
+                                  : 'justify-start bg-neutral-200 dark:bg-[#2A2A2A]'
+                              }`}
+                            >
+                              <motion.span
+                                layout
+                                transition={{ type: 'spring', stiffness: 520, damping: 36 }}
+                                className={`inline-block h-4 w-4 rounded-full ${
+                                  entry.enabled
+                                    ? 'bg-white dark:bg-[#0A0A0A]'
+                                    : 'bg-white dark:bg-neutral-500'
+                                }`}
+                              />
+                            </button>
+                            <span
+                              className={`text-xs font-medium ${
+                                entry.enabled
+                                  ? 'text-[#0A0A0A] dark:text-white'
+                                  : 'text-neutral-400 dark:text-neutral-600'
+                              }`}
+                            >
+                              {day.label}
+                            </span>
+                          </div>
+
+                          {entry.enabled ? (
+                            <div className="flex items-center gap-2">
                               <input
                                 type="time"
                                 required
                                 value={entry.checkIn}
                                 onChange={(e) => updateDayTime(day.key, 'checkIn', e.target.value)}
-                                className="h-9 px-2.5 text-xs rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] font-mono-num focus:outline-none focus:border-[#171614]"
+                                className="h-8 px-2 text-xs rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white font-mono-num"
                               />
-                            </div>
-                            <span className="text-[#8A847C] text-xs">–</span>
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[11px] text-[#8A847C]">Pulang</span>
+                              <span className="text-neutral-500 text-xs">–</span>
                               <input
                                 type="time"
                                 required
                                 value={entry.checkOut}
                                 onChange={(e) => updateDayTime(day.key, 'checkOut', e.target.value)}
-                                className="h-9 px-2.5 text-xs rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] font-mono-num focus:outline-none focus:border-[#171614]"
+                                className="h-8 px-2 text-xs rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white font-mono-num"
                               />
                             </div>
+                          ) : (
+                            <span className="text-xs text-neutral-400 dark:text-neutral-600">
+                              Libur
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Schedule Actions */}
+                  <div className="pt-1 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      {scheduleConfigured &&
+                        (confirmClearSchedule ? (
+                          <div className="inline-flex items-center gap-2">
+                            <span className="text-xs text-neutral-500">Hapus jadwal?</span>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmClearSchedule(false)}
+                              className="px-2.5 h-7 text-xs rounded border border-[#E5E5E5] dark:border-[#262626] text-neutral-500 cursor-pointer"
+                            >
+                              Batal
+                            </button>
+                            <button
+                              type="button"
+                              disabled={savingSchedule}
+                              onClick={async () => {
+                                await onClearSchedule();
+                                setConfirmClearSchedule(false);
+                                setEditingSchedule(false);
+                              }}
+                              className="px-2.5 h-7 text-xs font-medium rounded bg-red-600 text-white cursor-pointer"
+                            >
+                              Hapus
+                            </button>
                           </div>
                         ) : (
-                          <span className="text-xs text-[#8A847C] sm:text-right">Hari Libur</span>
-                        )}
+                          <button
+                            type="button"
+                            onClick={() => setConfirmClearSchedule(true)}
+                            className="inline-flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Hapus Jadwal</span>
+                          </button>
+                        ))}
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingSchedule(false);
+                          setScheduleError(null);
+                          setConfirmClearSchedule(false);
+                        }}
+                        className="px-3.5 h-8 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white cursor-pointer"
+                      >
+                        Batal
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={savingSchedule}
+                        className="px-4 h-8 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] disabled:opacity-60 text-white dark:text-[#0A0A0A] cursor-pointer"
+                      >
+                        {savingSchedule ? 'Menyimpan...' : 'Simpan Jadwal'}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              ) : !scheduleConfigured ? (
+                <div className="py-7 px-4 rounded-md bg-[#FAFAFA] dark:bg-[#141414] border border-dashed border-[#D4D4D8] dark:border-[#2A2A2A] text-center space-y-3">
+                  <p className="text-sm font-medium text-[#0A0A0A] dark:text-white">
+                    Jadwal Masuk KP Belum Diatur
+                  </p>
+                  <p className="text-xs text-neutral-500 max-w-sm mx-auto">
+                    Atur hari kerja, jam masuk, dan jam pulang sesuai tempat KP Anda sendiri.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={openScheduleEditor}
+                      className="inline-flex items-center gap-1.5 px-3.5 h-8 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Buat Jadwal KP</span>
+                    </button>
+
+                    {isOwner && (
+                      <button
+                        type="button"
+                        disabled={savingSchedule}
+                        onClick={onRestoreOwnerSchedule}
+                        className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Pulihkan Bawaan</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {DAY_OF_WEEK_LIST.map((day) => {
+                    const entry = workSchedule?.days[day.key];
+                    const isToday = day.key === todayKey;
+                    const active = Boolean(entry?.enabled && entry.checkIn && entry.checkOut);
+                    return (
+                      <div
+                        key={day.key}
+                        className={`px-3 py-2 rounded-md border flex items-center justify-between gap-3 text-xs ${
+                          isToday
+                            ? 'bg-neutral-50 dark:bg-[#191919] border-neutral-400 dark:border-neutral-600'
+                            : 'bg-[#FAFAFA] dark:bg-[#141414] border-[#EAEAEA] dark:border-[#222222]'
+                        }`}
+                      >
+                        <span
+                          className={
+                            isToday
+                              ? 'font-medium text-[#0A0A0A] dark:text-white'
+                              : active
+                                ? 'text-neutral-600 dark:text-neutral-300'
+                                : 'text-neutral-400 dark:text-neutral-600'
+                          }
+                        >
+                          {day.label}
+                        </span>
+                        <span
+                          className={`font-mono-num ${
+                            active
+                              ? 'text-[#0A0A0A] dark:text-[#EDEDED]'
+                              : 'text-neutral-400 dark:text-neutral-600'
+                          }`}
+                        >
+                          {active ? `${entry!.checkIn} – ${entry!.checkOut}` : 'Libur'}
+                        </span>
                       </div>
                     );
                   })}
                 </div>
-
-                {/* Form Actions */}
-                <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    {scheduleConfigured &&
-                      (confirmClearSchedule ? (
-                        <div className="inline-flex items-center gap-2">
-                          <span className="text-xs text-[#8A847C]">Kosongkan jadwal?</span>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmClearSchedule(false)}
-                            className="px-2.5 py-1 text-xs rounded-lg border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] cursor-pointer"
-                          >
-                            Batal
-                          </button>
-                          <button
-                            type="button"
-                            disabled={savingSchedule}
-                            onClick={async () => {
-                              await onClearSchedule();
-                              setConfirmClearSchedule(false);
-                              setEditingSchedule(false);
-                            }}
-                            className="px-2.5 py-1 text-xs font-medium rounded-lg bg-rose-600 text-white cursor-pointer"
-                          >
-                            Ya, Hapus
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmClearSchedule(true)}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Hapus Jadwal</span>
-                        </button>
-                      ))}
-                  </div>
-
-                  <div className="flex items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingSchedule(false);
-                        setScheduleError(null);
-                        setConfirmClearSchedule(false);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3.5 h-10 text-xs sm:text-sm font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                      <span>Batal</span>
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={savingSchedule}
-                      className="inline-flex items-center gap-1.5 px-5 h-10 text-xs sm:text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white disabled:opacity-60 text-[#FAF9F6] dark:text-[#141413] cursor-pointer"
-                    >
-                      <Save className="w-4 h-4" />
-                      <span>{savingSchedule ? 'Menyimpan...' : 'Simpan Jadwal KP'}</span>
-                    </button>
-                  </div>
-                </div>
-              </form>
-            ) : !scheduleConfigured ? (
-              <div className="py-7 px-4 rounded-xl bg-[#FAF9F6] dark:bg-[#121210] border border-dashed border-[#D6D3CB] dark:border-[#2E2D29] text-center space-y-3">
-                <p className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC]">
-                  Jadwal Masuk KP Belum Dibuat
-                </p>
-                <p className="text-xs text-[#8A847C] max-w-md mx-auto leading-relaxed">
-                  Buat jadwal hari kerja, jam masuk, dan jam pulang sesuai aturan tempat KP Anda
-                  sendiri.
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    onClick={openScheduleEditor}
-                    className="inline-flex items-center gap-1.5 px-4 h-10 text-xs sm:text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white text-[#FAF9F6] dark:text-[#141413] cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Buat Jadwal KP Saya</span>
-                  </button>
-
-                  {isOwner && (
-                    <button
-                      type="button"
-                      disabled={savingSchedule}
-                      onClick={onRestoreOwnerSchedule}
-                      className="inline-flex items-center gap-1.5 px-3.5 h-10 text-xs sm:text-sm font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] cursor-pointer"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Pulihkan Jadwal Bawaan</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {DAY_OF_WEEK_LIST.map((day) => {
-                  const entry = workSchedule?.days[day.key];
-                  const isToday = day.key === todayKey;
-                  const active = Boolean(entry?.enabled && entry.checkIn && entry.checkOut);
-                  return (
-                    <div
-                      key={day.key}
-                      className={`px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-xs ${
-                        isToday
-                          ? 'bg-[#0F766E]/8 dark:bg-[#2DD4BF]/10 border-[#0F766E]/25 dark:border-[#2DD4BF]/30'
-                          : 'bg-[#FAF9F6] dark:bg-[#121210] border-[#EFECE4] dark:border-[#22211E]'
-                      }`}
-                    >
-                      <span
-                        className={`font-medium ${
-                          isToday
-                            ? 'text-[#0F766E] dark:text-[#2DD4BF]'
-                            : active
-                              ? 'text-[#171614] dark:text-[#F2F1EC]'
-                              : 'text-[#8A847C]'
-                        }`}
-                      >
-                        {day.label}
-                        {isToday ? ' (Hari ini)' : ''}
-                      </span>
-                      <span
-                        className={`font-mono-num ${
-                          active
-                            ? 'font-medium text-[#171614] dark:text-[#F2F1EC]'
-                            : 'text-[#8A847C]'
-                        }`}
-                      >
-                        {active ? `${entry!.checkIn} – ${entry!.checkOut}` : 'Libur'}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+              )}
+            </div>
           </section>
         </div>
       </div>

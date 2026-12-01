@@ -41,6 +41,9 @@ interface AttendanceModalProps {
   onSubmit: (values: AttendanceFormValues) => Promise<void>;
 }
 
+const INPUT_CLASS =
+  'w-full h-9 px-3 text-sm rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 transition-colors';
+
 export const AttendanceModal: React.FC<AttendanceModalProps> = ({
   isOpen,
   logs,
@@ -102,7 +105,7 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
 
   const handleCaptureLocation = () => {
     if (!navigator.geolocation) {
-      setFormError('Perangkat atau browser ini tidak mendukung Geolocation.');
+      setFormError('Browser ini tidak mendukung Geolocation.');
       return;
     }
     setLocLoading(true);
@@ -166,7 +169,7 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-50 bg-[#171614]/45 dark:bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="attendance-modal-title"
@@ -175,49 +178,47 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
           }}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.98, y: 8 }}
+            initial={{ opacity: 0, scale: 0.98, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: 6 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-lg bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#2A2926] shadow-[0_24px_60px_rgba(0,0,0,0.2)] rounded-2xl overflow-hidden max-h-[90vh] flex flex-col"
+            exit={{ opacity: 0, scale: 0.98, y: 4 }}
+            transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full max-w-lg bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#262626] rounded-lg overflow-hidden max-h-[90vh] flex flex-col"
           >
-            <div className="px-5 sm:px-6 py-4 border-b border-[#EFECE4] dark:border-[#22211E] flex items-center justify-between shrink-0">
+            <div className="px-5 py-3.5 border-b border-[#EAEAEA] dark:border-[#222222] flex items-center justify-between shrink-0">
               <h2
                 id="attendance-modal-title"
-                className="text-[15px] font-semibold text-[#171614] dark:text-[#F2F1EC]"
+                className="text-sm font-semibold text-[#0A0A0A] dark:text-white"
               >
-                {editingLog ? 'Ubah Catatan Absensi' : 'Catat Absensi / Izin Manual'}
+                {editingLog ? 'Ubah Catatan Absensi' : 'Catat Absensi Manual'}
               </h2>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup"
-                className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#8A847C] hover:text-[#171614] dark:hover:text-[#F2F1EC] hover:bg-[#F4F3EE] dark:hover:bg-[#22211E] transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-neutral-500 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-[#1D1D1D] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 overflow-y-auto">
+            <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto">
               {formError && (
-                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 text-xs text-rose-700 dark:text-rose-300">
+                <div className="p-3 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 text-xs text-red-700 dark:text-red-300">
                   {formError}
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                    Tanggal
-                  </label>
+                  <label className="block text-xs text-neutral-500 mb-1.5">Tanggal</label>
                   <input
                     type="date"
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full h-10 px-3 text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] font-mono-num focus:outline-none focus:border-[#171614] dark:focus:border-[#A19E95]"
+                    className={`${INPUT_CLASS} font-mono-num`}
                   />
-                  <p className="text-[11px] text-[#8A847C] mt-1 font-mono-num">
+                  <p className="text-[11px] text-neutral-500 mt-1 font-mono-num">
                     {scheduleForSelectedDate.configured
                       ? scheduleForSelectedDate.enabled
                         ? `Jadwal ${scheduleForSelectedDate.dayName}: ${scheduleForSelectedDate.checkIn}–${scheduleForSelectedDate.checkOut}`
@@ -227,25 +228,21 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                    Hari KP Ke-
-                  </label>
+                  <label className="block text-xs text-neutral-500 mb-1.5">Hari KP Ke-</label>
                   <input
                     type="number"
                     min={FIELD_LIMITS.DAY_NUMBER_MIN}
                     max={FIELD_LIMITS.DAY_NUMBER_MAX}
                     value={dayNumber}
                     onChange={(e) => setDayNumber(Number(e.target.value))}
-                    className="w-full h-10 px-3 text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] font-mono-num focus:outline-none focus:border-[#171614] dark:focus:border-[#A19E95]"
+                    className={`${INPUT_CLASS} font-mono-num`}
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                    Status Kehadiran
-                  </label>
+                  <label className="block text-xs text-neutral-500 mb-1.5">Status</label>
                   <div className="grid grid-cols-2 gap-1.5">
                     {ATTENDANCE_STATUSES.map((st) => {
                       const meta = getStatusMeta(st);
@@ -255,14 +252,13 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                           key={st}
                           type="button"
                           onClick={() => setStatus(st)}
-                          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-xl border transition-colors cursor-pointer ${
+                          className={`h-8 px-2.5 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
                             selected
-                              ? `${meta.bgClass} ${meta.borderClass} ${meta.textClass}`
-                              : 'bg-[#FAF9F6] dark:bg-[#111110] border-[#E5E2D9] dark:border-[#262522] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC]'
+                              ? 'bg-[#0A0A0A] dark:bg-white border-[#0A0A0A] dark:border-white text-white dark:text-[#0A0A0A]'
+                              : 'bg-[#FAFAFA] dark:bg-[#0A0A0A] border-[#E5E5E5] dark:border-[#262626] text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
                           }`}
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} />
-                          <span>{meta.label}</span>
+                          {meta.label}
                         </button>
                       );
                     })}
@@ -270,9 +266,7 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                    Mode Kerja
-                  </label>
+                  <label className="block text-xs text-neutral-500 mb-1.5">Mode Kerja</label>
                   <div className="grid grid-cols-3 gap-1.5">
                     {WORK_MODES.map((m) => {
                       const selected = workMode === m;
@@ -281,10 +275,10 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                           key={m}
                           type="button"
                           onClick={() => setWorkMode(m)}
-                          className={`px-2 py-2 text-xs font-medium rounded-xl border transition-colors cursor-pointer ${
+                          className={`h-8 px-2 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
                             selected
-                              ? 'bg-[#171614] dark:bg-[#F2F1EC] border-[#171614] dark:border-[#F2F1EC] text-[#FAF9F6] dark:text-[#141413]'
-                              : 'bg-[#FAF9F6] dark:bg-[#111110] border-[#E5E2D9] dark:border-[#262522] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC]'
+                              ? 'bg-[#0A0A0A] dark:bg-white border-[#0A0A0A] dark:border-white text-white dark:text-[#0A0A0A]'
+                              : 'bg-[#FAFAFA] dark:bg-[#0A0A0A] border-[#E5E5E5] dark:border-[#262626] text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
                           }`}
                         >
                           {getWorkModeShort(m)}
@@ -298,29 +292,27 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
               {!isAbsentStatus && (
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[#57534E] dark:text-[#A19E95]">
-                      Jam Kehadiran
-                    </span>
+                    <span className="text-xs text-neutral-500">Jam Kehadiran</span>
                     <div className="flex items-center gap-2 text-[11px]">
                       {scheduleForSelectedDate.enabled ? (
                         <>
                           <button
                             type="button"
                             onClick={() => setCheckInTime(scheduleForSelectedDate.checkIn)}
-                            className="font-medium text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-white hover:underline cursor-pointer"
+                            className="text-neutral-500 hover:text-black dark:hover:text-white cursor-pointer"
                           >
                             Masuk {scheduleForSelectedDate.checkIn}
                           </button>
-                          <span className="text-[#D6D3CB] dark:text-[#33322E]">·</span>
+                          <span className="text-neutral-300 dark:text-neutral-700">·</span>
                           <button
                             type="button"
                             onClick={() => {
                               setCheckInTime(scheduleForSelectedDate.checkIn);
                               setCheckOutTime(scheduleForSelectedDate.checkOut);
                             }}
-                            className="font-medium text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer"
+                            className="text-[#0A0A0A] dark:text-white underline underline-offset-2 cursor-pointer"
                           >
-                            Isi Sesuai Jadwal ({scheduleForSelectedDate.checkIn}–
+                            Isi Jadwal ({scheduleForSelectedDate.checkIn}–
                             {scheduleForSelectedDate.checkOut})
                           </button>
                         </>
@@ -328,32 +320,32 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setCheckInTime(getCurrentTimeHHMM())}
-                          className="font-medium text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer"
+                          className="text-[#0A0A0A] dark:text-white underline underline-offset-2 cursor-pointer"
                         >
-                          Jam Masuk Sekarang
+                          Jam Sekarang
                         </button>
                       )}
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] text-[#8A847C] mb-1">Jam Masuk</label>
+                      <label className="block text-[11px] text-neutral-500 mb-1">Jam Masuk</label>
                       <input
                         type="time"
                         value={checkInTime}
                         onChange={(e) => setCheckInTime(e.target.value)}
-                        className="w-full h-10 px-3 text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] font-mono-num focus:outline-none focus:border-[#171614] dark:focus:border-[#A19E95]"
+                        className={`${INPUT_CLASS} font-mono-num`}
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-[#8A847C] mb-1">
+                      <label className="block text-[11px] text-neutral-500 mb-1">
                         Jam Pulang (opsional)
                       </label>
                       <input
                         type="time"
                         value={checkOutTime}
                         onChange={(e) => setCheckOutTime(e.target.value)}
-                        className="w-full h-10 px-3 text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] font-mono-num focus:outline-none focus:border-[#171614] dark:focus:border-[#A19E95]"
+                        className={`${INPUT_CLASS} font-mono-num`}
                       />
                     </div>
                   </div>
@@ -362,10 +354,10 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-medium text-[#57534E] dark:text-[#A19E95]">
-                    {isAbsentStatus ? 'Alasan Izin / Keterangan Sakit' : 'Logbook Kegiatan KP'}
+                  <label className="text-xs text-neutral-500">
+                    {isAbsentStatus ? 'Alasan Izin / Keterangan Sakit' : 'Logbook Kegiatan'}
                   </label>
-                  <span className="text-[11px] text-[#8A847C] font-mono-num">
+                  <span className="text-[11px] font-mono-num text-neutral-500">
                     {activityNote.length}/{FIELD_LIMITS.NOTE_MAX}
                   </span>
                 </div>
@@ -377,26 +369,24 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                   placeholder={
                     isAbsentStatus
                       ? 'Tuliskan alasan izin atau keterangan sakit...'
-                      : 'Catat pekerjaan, tugas, atau progres KP hari ini...'
+                      : 'Catat pekerjaan atau progres KP hari ini...'
                   }
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] placeholder:text-[#9C968E] dark:placeholder:text-[#5E5B55] focus:outline-none focus:border-[#171614] dark:focus:border-[#A19E95] resize-none"
+                  className="w-full px-3 py-2 text-sm rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 resize-none"
                 />
               </div>
 
               {!isAbsentStatus && (
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-[#57534E] dark:text-[#A19E95]">
-                      Koordinat Lokasi (opsional)
-                    </label>
+                    <label className="text-xs text-neutral-500">Koordinat GPS (opsional)</label>
                     <button
                       type="button"
                       onClick={handleCaptureLocation}
                       disabled={locLoading}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] text-[#0A0A0A] dark:text-white underline underline-offset-2 cursor-pointer"
                     >
-                      <MapPin className="w-3.5 h-3.5" />
-                      <span>{locLoading ? 'Mengambil GPS...' : 'Ambil Koordinat'}</span>
+                      <MapPin className="w-3 h-3" />
+                      <span>{locLoading ? 'Mengambil...' : 'Ambil Koordinat'}</span>
                     </button>
                   </div>
                   <input
@@ -405,23 +395,23 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                     value={locationLabel}
                     onChange={(e) => setLocationLabel(e.target.value)}
                     placeholder="Belum disematkan"
-                    className="w-full h-10 px-3 text-xs rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] font-mono-num placeholder:text-[#9C968E] dark:placeholder:text-[#5E5B55] focus:outline-none focus:border-[#171614] dark:focus:border-[#A19E95]"
+                    className={`${INPUT_CLASS} text-xs font-mono-num`}
                   />
                 </div>
               )}
 
-              <div className="pt-4 border-t border-[#EFECE4] dark:border-[#22211E] grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5">
+              <div className="pt-3.5 border-t border-[#EAEAEA] dark:border-[#222222] grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 h-10 text-xs sm:text-sm font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] bg-white dark:bg-transparent text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] hover:bg-[#F6F5F0] dark:hover:bg-[#1E1E1B] transition-colors cursor-pointer"
+                  className="px-4 h-9 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-white dark:bg-transparent text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-[#191919] transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 h-10 text-xs sm:text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white disabled:opacity-60 text-[#FAF9F6] dark:text-[#141413] transition-colors cursor-pointer"
+                  className="px-4 h-9 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] disabled:opacity-60 transition-colors cursor-pointer"
                 >
                   {saving ? 'Menyimpan...' : editingLog ? 'Simpan Perubahan' : 'Simpan Absen'}
                 </button>

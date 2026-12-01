@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { motion } from 'motion/react';
 import {
   CalendarCheck2,
@@ -18,6 +18,7 @@ interface AppShellProps {
   onSelectTab: (tab: ActiveTab) => void;
   userName: string;
   userEmail: string;
+  userPhotoUrl?: string | null;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onOpenNewAttendance: () => void;
@@ -33,10 +34,10 @@ const NAV_ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: 'beranda', label: 'Beranda', shortLabel: 'Beranda', icon: CalendarCheck2 },
-  { id: 'riwayat', label: 'Riwayat & Logbook', shortLabel: 'Riwayat', icon: ClipboardList },
+  { id: 'riwayat', label: 'Riwayat', shortLabel: 'Riwayat', icon: ClipboardList },
   { id: 'proyek', label: 'Proyek KP', shortLabel: 'Proyek', icon: Layers },
-  { id: 'rekap', label: 'Rekap & Cetak', shortLabel: 'Rekap', icon: FileSpreadsheet },
-  { id: 'profil', label: 'Profil & Jadwal', shortLabel: 'Profil', icon: User },
+  { id: 'rekap', label: 'Rekap', shortLabel: 'Rekap', icon: FileSpreadsheet },
+  { id: 'profil', label: 'Pengaturan', shortLabel: 'Profil', icon: User },
 ];
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -44,6 +45,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   onSelectTab,
   userName,
   userEmail,
+  userPhotoUrl,
   theme,
   onToggleTheme,
   onOpenNewAttendance,
@@ -52,72 +54,44 @@ export const AppShell: React.FC<AppShellProps> = ({
   children,
 }) => {
   const currentItem = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0];
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const liveTimeLabel = now.toLocaleTimeString('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-
-  const liveDateLabel = new Intl.DateTimeFormat('id-ID', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(now);
-
   const initials = (userName.trim().slice(0, 2) || 'KP').toUpperCase();
   const isDark = theme === 'dark';
 
   return (
-    <div className="min-h-screen bg-[#F7F6F3] dark:bg-[#10100F] text-[#141413] dark:text-[#F2F1EC] flex transition-colors duration-150">
-      {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-[244px] lg:shrink-0 lg:sticky lg:top-0 lg:h-screen overflow-y-auto bg-[#FAF9F6] dark:bg-[#141413] border-r border-[#E6E3DC] dark:border-[#2A2925] no-print">
-        {/* Brand Header */}
-        <div className="h-15 px-5 flex items-center justify-between border-b border-[#E6E3DC] dark:border-[#2A2925] shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-[#EDEDED] flex">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-[232px] lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-white dark:bg-[#0D0D0D] border-r border-[#EAEAEA] dark:border-[#1F1F1F] no-print">
+        <div className="h-14 px-4 flex items-center justify-between border-b border-[#EAEAEA] dark:border-[#1F1F1F] shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
             <span
-              className="w-7 h-7 rounded-lg bg-[#141413] dark:bg-[#F2F1EC] text-[#F7F6F3] dark:text-[#141413] inline-flex items-center justify-center shrink-0"
+              className="w-6 h-6 rounded-md bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] inline-flex items-center justify-center shrink-0"
               aria-hidden="true"
             >
               <svg viewBox="0 0 20 20" className="w-3.5 h-3.5" fill="none">
                 <path
                   d="M4.5 10.5L8.2 14.2L15.5 6.3"
                   stroke="currentColor"
-                  strokeWidth="2.2"
+                  strokeWidth="2.3"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </svg>
             </span>
-            <span className="text-[15px] font-semibold tracking-tight text-[#141413] dark:text-[#F2F1EC] truncate">
-              Absensi KP
-            </span>
+            <span className="text-sm font-semibold tracking-tight truncate">Absensi KP</span>
           </div>
 
           <button
             type="button"
             onClick={onToggleTheme}
-            title={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-            aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-            className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#5C5953] dark:text-[#A6A29A] hover:text-[#141413] dark:hover:text-[#F2F1EC] hover:bg-[#EFECE6] dark:hover:bg-[#232320] transition-colors cursor-pointer shrink-0"
+            title={isDark ? 'Mode terang' : 'Mode gelap'}
+            aria-label={isDark ? 'Mode terang' : 'Mode gelap'}
+            className="w-7 h-7 rounded-md inline-flex items-center justify-center text-neutral-500 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-[#1A1A1A] transition-colors cursor-pointer shrink-0"
           >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
           </button>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="flex-1 px-3 py-4 space-y-0.5" aria-label="Navigasi utama">
-          <p className="px-2.5 pb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8A867E] dark:text-[#706C65]">
-            Menu Utama
-          </p>
+        <nav className="flex-1 px-2.5 py-3 space-y-0.5 overflow-y-auto" aria-label="Navigasi utama">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -127,31 +101,27 @@ export const AppShell: React.FC<AppShellProps> = ({
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onSelectTab(item.id)}
-                className={`relative w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-[13px] transition-colors whitespace-nowrap cursor-pointer ${
+                className={`relative w-full h-9 flex items-center justify-between gap-2 px-2.5 rounded-md text-[13px] transition-colors whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'text-[#141413] dark:text-[#F2F1EC] font-semibold'
-                    : 'text-[#5C5953] dark:text-[#A6A29A] font-medium hover:text-[#141413] dark:hover:text-[#F2F1EC] hover:bg-[#EFECE6]/70 dark:hover:bg-[#1C1C19]'
+                    ? 'text-[#0A0A0A] dark:text-white font-medium'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:text-[#0A0A0A] dark:hover:text-white hover:bg-neutral-100/70 dark:hover:bg-[#151515]'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="sidebar-active-pill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                    className="absolute inset-0 rounded-lg bg-white dark:bg-[#1E1E1B] border border-[#E6E3DC] dark:border-[#2E2D29] shadow-[0_1px_2px_rgba(20,20,19,0.03)] dark:shadow-none"
+                    transition={{ type: 'spring', stiffness: 480, damping: 38 }}
+                    className="absolute inset-0 rounded-md bg-neutral-100 dark:bg-[#191919] border border-[#E5E5E5] dark:border-[#262626]"
                     aria-hidden="true"
                   />
                 )}
                 <span className="relative z-10 flex items-center gap-2.5 min-w-0">
-                  <Icon
-                    className={`w-4 h-4 shrink-0 ${
-                      isActive ? 'text-[#141413] dark:text-[#F2F1EC]' : 'opacity-75'
-                    }`}
-                  />
+                  <Icon className="w-4 h-4 shrink-0 opacity-80" />
                   <span className="truncate">{item.label}</span>
                 </span>
                 {item.id === 'beranda' && hasActiveSession && (
-                  <span className="relative z-10 inline-flex items-center gap-1 text-[10px] font-mono-num font-medium text-emerald-700 dark:text-emerald-400 shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
+                  <span className="relative z-10 inline-flex items-center gap-1 text-[10px] font-mono-num text-emerald-600 dark:text-emerald-400 shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     Aktif
                   </span>
                 )}
@@ -160,63 +130,50 @@ export const AppShell: React.FC<AppShellProps> = ({
           })}
         </nav>
 
-        {/* Subtle Timepiece Block */}
-        <div className="mx-3 mb-3 px-3.5 py-3 rounded-xl bg-[#F1EFEA] dark:bg-[#1A1A18] border border-[#E6E3DC]/80 dark:border-[#262522] shrink-0">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] text-[#5C5953] dark:text-[#A6A29A] truncate">
-              {liveDateLabel}
-            </p>
-            <span
-              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                hasActiveSession
-                  ? 'bg-emerald-600 dark:bg-emerald-400 animate-pulse'
-                  : 'bg-[#B8B3A8] dark:bg-[#4A4842]'
-              }`}
-            />
-          </div>
-          <p className="text-lg font-semibold font-mono-num text-[#141413] dark:text-[#F2F1EC] tracking-tight mt-0.5">
-            {liveTimeLabel}
-          </p>
-        </div>
-
         {/* Account Footer */}
-        <div className="p-3 border-t border-[#E6E3DC] dark:border-[#2A2925] space-y-1 shrink-0">
+        <div className="p-2.5 border-t border-[#EAEAEA] dark:border-[#1F1F1F] space-y-1 shrink-0">
           <button
             type="button"
             onClick={() => onSelectTab('profil')}
-            className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#EFECE6]/80 dark:hover:bg-[#1E1E1B] transition-colors text-left min-w-0 cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md hover:bg-neutral-100 dark:hover:bg-[#161616] transition-colors text-left min-w-0 cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-full bg-[#141413] dark:bg-[#F2F1EC] text-[#F7F6F3] dark:text-[#141413] text-[11px] font-semibold flex items-center justify-center shrink-0">
-              {initials}
-            </div>
+            {userPhotoUrl ? (
+              <img
+                src={userPhotoUrl}
+                alt={userName}
+                referrerPolicy="no-referrer"
+                className="w-7 h-7 rounded-full object-cover border border-[#EAEAEA] dark:border-[#2A2A2A] shrink-0"
+              />
+            ) : (
+              <div className="w-7 h-7 rounded-full bg-neutral-200 dark:bg-[#222222] text-[#0A0A0A] dark:text-white text-[11px] font-medium flex items-center justify-center shrink-0">
+                {initials}
+              </div>
+            )}
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-[#141413] dark:text-[#F2F1EC] truncate">
+              <p className="text-xs font-medium text-[#0A0A0A] dark:text-[#EDEDED] truncate">
                 {userName}
               </p>
-              <p className="text-[11px] text-[#8A867E] dark:text-[#706C65] truncate">
-                {userEmail || 'UBP Karawang'}
-              </p>
+              <p className="text-[11px] text-neutral-500 truncate">{userEmail}</p>
             </div>
           </button>
 
           <button
             type="button"
             onClick={onSignOut}
-            className="w-full flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium text-[#5C5953] dark:text-[#A6A29A] hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
+            className="w-full h-8 flex items-center gap-2 px-2.5 text-xs text-neutral-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-md transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
-            <span>Keluar Akun</span>
+            <span>Keluar</span>
           </button>
         </div>
       </aside>
 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar */}
-        <header className="h-14 lg:h-15 bg-[#F7F6F3]/92 dark:bg-[#10100F]/92 backdrop-blur-sm border-b border-[#E6E3DC] dark:border-[#2A2925] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 no-print">
+        <header className="h-14 bg-[#FAFAFA]/90 dark:bg-[#0A0A0A]/90 backdrop-blur-sm border-b border-[#EAEAEA] dark:border-[#1F1F1F] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 no-print">
           <div className="flex items-center gap-2 min-w-0 text-sm">
             <span
-              className="w-6 h-6 rounded-md bg-[#141413] dark:bg-[#F2F1EC] text-[#F7F6F3] dark:text-[#141413] inline-flex lg:hidden items-center justify-center shrink-0"
+              className="w-6 h-6 rounded-md bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] inline-flex lg:hidden items-center justify-center shrink-0"
               aria-hidden="true"
             >
               <svg viewBox="0 0 20 20" className="w-3 h-3" fill="none">
@@ -229,18 +186,14 @@ export const AppShell: React.FC<AppShellProps> = ({
                 />
               </svg>
             </span>
-            <span className="text-xs text-[#8A867E] dark:text-[#706C65] hidden lg:inline whitespace-nowrap shrink-0">
-              Absensi KP
-            </span>
-            <span className="text-[#CFCBC2] dark:text-[#3A3833] hidden lg:inline" aria-hidden="true">
-              /
-            </span>
-            <span className="text-[13px] sm:text-sm font-semibold text-[#141413] dark:text-[#F2F1EC] truncate">
+            <span className="text-xs text-neutral-500 hidden lg:inline">Absensi KP</span>
+            <span className="text-neutral-300 dark:text-neutral-700 hidden lg:inline">/</span>
+            <span className="text-sm font-medium text-[#0A0A0A] dark:text-white truncate">
               {currentItem.label}
             </span>
             {hasActiveSession && (
-              <span className="lg:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono-num font-medium bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
+              <span className="lg:hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono-num text-emerald-600 dark:text-emerald-400 bg-emerald-500/10">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Aktif
               </span>
             )}
@@ -250,10 +203,10 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               onClick={onToggleTheme}
-              aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-              className="lg:hidden w-9 h-9 rounded-lg border border-[#E6E3DC] dark:border-[#2A2925] bg-white dark:bg-[#171715] inline-flex items-center justify-center text-[#5C5953] dark:text-[#A6A29A] cursor-pointer"
+              aria-label={isDark ? 'Mode terang' : 'Mode gelap'}
+              className="lg:hidden w-8 h-8 rounded-md border border-[#EAEAEA] dark:border-[#242424] bg-white dark:bg-[#111111] inline-flex items-center justify-center text-neutral-600 dark:text-neutral-400 cursor-pointer"
             >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
 
             {(activeTab === 'beranda' || activeTab === 'riwayat') && (
@@ -261,7 +214,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={onOpenNewAttendance}
-                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 h-9 text-xs font-medium rounded-lg bg-[#141413] hover:bg-[#2A2926] dark:bg-[#F2F1EC] dark:hover:bg-[#E2E0D8] text-[#F7F6F3] dark:text-[#141413] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 shrink-0" />
                 <span>Catat Manual</span>
@@ -270,15 +223,14 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
         </header>
 
-        {/* Main Viewport */}
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 pb-24 lg:pb-12 max-w-5xl w-full mx-auto">
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10 max-w-5xl w-full mx-auto">
           {children}
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Bottom Nav */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 bg-[#FAF9F6]/96 dark:bg-[#141413]/96 backdrop-blur-md border-t border-[#E6E3DC] dark:border-[#2A2925] z-30 grid grid-cols-5 h-16 pb-[env(safe-area-inset-bottom)] no-print"
+        className="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-[#0D0D0D]/95 backdrop-blur-md border-t border-[#EAEAEA] dark:border-[#1F1F1F] z-30 grid grid-cols-5 h-15 pb-[env(safe-area-inset-bottom)] no-print"
         aria-label="Navigasi seluler"
       >
         {NAV_ITEMS.map((item) => {
@@ -292,19 +244,19 @@ export const AppShell: React.FC<AppShellProps> = ({
               onClick={() => onSelectTab(item.id)}
               className={`relative flex flex-col items-center justify-center gap-1 px-1 text-[10px] transition-colors cursor-pointer min-w-0 ${
                 isActive
-                  ? 'text-[#141413] dark:text-[#F2F1EC] font-semibold'
-                  : 'text-[#8A867E] dark:text-[#706C65] font-medium'
+                  ? 'text-[#0A0A0A] dark:text-white font-medium'
+                  : 'text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-neutral-300'
               }`}
             >
               {isActive && (
                 <motion.span
                   layoutId="mobile-active-line"
-                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                  className="absolute top-0 inset-x-5 h-[2px] rounded-b-full bg-[#141413] dark:bg-[#F2F1EC]"
+                  transition={{ type: 'spring', stiffness: 480, damping: 38 }}
+                  className="absolute top-0 inset-x-5 h-[2px] bg-[#0A0A0A] dark:bg-white"
                   aria-hidden="true"
                 />
               )}
-              <Icon className="w-[18px] h-[18px] shrink-0" />
+              <Icon className="w-4 h-4 shrink-0" />
               <span className="w-full text-center truncate">{item.shortLabel}</span>
             </button>
           );

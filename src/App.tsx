@@ -73,9 +73,9 @@ function AppContent() {
   const [authReady, setAuthReady] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
-      return window.localStorage.getItem('absensi-kp-theme') === 'dark' ? 'dark' : 'light';
+      return window.localStorage.getItem('absensi-kp-theme') === 'light' ? 'light' : 'dark';
     } catch {
-      return 'light';
+      return 'dark';
     }
   });
 
@@ -837,10 +837,10 @@ function AppContent() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F7F6F3] dark:bg-[#10100F] text-[#141413] dark:text-[#F2F1EC] flex items-center justify-center p-6 transition-colors duration-150">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-6 h-6 rounded-full border-2 border-[#D6D2C9] dark:border-[#2E2D29] border-t-[#141413] dark:border-t-[#F2F1EC] animate-spin" />
-          <p className="text-xs text-[#8A867E] dark:text-[#706C65]">Menyiapkan ruang kerja...</p>
+      <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-[#EDEDED] flex items-center justify-center p-6">
+        <div className="flex items-center gap-2.5 text-xs text-neutral-500">
+          <div className="w-4 h-4 rounded-full border-[1.5px] border-neutral-300 dark:border-neutral-700 border-t-neutral-900 dark:border-t-white animate-spin" />
+          <span>Memuat Absensi KP...</span>
         </div>
       </div>
     );
@@ -860,6 +860,7 @@ function AppContent() {
         onSelectTab={setActiveTab}
         userName={displayName}
         userEmail={profile?.email || user.email || ''}
+        userPhotoUrl={user.photoURL}
         theme={theme}
         onToggleTheme={toggleTheme}
         onOpenNewAttendance={openNewAttendanceModal}

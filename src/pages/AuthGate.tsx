@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { signInWithPopup } from 'firebase/auth';
-import { CalendarCheck2, Check, Copy, Lock, Moon, Sun } from 'lucide-react';
+import { Check, Copy, Moon, Sun } from 'lucide-react';
 import { auth, FIREBASE_PROJECT_ID, googleProvider } from '@/lib/firebase';
 import { UNIVERSITY_NAME } from '@/types';
 
@@ -10,41 +10,7 @@ export interface AuthGateProps {
   onToggleTheme: () => void;
 }
 
-const HERO_SEGMENTS: { text: string; italic?: boolean }[] = [
-  { text: 'Catatan' },
-  { text: 'hadir' },
-  { text: '&' },
-  { text: 'logbook', italic: true },
-  { text: 'KP', italic: true },
-  { text: 'yang' },
-  { text: 'rapi' },
-  { text: 'setiap' },
-  { text: 'hari.' },
-];
-
-const SAMPLE_ENTRIES = [
-  {
-    day: '#14',
-    date: 'Selasa, 01 Des',
-    mode: 'WFO',
-    time: '07:30 – 16:30',
-    note: 'Integrasi REST API autentikasi & pengujian role akses',
-  },
-  {
-    day: '#13',
-    date: 'Senin, 30 Nov',
-    mode: 'WFO',
-    time: '07:00 – 16:00',
-    note: 'Review struktur tabel database dan validasi form input',
-  },
-  {
-    day: '#12',
-    date: 'Jumat, 27 Nov',
-    mode: 'WFH',
-    time: '07:00 – 16:00',
-    note: 'Dokumentasi progres mingguan & ekspor rekap logbook',
-  },
-];
+const HEADLINE_WORDS = ['Masuk', 'ke', 'Absensi', 'KP'];
 
 const GoogleMark: React.FC = () => (
   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -72,12 +38,6 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onToggleTheme }) => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [unauthorizedHost, setUnauthorizedHost] = useState<string | null>(null);
   const [copiedHost, setCopiedHost] = useState(false);
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
 
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
@@ -90,14 +50,14 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onToggleTheme }) => {
       if (code === 'auth/popup-closed-by-user') {
         setErrorMsg('Jendela masuk Google ditutup sebelum proses selesai.');
       } else if (code === 'auth/popup-blocked') {
-        setErrorMsg('Browser memblokir jendela popup. Izinkan popup untuk situs ini lalu coba lagi.');
+        setErrorMsg('Browser memblokir jendela popup. Izinkan popup lalu coba lagi.');
       } else if (code === 'auth/unauthorized-domain') {
         setUnauthorizedHost(window.location.hostname);
         setErrorMsg(
-          `Domain ini belum terdaftar di Authorized domains proyek Firebase "${FIREBASE_PROJECT_ID}". Tambahkan domain di bawah ini pada Firebase Console → Authentication → Settings → Authorized domains lalu coba masuk lagi.`
+          `Domain ini belum terdaftar di Authorized domains Firebase "${FIREBASE_PROJECT_ID}". Tambahkan domain di bawah pada Firebase Console → Authentication → Settings → Authorized domains.`
         );
       } else {
-        setErrorMsg('Gagal masuk dengan akun Google. Silakan coba beberapa saat lagi.');
+        setErrorMsg('Gagal masuk dengan akun Google. Silakan coba lagi.');
       }
     } finally {
       setSigningIn(false);
@@ -116,127 +76,104 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onToggleTheme }) => {
   };
 
   const isDark = theme === 'dark';
-  const liveClock = now.toLocaleTimeString('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
 
   return (
-    <div className="min-h-screen bg-[#F6F5F0] dark:bg-[#0D0D0C] text-[#171614] dark:text-[#F2F1EC] flex flex-col justify-between transition-colors duration-150">
-      {/* Minimal Top Bar */}
-      <header className="border-b border-[#E6E3DA] dark:border-[#22211E] bg-[#F6F5F0]/85 dark:bg-[#0D0D0C]/85 backdrop-blur-md px-5 sm:px-8 h-16 flex items-center sticky top-0 z-20">
-        <div className="max-w-5xl mx-auto w-full flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-[#171614] dark:bg-[#F2F1EC] text-[#F6F5F0] dark:text-[#141413] flex items-center justify-center shrink-0">
-              <CalendarCheck2 className="w-3.5 h-3.5" />
-            </div>
-            <span className="text-sm font-semibold tracking-tight text-[#171614] dark:text-[#F2F1EC]">
-              Absensi KP
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-              className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium rounded-lg border border-[#E5E2D9] dark:border-[#262522] bg-white dark:bg-[#161614] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-white transition-colors cursor-pointer"
-            >
-              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">{isDark ? 'Terang' : 'Gelap'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleGoogleSignIn}
-              disabled={signingIn}
-              className="h-9 px-3.5 text-xs font-medium rounded-lg bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white disabled:opacity-60 text-[#FAF9F6] dark:text-[#141413] transition-colors cursor-pointer"
-            >
-              {signingIn ? 'Menghubungkan...' : 'Masuk'}
-            </button>
-          </div>
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-[#EDEDED] flex flex-col justify-between">
+      {/* Minimal Header */}
+      <header className="h-14 px-5 sm:px-6 flex items-center justify-between border-b border-[#EAEAEA] dark:border-[#1F1F1F]">
+        <div className="flex items-center gap-2">
+          <span
+            className="w-6 h-6 rounded-md bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] inline-flex items-center justify-center shrink-0"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 20 20" className="w-3.5 h-3.5" fill="none">
+              <path
+                d="M4.5 10.5L8.2 14.2L15.5 6.3"
+                stroke="currentColor"
+                strokeWidth="2.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+          <span className="text-sm font-semibold tracking-tight">Absensi KP</span>
         </div>
+
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={isDark ? 'Mode terang' : 'Mode gelap'}
+          className="w-8 h-8 rounded-md border border-[#EAEAEA] dark:border-[#242424] bg-white dark:bg-[#111111] text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+        >
+          {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+        </button>
       </header>
 
-      {/* Main Editorial Split */}
-      <main className="flex-1 flex items-center px-5 sm:px-8 py-12 sm:py-16 bg-paper-grid">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
-        >
-          {/* Left: Editorial Copy & Auth Action */}
-          <div className="lg:col-span-6 space-y-6">
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="text-[11px] font-mono-num uppercase tracking-[0.14em] text-[#0F766E] dark:text-[#2DD4BF]"
-            >
-              {UNIVERSITY_NAME}
-            </motion.p>
-
-            <h1 className="text-4xl sm:text-[46px] font-semibold tracking-[-0.03em] text-[#171614] dark:text-[#F2F1EC] leading-[1.08]">
-              {HERO_SEGMENTS.map((seg, idx) => (
+      {/* Focused Centered Auth Box */}
+      <main className="flex-1 flex items-center justify-center px-5 py-12">
+        <div className="w-full max-w-[360px] space-y-6">
+          <div className="space-y-2 text-center">
+            <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#0A0A0A] dark:text-white">
+              {HEADLINE_WORDS.map((word, idx) => (
                 <span
-                  key={`${seg.text}-${idx}`}
-                  className="inline-block overflow-hidden mr-[0.24em] pb-[0.08em] -mb-[0.08em] align-bottom"
+                  key={`${word}-${idx}`}
+                  className="inline-block overflow-hidden mr-[0.25em] last:mr-0 align-bottom"
                 >
                   <motion.span
-                    className={`inline-block ${
-                      seg.italic ? 'font-editorial italic font-normal text-[1.12em]' : ''
-                    }`}
+                    className="inline-block"
                     initial={{ opacity: 0, y: '100%' }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
-                      duration: 0.52,
-                      delay: 0.08 + idx * 0.045,
+                      duration: 0.42,
+                      delay: 0.05 + idx * 0.05,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                   >
-                    {seg.text}
+                    {word}
                   </motion.span>
                 </span>
               ))}
             </h1>
-
             <motion.p
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
-              className="text-[15px] text-[#57534E] dark:text-[#A19E95] leading-relaxed max-w-md"
+              transition={{ duration: 0.36, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="text-sm text-neutral-500 dark:text-neutral-400"
             >
-              Satu ruang kerja pribadi untuk jam masuk, jadwal kerja, catatan proyek KP, dan cetak
-              laporan resmi. Setiap akun Google memiliki data sendiri yang terpisah.
+              {UNIVERSITY_NAME}
             </motion.p>
+          </div>
 
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.38, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-4"
+          >
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 text-xs sm:text-sm text-rose-700 dark:text-rose-300 space-y-2.5 max-w-md"
+                className="p-3 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 text-xs text-red-700 dark:text-red-300 space-y-2"
               >
-                <p>{errorMsg}</p>
+                <p className="leading-relaxed">{errorMsg}</p>
                 {unauthorizedHost && (
-                  <div className="flex items-center justify-between gap-2 rounded-lg bg-white dark:bg-[#161614] border border-rose-200 dark:border-[#2A2926] px-3 py-2 text-xs">
-                    <code className="font-mono-num text-[#171614] dark:text-[#F2F1EC] truncate">
+                  <div className="flex items-center justify-between gap-2 rounded bg-white dark:bg-[#0A0A0A] border border-red-200 dark:border-[#262626] px-2.5 py-1.5">
+                    <code className="font-mono-num text-[11px] text-[#0A0A0A] dark:text-[#EDEDED] truncate">
                       {unauthorizedHost}
                     </code>
                     <button
                       type="button"
                       onClick={handleCopyHost}
-                      className="inline-flex items-center gap-1 text-[#0F766E] dark:text-[#2DD4BF] font-medium whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0A0A0A] dark:text-white shrink-0 cursor-pointer"
                     >
                       {copiedHost ? (
                         <>
-                          <Check className="w-3.5 h-3.5" />
+                          <Check className="w-3 h-3 text-emerald-500" />
                           <span>Disalin</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5" />
+                          <Copy className="w-3 h-3" />
                           <span>Salin</span>
                         </>
                       )}
@@ -246,130 +183,28 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onToggleTheme }) => {
               </div>
             )}
 
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="pt-1 space-y-3"
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.985 }}
+              onClick={handleGoogleSignIn}
+              disabled={signingIn}
+              className="w-full h-10 px-4 inline-flex items-center justify-center gap-2.5 text-sm font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] disabled:opacity-60 transition-colors cursor-pointer"
             >
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.985 }}
-                onClick={handleGoogleSignIn}
-                disabled={signingIn}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-5 h-11 text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white disabled:opacity-60 text-[#FAF9F6] dark:text-[#141413] shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-colors cursor-pointer"
-              >
-                <GoogleMark />
-                <span>{signingIn ? 'Membuka Akun Google...' : 'Lanjutkan dengan Google'}</span>
-              </motion.button>
+              <GoogleMark />
+              <span>{signingIn ? 'Menghubungkan...' : 'Lanjutkan dengan Google'}</span>
+            </motion.button>
 
-              <p className="flex items-center gap-1.5 text-xs text-[#8A847C] dark:text-[#78746C]">
-                <Lock className="w-3.5 h-3.5 shrink-0" />
-                <span>Privat per akun Google · Tersinkron via Cloud Firestore</span>
-              </p>
-            </motion.div>
-
-            {/* Clean Hairline Spec Strip */}
-            <div className="pt-5 border-t border-[#E6E3DA] dark:border-[#22211E] grid grid-cols-3 gap-4 max-w-md text-xs">
-              <div>
-                <p className="font-semibold text-[#171614] dark:text-[#F2F1EC]">Jadwal Sendiri</p>
-                <p className="text-[#8A847C] dark:text-[#78746C] mt-0.5">Atur per hari</p>
-              </div>
-              <div>
-                <p className="font-semibold text-[#171614] dark:text-[#F2F1EC]">Proyek Mandiri</p>
-                <p className="text-[#8A847C] dark:text-[#78746C] mt-0.5">Stack &amp; RBAC</p>
-              </div>
-              <div>
-                <p className="font-semibold text-[#171614] dark:text-[#F2F1EC]">Siap Cetak</p>
-                <p className="text-[#8A847C] dark:text-[#78746C] mt-0.5">CSV &amp; PDF A4</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Tactile Ledger Preview Card */}
-          <div className="lg:col-span-6">
-            <div className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl shadow-[0_12px_40px_rgba(23,22,20,0.06)] dark:shadow-[0_16px_44px_rgba(0,0,0,0.45)] overflow-hidden">
-              {/* Preview Header */}
-              <div className="px-5 py-4 border-b border-[#EFECE4] dark:border-[#22211E] flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-[11px] font-mono-num uppercase tracking-[0.12em] text-[#8A847C] dark:text-[#78746C]">
-                    Pratinjau Logbook
-                  </p>
-                  <p className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC] mt-0.5">
-                    Catatan Kehadiran Harian
-                  </p>
-                </div>
-                <span className="font-mono-num text-sm font-medium text-[#171614] dark:text-[#F2F1EC] px-2.5 py-1 rounded-lg bg-[#F6F5F0] dark:bg-[#1E1E1B] border border-[#E6E3DA] dark:border-[#2A2926]">
-                  {liveClock}
-                </span>
-              </div>
-
-              {/* Preview Progress Row */}
-              <div className="px-5 py-3.5 bg-[#FAF9F6] dark:bg-[#121210] border-b border-[#EFECE4] dark:border-[#22211E] space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#57534E] dark:text-[#A19E95]">Progres Target KP</span>
-                  <span className="font-mono-num font-medium text-[#171614] dark:text-[#F2F1EC]">
-                    14 / 60 hari
-                  </span>
-                </div>
-                <div className="h-1.5 w-full rounded-full bg-[#E6E3DA] dark:bg-[#262522] overflow-hidden">
-                  <motion.div
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 0.24 }}
-                    transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    style={{ transformOrigin: 'left' }}
-                    className="h-full w-full rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]"
-                  />
-                </div>
-              </div>
-
-              {/* Preview Ledger Rows */}
-              <div className="divide-y divide-[#EFECE4] dark:divide-[#22211E]">
-                {SAMPLE_ENTRIES.map((row, idx) => (
-                  <motion.div
-                    key={row.day}
-                    initial={{ opacity: 0, x: 8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{
-                      duration: 0.42,
-                      delay: 0.25 + idx * 0.08,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="px-5 py-3.5 space-y-1"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF] shrink-0" />
-                        <span className="font-mono-num font-medium text-[#171614] dark:text-[#F2F1EC]">
-                          {row.day}
-                        </span>
-                        <span className="text-[#57534E] dark:text-[#A19E95] truncate">
-                          {row.date} · {row.mode}
-                        </span>
-                      </div>
-                      <span className="font-mono-num text-[11px] text-[#57534E] dark:text-[#A19E95] whitespace-nowrap">
-                        {row.time}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#57534E] dark:text-[#9C988F] pl-3.5 line-clamp-1">
-                      {row.note}
-                    </p>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </motion.div>
+            <p className="text-[11px] text-center text-neutral-500 dark:text-neutral-500 leading-relaxed">
+              Setiap akun Google memiliki data absensi, jadwal masuk, dan proyek KP terpisah.
+            </p>
+          </motion.div>
+        </div>
       </main>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-[#E6E3DA] dark:border-[#22211E] px-5 sm:px-8 py-4 text-xs">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[#8A847C] dark:text-[#78746C]">
-          <span className="font-medium text-[#57534E] dark:text-[#A19E95]">
-            By Luthfi Alamsyah Harahap · 2026
-          </span>
-          <span>Absensi &amp; Logbook Kerja Praktik</span>
-        </div>
+      <footer className="h-12 px-5 sm:px-6 border-t border-[#EAEAEA] dark:border-[#1F1F1F] flex items-center justify-between text-xs text-neutral-500">
+        <span>By Luthfi Alamsyah Harahap · 2026</span>
+        <span className="hidden sm:inline">Absensi &amp; Logbook KP</span>
       </footer>
     </div>
   );

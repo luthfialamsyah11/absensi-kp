@@ -55,6 +55,12 @@ const STAGE_SUGGESTIONS = [
   'Sudah Online / Selesai',
 ];
 
+const INPUT_CLASS =
+  'w-full h-9 px-3 text-sm rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 transition-colors';
+
+const SMALL_INPUT_CLASS =
+  'h-8 px-2.5 text-xs rounded-md bg-white dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 transition-colors';
+
 function makeId(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -63,23 +69,23 @@ function getAccessTextClass(access: ProjectAccessLevel): string {
   switch (access) {
     case 'Penuh':
     case 'Input & Lihat':
-      return 'text-emerald-700 dark:text-emerald-400';
+      return 'text-emerald-600 dark:text-emerald-400';
     case 'Lihat Saja':
-      return 'text-indigo-700 dark:text-indigo-400';
+      return 'text-neutral-600 dark:text-neutral-300';
     case 'Tidak Ada Akses':
-      return 'text-[#8A847C]';
+      return 'text-neutral-400 dark:text-neutral-600';
   }
 }
 
 function getMatrixCellClass(value: string): string {
   const lower = value.toLowerCase();
   if (lower === 'tidak' || lower === 'tidak ada akses' || lower === '—' || lower === '-') {
-    return 'text-[#8A847C]';
+    return 'text-neutral-400 dark:text-neutral-600';
   }
   if (lower.includes('lihat') && !lower.includes('input')) {
-    return 'text-indigo-700 dark:text-indigo-400';
+    return 'text-neutral-600 dark:text-neutral-300';
   }
-  return 'text-emerald-700 dark:text-emerald-400 font-medium';
+  return 'text-emerald-600 dark:text-emerald-400 font-medium';
 }
 
 function createEmptyProjectDraft(): UserProject {
@@ -93,7 +99,7 @@ function createEmptyProjectDraft(): UserProject {
       {
         id: makeId('stack'),
         title: 'Teknologi / Tools Utama',
-        subtitle: 'Framework, bahasa pemrograman, atau perangkat yang digunakan',
+        subtitle: '',
         icon: 'layers',
         items: [{ label: 'Framework / Tools', value: '' }],
       },
@@ -183,21 +189,16 @@ function buildAutoRbacMatrix(project: UserProject): ProjectRbacRow[] {
 }
 
 function renderStackIcon(icon: ProjectTechStackGroup['icon']) {
+  const cls = 'w-4 h-4 text-neutral-500 shrink-0';
   switch (icon) {
     case 'server':
-      return <Server className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />;
+      return <Server className={cls} />;
     case 'smartphone':
-      return <Smartphone className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />;
+      return <Smartphone className={cls} />;
     default:
-      return <Layers className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />;
+      return <Layers className={cls} />;
   }
 }
-
-const INPUT_CLASS =
-  'w-full h-10 px-3 text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] placeholder:text-[#9C968E] dark:placeholder:text-[#5E5B55] focus:outline-none focus:bg-white dark:focus:bg-[#141412] focus:border-[#171614] dark:focus:border-[#A19E95]';
-
-const SMALL_INPUT_CLASS =
-  'h-9 px-2.5 text-xs rounded-xl bg-white dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] placeholder:text-[#9C968E] dark:placeholder:text-[#5E5B55] focus:outline-none focus:border-[#171614] dark:focus:border-[#A19E95]';
 
 export const ProjectView: React.FC<ProjectViewProps> = ({
   project,
@@ -466,62 +467,55 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
   const kpis = useMemo(() => (project ? buildAutoKpis(project) : []), [project]);
   const rbacMatrix = useMemo(() => (project ? buildAutoRbacMatrix(project) : []), [project]);
 
-  // 1. CREATE / EDIT FORM MODE
+  // 1. CREATE / EDIT FORM
   if (isEditing) {
     return (
-      <form onSubmit={handleSaveSubmit} className="space-y-6">
-        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div className="space-y-1">
-            <p className="text-[11px] font-mono-num uppercase tracking-[0.1em] text-[#8A847C]">
-              Editor Spesifikasi Proyek
-            </p>
-            <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#171614] dark:text-[#F2F1EC]">
-              {project ? 'Edit Proyek KP Saya' : 'Buat Proyek KP Baru'}
+      <form onSubmit={handleSaveSubmit} className="space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-semibold text-[#0A0A0A] dark:text-white">
+              {project ? 'Edit Proyek KP' : 'Buat Proyek KP Baru'}
             </h1>
-            <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#A19E95]">
-              Tersimpan pribadi hanya untuk akun Google Anda.
+            <p className="text-xs text-neutral-500 mt-0.5">
+              Tersimpan pribadi khusus untuk akun Google Anda.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={cancelEdit}
-              className="inline-flex items-center gap-1.5 px-3.5 h-10 text-xs sm:text-sm font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] bg-white dark:bg-[#161614] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] cursor-pointer"
+              className="px-3.5 h-9 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-white dark:bg-[#111111] text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white cursor-pointer"
             >
-              <X className="w-4 h-4" />
-              <span>Batal</span>
+              Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center justify-center px-4 h-10 text-xs sm:text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white disabled:opacity-60 text-[#FAF9F6] dark:text-[#141413] cursor-pointer"
+              className="px-4 h-9 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] disabled:opacity-60 text-white dark:text-[#0A0A0A] cursor-pointer"
             >
-              <span>{saving ? 'Menyimpan...' : 'Simpan Proyek'}</span>
+              {saving ? 'Menyimpan...' : 'Simpan Proyek'}
             </button>
           </div>
-        </header>
+        </div>
 
         {formError && (
-          <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs sm:text-sm text-rose-700 dark:text-rose-300">
+          <div className="p-3 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 text-xs text-red-700 dark:text-red-300">
             {formError}
           </div>
         )}
 
         {/* Section 1: Basic Info */}
-        <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 sm:p-6 space-y-4">
-          <div className="border-b border-[#EFECE4] dark:border-[#22211E] pb-3">
-            <h2 className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC]">
-              1. Informasi Utama Proyek KP
+        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-4">
+          <div className="border-b border-[#EAEAEA] dark:border-[#1F1F1F] pb-3">
+            <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+              1. Informasi Proyek
             </h2>
-            <p className="text-xs text-[#8A847C] mt-0.5">
-              Judul, ringkasan, dan tahap pengerjaan proyek Anda.
-            </p>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             <div>
-              <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                Judul Proyek KP <span className="text-rose-600">*</span>
+              <label className="block text-xs text-neutral-500 mb-1.5">
+                Judul Proyek <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -535,8 +529,8 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                Deskripsi Singkat Proyek <span className="text-rose-600">*</span>
+              <label className="block text-xs text-neutral-500 mb-1.5">
+                Deskripsi Singkat <span className="text-red-500">*</span>
               </label>
               <textarea
                 rows={3}
@@ -544,16 +538,14 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                 maxLength={FIELD_LIMITS.PROJECT_DESC_MAX}
                 value={draft.description}
                 onChange={(e) => setDraft((p) => ({ ...p, description: e.target.value }))}
-                placeholder="Jelaskan tujuan sistem, masalah yang diselesaikan, serta ruang lingkup proyek KP Anda..."
-                className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] placeholder:text-[#9C968E] dark:placeholder:text-[#5E5B55] focus:outline-none focus:bg-white dark:focus:bg-[#141412] focus:border-[#171614] dark:focus:border-[#A19E95] resize-none"
+                placeholder="Jelaskan tujuan dan ruang lingkup proyek KP Anda..."
+                className="w-full px-3 py-2 text-sm rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 resize-none"
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                  Tahap Saat Ini
-                </label>
+                <label className="block text-xs text-neutral-500 mb-1.5">Tahap Saat Ini</label>
                 <input
                   type="text"
                   list="stage-suggestions"
@@ -571,7 +563,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
+                <label className="block text-xs text-neutral-500 mb-1.5">
                   Catatan Tahap (Opsional)
                 </label>
                 <input
@@ -579,14 +571,14 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                   maxLength={FIELD_LIMITS.PROJECT_NOTE_MAX}
                   value={draft.stageNote}
                   onChange={(e) => setDraft((p) => ({ ...p, stageNote: e.target.value }))}
-                  placeholder="Contoh: Progres 70% / Uji coba internal"
+                  placeholder="Contoh: Progres 70%"
                   className={INPUT_CLASS}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
+              <label className="block text-xs text-neutral-500 mb-1.5">
                 Link Repository / Demo (Opsional)
               </label>
               <input
@@ -602,39 +594,37 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         </section>
 
         {/* Section 2: Tech Stack */}
-        <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 sm:p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#22211E] pb-3">
+        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EAEAEA] dark:border-[#1F1F1F] pb-3">
             <div>
-              <h2 className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC]">
-                2. Teknologi / Stack yang Digunakan (Opsional)
+              <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+                2. Teknologi / Stack (Opsional)
               </h2>
-              <p className="text-xs text-[#8A847C] mt-0.5">
-                Tambahkan Backend, Frontend, Mobile, Database, atau Tools Desain sesuai proyek Anda.
+              <p className="text-xs text-neutral-500 mt-0.5">
+                Backend, Frontend, Mobile, Database, atau Tools yang digunakan.
               </p>
             </div>
             <button
               type="button"
               onClick={addStackGroup}
-              className="inline-flex items-center justify-center gap-1.5 px-3 h-9 text-xs font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 px-3 h-8 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-[#EDEDED] hover:bg-neutral-50 dark:hover:bg-[#1A1A1A] shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Tambah Bagian Stack</span>
+              <span>Tambah Bagian</span>
             </button>
           </div>
 
           {draft.techStacks.length === 0 ? (
-            <p className="text-xs text-[#8A847C]">
-              Belum ada bagian teknologi. Klik &ldquo;Tambah Bagian Stack&rdquo; untuk menambahkan.
-            </p>
+            <p className="text-xs text-neutral-500">Belum ada bagian teknologi.</p>
           ) : (
-            <div className="space-y-4">
-              {draft.techStacks.map((stack, sIdx) => (
+            <div className="space-y-3">
+              {draft.techStacks.map((stack) => (
                 <div
                   key={stack.id}
-                  className="p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#121210] border border-[#EFECE4] dark:border-[#22211E] space-y-3"
+                  className="p-3.5 rounded-md bg-[#FAFAFA] dark:bg-[#141414] border border-[#EAEAEA] dark:border-[#222222] space-y-3"
                 >
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1">
                       <input
                         type="text"
                         value={stack.title}
@@ -649,28 +639,14 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                         placeholder="Keterangan singkat (opsional)"
                         className={SMALL_INPUT_CLASS}
                       />
-                      <select
-                        value={stack.icon}
-                        onChange={(e) =>
-                          updateStackGroup(stack.id, {
-                            icon: e.target.value as ProjectTechStackGroup['icon'],
-                          })
-                        }
-                        aria-label={`Ikon bagian stack ${sIdx + 1}`}
-                        className={SMALL_INPUT_CLASS}
-                      >
-                        <option value="server">Ikon Server / Backend</option>
-                        <option value="smartphone">Ikon Web / Mobile</option>
-                        <option value="layers">Ikon Umum / Tools</option>
-                      </select>
                     </div>
                     <button
                       type="button"
                       onClick={() => removeStackGroup(stack.id)}
-                      aria-label="Hapus bagian stack"
-                      className="p-2 rounded-lg text-[#8A847C] hover:text-rose-600 cursor-pointer"
+                      aria-label="Hapus bagian"
+                      className="p-1.5 rounded text-neutral-500 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
@@ -682,20 +658,20 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                           value={item.label}
                           onChange={(e) => updateStackItem(stack.id, idx, 'label', e.target.value)}
                           placeholder="Label (misal: Framework)"
-                          className={`w-2/5 ${SMALL_INPUT_CLASS}`}
+                          className={`${SMALL_INPUT_CLASS} w-2/5`}
                         />
                         <input
                           type="text"
                           value={item.value}
                           onChange={(e) => updateStackItem(stack.id, idx, 'value', e.target.value)}
-                          placeholder="Nilai (misal: Next.js / Laravel / Figma)"
-                          className={`flex-1 ${SMALL_INPUT_CLASS}`}
+                          placeholder="Nilai (misal: Laravel / Next.js)"
+                          className={`${SMALL_INPUT_CLASS} flex-1`}
                         />
                         <button
                           type="button"
                           onClick={() => removeStackItem(stack.id, idx)}
-                          aria-label="Hapus baris teknologi"
-                          className="p-2 rounded-lg text-[#8A847C] hover:text-rose-600 cursor-pointer shrink-0"
+                          aria-label="Hapus baris"
+                          className="p-1.5 rounded text-neutral-500 hover:text-red-600 cursor-pointer shrink-0"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -704,10 +680,10 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                     <button
                       type="button"
                       onClick={() => addStackItem(stack.id)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer pt-1"
+                      className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-black dark:hover:text-white cursor-pointer pt-0.5"
                     >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Tambah Baris Teknologi</span>
+                      <Plus className="w-3 h-3" />
+                      <span>Tambah Baris</span>
                     </button>
                   </div>
                 </div>
@@ -717,21 +693,20 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         </section>
 
         {/* Section 3: Roles & Modules */}
-        <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 sm:p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#22211E] pb-3">
+        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EAEAEA] dark:border-[#1F1F1F] pb-3">
             <div>
-              <h2 className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC]">
-                3. Pembagian Role &amp; Modul Fitur (Opsional)
+              <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+                3. Pembagian Role &amp; Modul (Opsional)
               </h2>
-              <p className="text-xs text-[#8A847C] mt-0.5">
-                Isi jika proyek memiliki beberapa peran akses. Matriks perbandingan otomatis dibuat
-                jika terdapat 2 role atau lebih.
+              <p className="text-xs text-neutral-500 mt-0.5">
+                Isi jika proyek memiliki pembagian hak akses pengguna.
               </p>
             </div>
             <button
               type="button"
               onClick={addRole}
-              className="inline-flex items-center justify-center gap-1.5 px-3 h-9 text-xs font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 px-3 h-8 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-[#EDEDED] hover:bg-neutral-50 dark:hover:bg-[#1A1A1A] shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Tambah Role</span>
@@ -739,18 +714,16 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           </div>
 
           {draft.roles.length === 0 ? (
-            <p className="text-xs text-[#8A847C]">
-              Kosongkan jika proyek KP tidak menggunakan pembagian role akses.
-            </p>
+            <p className="text-xs text-neutral-500">Kosongkan jika proyek tidak memakai role akses.</p>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {draft.roles.map((role) => (
                 <div
                   key={role.id}
-                  className="p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#121210] border border-[#EFECE4] dark:border-[#22211E] space-y-3"
+                  className="p-3.5 rounded-md bg-[#FAFAFA] dark:bg-[#141414] border border-[#EAEAEA] dark:border-[#222222] space-y-3"
                 >
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1">
                       <input
                         type="text"
                         value={role.title}
@@ -770,9 +743,9 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                       type="button"
                       onClick={() => removeRole(role.id)}
                       aria-label="Hapus role"
-                      className="p-2 rounded-lg text-[#8A847C] hover:text-rose-600 cursor-pointer"
+                      className="p-1.5 rounded text-neutral-500 hover:text-red-600 cursor-pointer"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
@@ -780,14 +753,11 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                     rows={2}
                     value={role.summary}
                     onChange={(e) => updateRole(role.id, { summary: e.target.value })}
-                    placeholder="Ringkasan tugas atau wewenang role ini..."
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] focus:outline-none focus:border-[#171614] dark:focus:border-[#A19E95] resize-none"
+                    placeholder="Ringkasan wewenang role ini..."
+                    className="w-full px-2.5 py-2 text-xs rounded-md bg-white dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 resize-none"
                   />
 
-                  <div className="space-y-2 pt-1">
-                    <p className="text-[11px] font-medium text-[#8A847C]">
-                      Daftar Modul &amp; Hak Akses
-                    </p>
+                  <div className="space-y-2">
                     {role.capabilities.map((cap, cIdx) => (
                       <div key={cIdx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                         <input
@@ -796,8 +766,8 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                           onChange={(e) =>
                             updateCapability(role.id, cIdx, { module: e.target.value })
                           }
-                          placeholder="Nama Modul / Fitur"
-                          className={`sm:col-span-4 ${SMALL_INPUT_CLASS}`}
+                          placeholder="Nama Modul"
+                          className={`${SMALL_INPUT_CLASS} sm:col-span-4`}
                         />
                         <select
                           value={cap.access}
@@ -806,7 +776,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                               access: e.target.value as ProjectAccessLevel,
                             })
                           }
-                          className={`sm:col-span-3 ${SMALL_INPUT_CLASS}`}
+                          className={`${SMALL_INPUT_CLASS} sm:col-span-3`}
                         >
                           {ACCESS_LEVELS.map((lvl) => (
                             <option key={lvl} value={lvl}>
@@ -820,15 +790,15 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                           onChange={(e) =>
                             updateCapability(role.id, cIdx, { note: e.target.value })
                           }
-                          placeholder="Keterangan singkat (opsional)"
-                          className={`sm:col-span-4 ${SMALL_INPUT_CLASS}`}
+                          placeholder="Keterangan"
+                          className={`${SMALL_INPUT_CLASS} sm:col-span-4`}
                         />
                         <div className="sm:col-span-1 flex justify-end">
                           <button
                             type="button"
                             onClick={() => removeCapability(role.id, cIdx)}
                             aria-label="Hapus modul"
-                            className="p-2 rounded-lg text-[#8A847C] hover:text-rose-600 cursor-pointer"
+                            className="p-1.5 rounded text-neutral-500 hover:text-red-600 cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -838,9 +808,9 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                     <button
                       type="button"
                       onClick={() => addCapability(role.id)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer pt-0.5"
+                      className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-black dark:hover:text-white cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" />
+                      <Plus className="w-3 h-3" />
                       <span>Tambah Modul</span>
                     </button>
                   </div>
@@ -850,54 +820,48 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           )}
         </section>
 
-        {/* Section 4: Optional Highlight */}
-        <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 sm:p-6 space-y-4">
-          <div className="border-b border-[#EFECE4] dark:border-[#22211E] pb-3">
-            <h2 className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC]">
-              4. Fitur Unggulan / Catatan Tambahan (Opsional)
+        {/* Section 4: Highlight */}
+        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-3.5">
+          <div className="border-b border-[#EAEAEA] dark:border-[#1F1F1F] pb-3">
+            <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+              4. Catatan / Fitur Tambahan (Opsional)
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                Judul Fitur Unggulan
-              </label>
+              <label className="block text-xs text-neutral-500 mb-1.5">Judul</label>
               <input
                 type="text"
                 maxLength={140}
                 value={draft.highlightTitle || ''}
                 onChange={(e) => setDraft((p) => ({ ...p, highlightTitle: e.target.value }))}
-                placeholder="Contoh: Ekspor Laporan Otomatis ke Excel & PDF"
+                placeholder="Contoh: Fitur Ekspor Laporan Otomatis"
                 className={INPUT_CLASS}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-                Label Status
-              </label>
+              <label className="block text-xs text-neutral-500 mb-1.5">Label Status</label>
               <input
                 type="text"
                 maxLength={60}
                 value={draft.highlightBadge || ''}
                 onChange={(e) => setDraft((p) => ({ ...p, highlightBadge: e.target.value }))}
-                placeholder="Contoh: Fitur Utama"
+                placeholder="Contoh: Terintegrasi"
                 className={INPUT_CLASS}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#57534E] dark:text-[#A19E95] mb-1.5">
-              Penjelasan Singkat
-            </label>
+            <label className="block text-xs text-neutral-500 mb-1.5">Penjelasan</label>
             <textarea
               rows={2}
               maxLength={500}
               value={draft.highlightDescription || ''}
               onChange={(e) => setDraft((p) => ({ ...p, highlightDescription: e.target.value }))}
-              placeholder="Jelaskan keunggulan atau catatan khusus proyek KP Anda..."
-              className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#FAF9F6] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] placeholder:text-[#9C968E] dark:placeholder:text-[#5E5B55] focus:outline-none focus:bg-white dark:focus:bg-[#141412] focus:border-[#171614] dark:focus:border-[#A19E95] resize-none"
+              placeholder="Catatan tambahan proyek KP..."
+              className="w-full px-3 py-2 text-sm rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:border-[#0A0A0A] dark:focus:border-neutral-400 resize-none"
             />
           </div>
         </section>
@@ -908,11 +872,11 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             {project &&
               (confirmClear ? (
                 <div className="inline-flex items-center gap-2">
-                  <span className="text-xs text-[#8A847C]">Hapus seluruh data proyek ini?</span>
+                  <span className="text-xs text-neutral-500">Hapus data proyek ini?</span>
                   <button
                     type="button"
                     onClick={() => setConfirmClear(false)}
-                    className="px-2.5 py-1.5 text-xs rounded-lg border border-[#E5E2D9] dark:border-[#2A2926] text-[#57534E] dark:text-[#A19E95] cursor-pointer"
+                    className="px-2.5 h-8 text-xs rounded-md border border-[#E5E5E5] dark:border-[#262626] text-neutral-500 cursor-pointer"
                   >
                     Batal
                   </button>
@@ -924,7 +888,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                       setConfirmClear(false);
                       setIsEditing(false);
                     }}
-                    className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-rose-600 text-white cursor-pointer"
+                    className="px-2.5 h-8 text-xs font-medium rounded-md bg-red-600 text-white cursor-pointer"
                   >
                     Ya, Hapus
                   </button>
@@ -933,7 +897,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmClear(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400 hover:underline cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Hapus Data Proyek</span>
@@ -941,20 +905,20 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
               ))}
           </div>
 
-          <div className="flex items-center gap-2.5 justify-end">
+          <div className="flex items-center gap-2 justify-end">
             <button
               type="button"
               onClick={cancelEdit}
-              className="px-4 h-10 text-sm font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] bg-white dark:bg-[#161614] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] cursor-pointer"
+              className="px-4 h-9 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-white dark:bg-[#111111] text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center justify-center px-5 h-10 text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white disabled:opacity-60 text-[#FAF9F6] dark:text-[#141413] cursor-pointer"
+              className="px-4 h-9 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] disabled:opacity-60 text-white dark:text-[#0A0A0A] cursor-pointer"
             >
-              <span>{saving ? 'Menyimpan...' : 'Simpan Proyek KP'}</span>
+              {saving ? 'Menyimpan...' : 'Simpan Proyek KP'}
             </button>
           </div>
         </div>
@@ -965,67 +929,59 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
   // 2. EMPTY STATE
   if (!project) {
     return (
-      <div className="space-y-6">
-        <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-8 sm:p-12 text-center space-y-5 shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
-          <div className="w-12 h-12 rounded-2xl bg-[#F4F3EE] dark:bg-[#1E1E1B] border border-[#E5E2D9] dark:border-[#2A2926] text-[#171614] dark:text-[#F2F1EC] flex items-center justify-center mx-auto">
-            <FolderPlus className="w-5 h-5" />
-          </div>
-          <div className="space-y-2 max-w-md mx-auto">
-            <p className="text-[11px] font-mono-num uppercase tracking-[0.1em] text-[#8A847C]">
-              Proyek Kerja Praktik · {UNIVERSITY_NAME}
-            </p>
-            <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#171614] dark:text-[#F2F1EC]">
-              Belum Ada Proyek KP
-            </h1>
-            <p className="text-sm text-[#57534E] dark:text-[#A19E95] leading-relaxed">
-              Setiap akun Google memiliki ruang dokumentasi Proyek KP sendiri. Buat spesifikasi
-              proyek Anda — mulai dari judul, deskripsi, teknologi, hingga daftar role akses.
-            </p>
-          </div>
-          <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
+      <div className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-8 sm:p-12 text-center space-y-4">
+        <div className="w-10 h-10 rounded-md bg-neutral-100 dark:bg-[#191919] border border-[#EAEAEA] dark:border-[#262626] text-[#0A0A0A] dark:text-white flex items-center justify-center mx-auto">
+          <FolderPlus className="w-4 h-4" />
+        </div>
+        <div className="space-y-1.5 max-w-md mx-auto">
+          <h1 className="text-lg font-semibold text-[#0A0A0A] dark:text-white">
+            Belum Ada Proyek KP
+          </h1>
+          <p className="text-xs sm:text-sm text-neutral-500 leading-relaxed">
+            Setiap akun Google memiliki dokumentasi Proyek KP sendiri. Buat proyek Anda untuk
+            mencatat deskripsi, tech stack, dan pembagian role.
+          </p>
+        </div>
+        <div className="pt-1 flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={startCreate}
+            className="inline-flex items-center gap-1.5 px-4 h-9 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Buat Proyek KP</span>
+          </button>
+
+          {isOwner && (
             <button
               type="button"
-              onClick={startCreate}
-              className="inline-flex items-center justify-center gap-2 px-5 h-11 text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white text-[#FAF9F6] dark:text-[#141413] transition-colors cursor-pointer"
+              disabled={saving}
+              onClick={onRestoreOwnerDefault}
+              className="inline-flex items-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-white dark:bg-transparent text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
-              <span>Buat Proyek KP Saya</span>
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Pulihkan Bawaan</span>
             </button>
-
-            {isOwner && (
-              <button
-                type="button"
-                disabled={saving}
-                onClick={onRestoreOwnerDefault}
-                className="inline-flex items-center justify-center gap-2 px-4 h-11 text-sm font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] bg-white dark:bg-transparent text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] transition-colors cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" />
-                <span>Pulihkan Proyek Bawaan</span>
-              </button>
-            )}
-          </div>
-        </section>
+          )}
+        </div>
       </div>
     );
   }
 
-  // 3. VIEW MODE — Architectural Spec Sheet
+  // 3. VIEW MODE
   const activeRole =
     project.roles.find((r) => r.id === selectedRoleId) || project.roles[0] || null;
 
   return (
-    <div className="space-y-6">
-      {/* Header Summary Card */}
-      <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div className="space-y-2 min-w-0">
-            <p className="text-[11px] font-mono-num uppercase tracking-[0.1em] text-[#0F766E] dark:text-[#2DD4BF]">
-              Proyek Kerja Praktik · {UNIVERSITY_NAME}
-            </p>
-            <h1 className="text-2xl sm:text-[26px] font-semibold tracking-[-0.025em] text-[#171614] dark:text-[#F2F1EC]">
+    <div className="space-y-5">
+      <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <p className="text-xs text-neutral-500">Proyek KP · {UNIVERSITY_NAME}</p>
+            <h1 className="text-xl font-semibold text-[#0A0A0A] dark:text-white">
               {project.title}
             </h1>
-            <p className="text-sm text-[#57534E] dark:text-[#A19E95] max-w-2xl leading-relaxed">
+            <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-2xl leading-relaxed">
               {project.description}
             </p>
             {project.repoUrl && (
@@ -1033,77 +989,71 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                 href={project.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-mono-num font-medium text-[#0F766E] dark:text-[#2DD4BF] hover:underline pt-1"
+                className="inline-flex items-center gap-1.5 text-xs font-mono-num text-[#0A0A0A] dark:text-white underline underline-offset-2 pt-1"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span className="truncate max-w-xs sm:max-w-md">{project.repoUrl}</span>
               </a>
             )}
           </div>
-          <div className="sm:text-right shrink-0 space-y-2.5 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#EFECE4] dark:border-[#22211E] flex sm:flex-col items-center sm:items-end justify-between gap-3">
+
+          <div className="sm:text-right shrink-0 space-y-2.5 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#EAEAEA] dark:border-[#1F1F1F] flex sm:flex-col items-center sm:items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] text-[#8A847C]">Tahap Saat Ini</p>
-              <p className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC] inline-flex items-center gap-1.5 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]" />
+              <p className="text-[11px] text-neutral-500">Status</p>
+              <p className="text-xs font-medium text-[#0A0A0A] dark:text-white inline-flex items-center gap-1.5 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 <span>{project.stageLabel || 'Dalam Pengembangan'}</span>
               </p>
               {project.stageNote && (
-                <p className="text-xs text-[#8A847C] mt-0.5">{project.stageNote}</p>
+                <p className="text-[11px] text-neutral-500 mt-0.5">{project.stageNote}</p>
               )}
             </div>
             <button
               type="button"
               onClick={startEdit}
-              className="inline-flex items-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-xl border border-[#E5E2D9] dark:border-[#2A2926] bg-[#FAF9F6] dark:bg-[#111110] text-[#57534E] dark:text-[#A19E95] hover:text-[#171614] dark:hover:text-[#F2F1EC] transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md border border-[#E5E5E5] dark:border-[#262626] bg-white dark:bg-[#161616] text-[#0A0A0A] dark:text-[#EDEDED] hover:bg-neutral-50 dark:hover:bg-[#1F1F1F] transition-colors cursor-pointer shrink-0"
             >
-              <Pencil className="w-3.5 h-3.5" />
-              <span>Edit Proyek</span>
+              <Pencil className="w-3 h-3" />
+              <span>Edit</span>
             </button>
           </div>
         </div>
       </section>
 
-      {/* Unified Hairline KPI Strip */}
       {kpis.length > 0 && (
-        <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
-          <div
-            className={`grid grid-cols-2 ${
-              kpis.length >= 4
-                ? 'lg:grid-cols-4'
-                : kpis.length === 3
-                  ? 'lg:grid-cols-3'
-                  : 'lg:grid-cols-2'
-            } divide-y lg:divide-y-0 divide-x divide-[#EFECE4] dark:divide-[#22211E]`}
-          >
-            {kpis.map((item, idx) => (
-              <div key={`${item.label}-${idx}`} className="p-4 sm:p-5 space-y-1">
-                <p className="text-xs text-[#8A847C] dark:text-[#78746C] truncate">{item.label}</p>
-                <p className="text-lg sm:text-xl font-semibold font-mono-num text-[#171614] dark:text-[#F2F1EC] truncate">
-                  {item.value}
-                </p>
-                <p className="text-[11px] text-[#57534E] dark:text-[#A19E95] truncate">{item.sub}</p>
-              </div>
-            ))}
-          </div>
+        <section
+          className={`bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden grid grid-cols-2 ${
+            kpis.length >= 4
+              ? 'lg:grid-cols-4'
+              : kpis.length === 3
+                ? 'lg:grid-cols-3'
+                : 'lg:grid-cols-2'
+          } divide-y lg:divide-y-0 divide-x divide-[#EAEAEA] dark:divide-[#222222]`}
+        >
+          {kpis.map((item, idx) => (
+            <div key={`${item.label}-${idx}`} className="p-4 space-y-1">
+              <p className="text-xs text-neutral-500 truncate">{item.label}</p>
+              <p className="text-base font-semibold font-mono-num text-[#0A0A0A] dark:text-white truncate">
+                {item.value}
+              </p>
+              <p className="text-[11px] text-neutral-500 truncate">{item.sub}</p>
+            </div>
+          ))}
         </section>
       )}
 
-      {/* Interactive Role Access Explorer */}
       {project.roles.length > 0 && activeRole && (
-        <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
-          <div className="p-5 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EFECE4] dark:border-[#22211E]">
-            <div className="space-y-0.5">
-              <h2 className="text-base font-semibold text-[#171614] dark:text-[#F2F1EC] flex items-center gap-2">
-                <Shield className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
-                <span>Pembagian {project.roles.length} Role Akses (RBAC)</span>
+        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden">
+          <div className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAEAEA] dark:border-[#1F1F1F]">
+            <div className="flex items-center gap-2">
+              <Shield className="w-4 h-4 text-neutral-500" />
+              <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+                Pembagian {project.roles.length} Role Akses (RBAC)
               </h2>
-              <p className="text-xs text-[#8A847C]">
-                Pilih peran untuk melihat rincian modul yang dapat diakses maupun dibatasi.
-              </p>
             </div>
 
             {project.roles.length > 1 && (
-              <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-[#F4F3EE] dark:bg-[#111110] border border-[#E5E2D9] dark:border-[#262522] w-full sm:w-auto shrink-0">
+              <div className="flex flex-wrap gap-0.5 p-0.5 rounded-md bg-neutral-100 dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#242424] w-full sm:w-auto shrink-0">
                 {project.roles.map((role) => {
                   const isSelected = activeRole.id === role.id;
                   return (
@@ -1111,17 +1061,17 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                       key={role.id}
                       type="button"
                       onClick={() => setSelectedRoleId(role.id)}
-                      className={`relative flex-1 sm:flex-initial px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap text-center ${
+                      className={`relative flex-1 sm:flex-initial px-3 py-1 text-xs font-medium rounded transition-colors cursor-pointer whitespace-nowrap text-center ${
                         isSelected
-                          ? 'text-[#171614] dark:text-[#F2F1EC]'
-                          : 'text-[#8A847C] hover:text-[#171614] dark:hover:text-[#F2F1EC]'
+                          ? 'text-[#0A0A0A] dark:text-white'
+                          : 'text-neutral-500 hover:text-black dark:hover:text-white'
                       }`}
                     >
                       {isSelected && (
                         <motion.span
                           layoutId="project-role-tab"
-                          transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                          className="absolute inset-0 rounded-lg bg-white dark:bg-[#22211E] shadow-xs"
+                          transition={{ type: 'spring', stiffness: 480, damping: 38 }}
+                          className="absolute inset-0 rounded bg-white dark:bg-[#1E1E1E] border border-[#E5E5E5] dark:border-[#2E2E2E]"
                           aria-hidden="true"
                         />
                       )}
@@ -1136,46 +1086,37 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           <AnimatePresence mode="wait">
             <motion.div
               key={activeRole.id}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               transition={{ duration: 0.14 }}
             >
               {(activeRole.subtitle || activeRole.summary) && (
-                <div className="px-5 sm:px-6 py-4 bg-[#FAF9F6] dark:bg-[#121210] border-b border-[#EFECE4] dark:border-[#22211E] space-y-1">
-                  <p className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC]">
+                <div className="px-5 py-3.5 bg-[#FAFAFA] dark:bg-[#141414] border-b border-[#EAEAEA] dark:border-[#1F1F1F] space-y-1">
+                  <p className="text-xs font-semibold text-[#0A0A0A] dark:text-white">
                     {activeRole.title}
                     {activeRole.subtitle && (
-                      <>
-                        {' — '}
-                        <span className="text-[#57534E] dark:text-[#A19E95] font-normal">
-                          {activeRole.subtitle}
-                        </span>
-                      </>
+                      <span className="font-normal text-neutral-500"> — {activeRole.subtitle}</span>
                     )}
                   </p>
                   {activeRole.summary && (
-                    <p className="text-xs text-[#57534E] dark:text-[#A19E95] leading-relaxed">
-                      {activeRole.summary}
-                    </p>
+                    <p className="text-xs text-neutral-500 leading-relaxed">{activeRole.summary}</p>
                   )}
                 </div>
               )}
 
               {activeRole.capabilities.length > 0 && (
-                <div className="divide-y divide-[#EFECE4] dark:divide-[#22211E]">
+                <div className="divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F]">
                   {activeRole.capabilities.map((cap, idx) => (
                     <div
                       key={`${cap.module}-${idx}`}
-                      className="px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                      className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#171614] dark:text-[#F2F1EC]">
+                        <p className="text-xs font-medium text-[#0A0A0A] dark:text-[#EDEDED]">
                           {cap.module}
                         </p>
-                        {cap.note && (
-                          <p className="text-xs text-[#8A847C] mt-0.5">{cap.note}</p>
-                        )}
+                        {cap.note && <p className="text-xs text-neutral-500 mt-0.5">{cap.note}</p>}
                       </div>
                       <span
                         className={`text-xs font-medium shrink-0 inline-flex items-center gap-1.5 ${getAccessTextClass(
@@ -1200,24 +1141,18 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         </section>
       )}
 
-      {/* Complete RBAC Matrix Table */}
       {rbacMatrix.length > 0 && project.roles.length >= 2 && (
-        <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
-          <div className="px-5 sm:px-6 py-4 border-b border-[#EFECE4] dark:border-[#22211E]">
-            <h2 className="text-base font-semibold text-[#171614] dark:text-[#F2F1EC]">
-              Matriks Perbandingan Hak Akses Fitur
+        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#EAEAEA] dark:border-[#1F1F1F]">
+            <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+              Matriks Hak Akses
             </h2>
-            <p className="text-xs text-[#8A847C] mt-0.5">
-              Ringkasan izin akses untuk seluruh role pada proyek ini.
-            </p>
           </div>
 
-          <div className="md:hidden divide-y divide-[#EFECE4] dark:divide-[#22211E]">
+          <div className="md:hidden divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F]">
             {rbacMatrix.map((row) => (
-              <div key={row.feature} className="p-4 space-y-2.5">
-                <p className="text-xs font-medium text-[#171614] dark:text-[#F2F1EC]">
-                  {row.feature}
-                </p>
+              <div key={row.feature} className="p-4 space-y-2">
+                <p className="text-xs font-medium text-[#0A0A0A] dark:text-white">{row.feature}</p>
                 <div
                   className="grid gap-2 text-[11px]"
                   style={{
@@ -1228,7 +1163,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                     const val = row.values[role.id] || '—';
                     return (
                       <div key={role.id}>
-                        <span className="block text-[#8A847C] truncate">{role.title}</span>
+                        <span className="block text-neutral-500 truncate">{role.title}</span>
                         <span className={getMatrixCellClass(val)}>{val}</span>
                       </div>
                     );
@@ -1241,22 +1176,22 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#EFECE4] dark:border-[#22211E] bg-[#FAF9F6] dark:bg-[#121210] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8A847C]">
-                  <th className="py-3 px-6">Fitur / Modul</th>
+                <tr className="border-b border-[#EAEAEA] dark:border-[#1F1F1F] text-[11px] font-medium text-neutral-500 bg-[#FAFAFA] dark:bg-[#141414]">
+                  <th className="py-2.5 px-5">Fitur / Modul</th>
                   {project.roles.map((role) => (
-                    <th key={role.id} className="py-3 px-4">
+                    <th key={role.id} className="py-2.5 px-4">
                       {role.title}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFECE4] dark:divide-[#22211E] text-xs">
+              <tbody className="divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F] text-xs">
                 {rbacMatrix.map((row) => (
                   <tr
                     key={row.feature}
-                    className="hover:bg-[#FAF9F6] dark:hover:bg-[#1B1B18] transition-colors"
+                    className="hover:bg-[#FAFAFA] dark:hover:bg-[#151515] transition-colors"
                   >
-                    <td className="py-3 px-6 font-medium text-[#171614] dark:text-[#F2F1EC]">
+                    <td className="py-2.5 px-5 font-medium text-[#0A0A0A] dark:text-[#EDEDED]">
                       {row.feature}
                     </td>
                     {project.roles.map((role) => {
@@ -1264,7 +1199,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                       return (
                         <td
                           key={role.id}
-                          className={`py-3 px-4 whitespace-nowrap ${getMatrixCellClass(val)}`}
+                          className={`py-2.5 px-4 whitespace-nowrap ${getMatrixCellClass(val)}`}
                         >
                           {val}
                         </td>
@@ -1278,7 +1213,6 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         </section>
       )}
 
-      {/* Tech Stack Spec Sheets */}
       {project.techStacks.length > 0 && (
         <section
           className={`grid grid-cols-1 ${
@@ -1288,30 +1222,30 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           {project.techStacks.map((stack) => (
             <div
               key={stack.id}
-              className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none"
+              className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-3"
             >
-              <div className="flex items-center gap-2.5 border-b border-[#EFECE4] dark:border-[#22211E] pb-3">
+              <div className="flex items-center gap-2 border-b border-[#EAEAEA] dark:border-[#1F1F1F] pb-3">
                 {renderStackIcon(stack.icon)}
                 <div>
-                  <h2 className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC]">
+                  <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
                     {stack.title}
                   </h2>
-                  {stack.subtitle && <p className="text-xs text-[#8A847C]">{stack.subtitle}</p>}
+                  {stack.subtitle && <p className="text-xs text-neutral-500">{stack.subtitle}</p>}
                 </div>
               </div>
-              <dl className="divide-y divide-[#EFECE4] dark:divide-[#22211E] text-xs">
+              <dl className="divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F] text-xs">
                 {stack.items.map((it, idx) => (
                   <div
                     key={`${it.label}-${idx}`}
-                    className="py-2.5 flex items-center justify-between gap-4"
+                    className="py-2 flex items-center justify-between gap-4"
                   >
-                    <dt className="text-[#8A847C] flex items-center gap-1.5">
+                    <dt className="text-neutral-500 flex items-center gap-1.5">
                       {it.label.toLowerCase().includes('database') && (
-                        <Database className="w-3.5 h-3.5 text-[#8A847C]" />
+                        <Database className="w-3.5 h-3.5 opacity-70" />
                       )}
                       <span>{it.label}</span>
                     </dt>
-                    <dd className="text-[#171614] dark:text-[#F2F1EC] font-medium text-right">
+                    <dd className="text-[#0A0A0A] dark:text-[#EDEDED] font-medium text-right">
                       {it.value}
                     </dd>
                   </div>
@@ -1322,24 +1256,23 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         </section>
       )}
 
-      {/* Optional Highlight Callout */}
       {project.highlightTitle && (
-        <section className="bg-white dark:bg-[#161614] border border-[#E5E2D9] dark:border-[#262522] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_1px_2px_rgba(23,22,20,0.03)] dark:shadow-none">
+        <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <Wrench className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0 mt-0.5" />
+            <Wrench className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC]">
+              <h3 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
                 {project.highlightTitle}
               </h3>
               {project.highlightDescription && (
-                <p className="text-xs text-[#57534E] dark:text-[#A19E95] mt-1 leading-relaxed max-w-2xl">
+                <p className="text-xs text-neutral-500 mt-1 leading-relaxed max-w-2xl">
                   {project.highlightDescription}
                 </p>
               )}
             </div>
           </div>
           {project.highlightBadge && (
-            <span className="text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF] shrink-0">
+            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
               {project.highlightBadge}
             </span>
           )}
