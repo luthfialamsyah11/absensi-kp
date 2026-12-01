@@ -5,7 +5,6 @@ export type WorkMode = 'wfo' | 'wfh' | 'lapangan';
 export type AttendanceStatus = 'hadir' | 'terlambat' | 'izin' | 'sakit';
 
 export const UNIVERSITY_NAME = 'Universitas Buana Perjuangan Karawang';
-export const DEFAULT_CHECK_IN_TIME = '07:30';
 
 export const WORK_MODES: WorkMode[] = ['wfo', 'wfh', 'lapangan'];
 export const ATTENDANCE_STATUSES: AttendanceStatus[] = ['hadir', 'terlambat', 'izin', 'sakit'];
@@ -27,20 +26,105 @@ export const FIELD_LIMITS = {
   DURATION_MAX: 1440,
   NOTE_MAX: 1000,
   LOCATION_MAX: 120,
+  PROJECT_TITLE_MAX: 140,
+  PROJECT_DESC_MAX: 1000,
+  PROJECT_STAGE_MAX: 80,
+  PROJECT_NOTE_MAX: 200,
+  PROJECT_URL_MAX: 300,
 } as const;
 
-export const WEEKLY_WORK_SCHEDULE = [
-  {
-    days: 'Senin & Jumat',
-    checkIn: '07:00',
-    checkOut: '16:00',
-  },
-  {
-    days: 'Selasa – Kamis',
-    checkIn: '07:30',
-    checkOut: '16:30',
-  },
-] as const;
+export type DayOfWeekKey =
+  | 'senin'
+  | 'selasa'
+  | 'rabu'
+  | 'kamis'
+  | 'jumat'
+  | 'sabtu'
+  | 'minggu';
+
+export interface DayScheduleEntry {
+  enabled: boolean;
+  checkIn: string;
+  checkOut: string;
+}
+
+export interface WorkSchedule {
+  days: Record<DayOfWeekKey, DayScheduleEntry>;
+  updatedAt?: string;
+}
+
+export interface ScheduleSummaryGroup {
+  daysLabel: string;
+  dayKeys: DayOfWeekKey[];
+  checkIn: string;
+  checkOut: string;
+}
+
+export const DAY_OF_WEEK_LIST: {
+  key: DayOfWeekKey;
+  label: string;
+  shortLabel: string;
+  jsDay: number;
+}[] = [
+  { key: 'senin', label: 'Senin', shortLabel: 'Sen', jsDay: 1 },
+  { key: 'selasa', label: 'Selasa', shortLabel: 'Sel', jsDay: 2 },
+  { key: 'rabu', label: 'Rabu', shortLabel: 'Rab', jsDay: 3 },
+  { key: 'kamis', label: 'Kamis', shortLabel: 'Kam', jsDay: 4 },
+  { key: 'jumat', label: 'Jumat', shortLabel: 'Jum', jsDay: 5 },
+  { key: 'sabtu', label: 'Sabtu', shortLabel: 'Sab', jsDay: 6 },
+  { key: 'minggu', label: 'Minggu', shortLabel: 'Min', jsDay: 0 },
+];
+
+export type ProjectAccessLevel = 'Penuh' | 'Input & Lihat' | 'Lihat Saja' | 'Tidak Ada Akses';
+
+export interface ProjectRoleCapability {
+  module: string;
+  access: ProjectAccessLevel;
+  note: string;
+}
+
+export interface ProjectRoleItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  summary: string;
+  capabilities: ProjectRoleCapability[];
+}
+
+export interface ProjectRbacRow {
+  feature: string;
+  values: Record<string, string>;
+}
+
+export interface ProjectTechStackGroup {
+  id: string;
+  title: string;
+  subtitle: string;
+  icon: 'server' | 'smartphone' | 'layers';
+  items: { label: string; value: string }[];
+}
+
+export interface ProjectKpiItem {
+  label: string;
+  value: string;
+  sub: string;
+}
+
+export interface UserProject {
+  title: string;
+  description: string;
+  stageLabel: string;
+  stageNote: string;
+  repoUrl?: string;
+  kpis?: ProjectKpiItem[];
+  techStacks: ProjectTechStackGroup[];
+  roles: ProjectRoleItem[];
+  rbacMatrix?: ProjectRbacRow[];
+  highlightTitle?: string;
+  highlightDescription?: string;
+  highlightBadge?: string;
+  updatedAt?: string;
+}
 
 export interface UserProfile {
   uid: string;
@@ -107,8 +191,12 @@ export function getCurrentTimeHHMM(now: Date = new Date()): string {
   return `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 }
 
+export function isValidTimeHHMM(val: string): boolean {
+  return /^\d{2}:\d{2}$/.test(val);
+}
+
 export function calculateDurationMinutes(checkIn: string, checkOut: string): number {
-  if (!/^\d{2}:\d{2}$/.test(checkIn) || !/^\d{2}:\d{2}$/.test(checkOut)) return 0;
+  if (!isValidTimeHHMM(checkIn) || !isValidTimeHHMM(checkOut)) return 0;
   const [inH, inM] = checkIn.split(':').map(Number);
   const [outH, outM] = checkOut.split(':').map(Number);
   const start = inH * 60 + inM;
@@ -138,32 +226,154 @@ export function formatDateID(dateISO: string): string {
 }
 
 const DAY_NAMES_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const JS_DAY_TO_KEY: DayOfWeekKey[] = [
+  'minggu',
+  'senin',
+  'selasa',
+  'rabu',
+  'kamis',
+  'jumat',
+  'sabtu',
+];
 
-export function getWorkScheduleForDate(dateISO: string): {
+function getJsDayForDateISO(dateISO: string): number {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) {
+    const [y, m, d] = dateISO.split('-').map(Number);
+    return new Date(y, m - 1, d).getDay();
+  }
+  return new Date().getDay();
+}
+
+export function getDayNameForDate(dateISO: string): string {
+  const jsDay = getJsDayForDateISO(dateISO);
+  return DAY_NAMES_ID[jsDay] || 'Senin';
+}
+
+export function getDayKeyForDate(dateISO: string): DayOfWeekKey {
+  const jsDay = getJsDayForDateISO(dateISO);
+  return JS_DAY_TO_KEY[jsDay] || 'senin';
+}
+
+export function createBlankWorkScheduleDraft(): WorkSchedule {
+  return {
+    days: {
+      senin: { enabled: true, checkIn: '08:00', checkOut: '17:00' },
+      selasa: { enabled: true, checkIn: '08:00', checkOut: '17:00' },
+      rabu: { enabled: true, checkIn: '08:00', checkOut: '17:00' },
+      kamis: { enabled: true, checkIn: '08:00', checkOut: '17:00' },
+      jumat: { enabled: true, checkIn: '08:00', checkOut: '17:00' },
+      sabtu: { enabled: false, checkIn: '', checkOut: '' },
+      minggu: { enabled: false, checkIn: '', checkOut: '' },
+    },
+  };
+}
+
+export function hasActiveWorkSchedule(schedule: WorkSchedule | null): boolean {
+  if (!schedule) return false;
+  return DAY_OF_WEEK_LIST.some((d) => {
+    const entry = schedule.days[d.key];
+    return Boolean(entry?.enabled && isValidTimeHHMM(entry.checkIn) && isValidTimeHHMM(entry.checkOut));
+  });
+}
+
+function formatDayGroupLabel(indices: number[]): string {
+  if (indices.length === 0) return '';
+  const sorted = [...indices].sort((a, b) => a - b);
+  const runs: number[][] = [];
+  for (const idx of sorted) {
+    const last = runs[runs.length - 1];
+    if (last && idx === last[last.length - 1] + 1) {
+      last.push(idx);
+    } else {
+      runs.push([idx]);
+    }
+  }
+  const parts = runs.map((run) => {
+    if (run.length >= 3) {
+      return `${DAY_OF_WEEK_LIST[run[0]].label} – ${DAY_OF_WEEK_LIST[run[run.length - 1]].label}`;
+    }
+    if (run.length === 2) {
+      return `${DAY_OF_WEEK_LIST[run[0]].label} & ${DAY_OF_WEEK_LIST[run[1]].label}`;
+    }
+    return DAY_OF_WEEK_LIST[run[0]].label;
+  });
+  if (parts.length === 1) return parts[0];
+  if (parts.length === 2) return `${parts[0]} & ${parts[1]}`;
+  return `${parts.slice(0, -1).join(', ')} & ${parts[parts.length - 1]}`;
+}
+
+export function summarizeWorkSchedule(schedule: WorkSchedule | null): ScheduleSummaryGroup[] {
+  if (!schedule) return [];
+  const buckets = new Map<
+    string,
+    { indices: number[]; dayKeys: DayOfWeekKey[]; checkIn: string; checkOut: string }
+  >();
+
+  DAY_OF_WEEK_LIST.forEach((d, idx) => {
+    const entry = schedule.days[d.key];
+    if (!entry?.enabled || !isValidTimeHHMM(entry.checkIn) || !isValidTimeHHMM(entry.checkOut)) {
+      return;
+    }
+    const key = `${entry.checkIn}-${entry.checkOut}`;
+    const existing = buckets.get(key);
+    if (existing) {
+      existing.indices.push(idx);
+      existing.dayKeys.push(d.key);
+    } else {
+      buckets.set(key, {
+        indices: [idx],
+        dayKeys: [d.key],
+        checkIn: entry.checkIn,
+        checkOut: entry.checkOut,
+      });
+    }
+  });
+
+  return Array.from(buckets.values()).map((b) => ({
+    daysLabel: formatDayGroupLabel(b.indices),
+    dayKeys: b.dayKeys,
+    checkIn: b.checkIn,
+    checkOut: b.checkOut,
+  }));
+}
+
+export function getWorkScheduleForDate(
+  dateISO: string,
+  schedule: WorkSchedule | null
+): {
   dayName: string;
-  groupLabel: string;
+  dayKey: DayOfWeekKey;
+  configured: boolean;
+  enabled: boolean;
   checkIn: string;
   checkOut: string;
 } {
-  let dayIdx = new Date().getDay();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) {
-    const [y, m, d] = dateISO.split('-').map(Number);
-    dayIdx = new Date(y, m - 1, d).getDay();
-  }
-  const dayName = DAY_NAMES_ID[dayIdx] || 'Senin';
-  if (dayIdx === 1 || dayIdx === 5) {
+  const dayName = getDayNameForDate(dateISO);
+  const dayKey = getDayKeyForDate(dateISO);
+
+  if (!schedule || !hasActiveWorkSchedule(schedule)) {
     return {
       dayName,
-      groupLabel: WEEKLY_WORK_SCHEDULE[0].days,
-      checkIn: WEEKLY_WORK_SCHEDULE[0].checkIn,
-      checkOut: WEEKLY_WORK_SCHEDULE[0].checkOut,
+      dayKey,
+      configured: false,
+      enabled: false,
+      checkIn: '',
+      checkOut: '',
     };
   }
+
+  const entry = schedule.days[dayKey];
+  const valid = Boolean(
+    entry?.enabled && isValidTimeHHMM(entry.checkIn) && isValidTimeHHMM(entry.checkOut)
+  );
+
   return {
     dayName,
-    groupLabel: WEEKLY_WORK_SCHEDULE[1].days,
-    checkIn: WEEKLY_WORK_SCHEDULE[1].checkIn,
-    checkOut: WEEKLY_WORK_SCHEDULE[1].checkOut,
+    dayKey,
+    configured: true,
+    enabled: valid,
+    checkIn: valid ? entry.checkIn : '',
+    checkOut: valid ? entry.checkOut : '',
   };
 }
 

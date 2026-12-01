@@ -5,33 +5,37 @@ import {
   ATTENDANCE_STATUSES,
   formatDateID,
   formatDuration,
+  getDayNameForDate,
   getStatusMeta,
   getWorkModeShort,
-  getWorkScheduleForDate,
+  hasActiveWorkSchedule,
   WORK_MODES,
   type AttendanceLog,
   type AttendanceStatus,
   type WorkMode,
+  type WorkSchedule,
 } from '../types';
 
 interface HistoryViewProps {
   loading: boolean;
   logs: AttendanceLog[];
+  workSchedule: WorkSchedule | null;
   updatingBulk?: boolean;
   onAddManual: () => void;
   onEditLog: (log: AttendanceLog) => void;
   onDeleteLog: (log: AttendanceLog) => Promise<void>;
-  onBulkApplyTime?: (mode: '07:30' | 'jadwal') => Promise<void>;
+  onBulkApplySchedule?: () => Promise<void>;
 }
 
 export const HistoryView: React.FC<HistoryViewProps> = ({
   loading,
   logs,
+  workSchedule,
   updatingBulk = false,
   onAddManual,
   onEditLog,
   onDeleteLog,
-  onBulkApplyTime,
+  onBulkApplySchedule,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [modeFilter, setModeFilter] = useState<'all' | WorkMode>('all');
@@ -94,11 +98,11 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto shrink-0">
-          {onBulkApplyTime && hasAttendedLogs && (
+          {onBulkApplySchedule && hasAttendedLogs && hasActiveWorkSchedule(workSchedule) && (
             <button
               type="button"
               disabled={updatingBulk}
-              onClick={() => onBulkApplyTime('jadwal')}
+              onClick={onBulkApplySchedule}
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 h-10 text-xs sm:text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-transparent text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
             >
               <Clock className="w-4 h-4 text-blue-600 dark:text-[#60A5FA] shrink-0" />
@@ -235,7 +239,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-mono-num text-xs font-medium text-slate-900 dark:text-white">
-                        {getWorkScheduleForDate(log.date).dayName}, {formatDateID(log.date)}
+                        {getDayNameForDate(log.date)}, {formatDateID(log.date)}
                       </p>
                       <p className="font-mono-num text-[11px] text-slate-500 mt-0.5">
                         Hari ke-{log.dayNumber} · {getWorkModeShort(log.workMode)}
@@ -339,7 +343,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                     >
                       <td className="py-3 px-4 whitespace-nowrap">
                         <div className="font-mono-num text-xs font-medium text-slate-900 dark:text-white">
-                          {getWorkScheduleForDate(log.date).dayName}, {formatDateID(log.date)}
+                          {getDayNameForDate(log.date)}, {formatDateID(log.date)}
                         </div>
                         <div className="font-mono-num text-[11px] text-slate-500">
                           Hari ke-{log.dayNumber}

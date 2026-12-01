@@ -18,19 +18,27 @@ import {
 } from 'firebase/firestore';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from './firebase';
 import {
+  isOwnerAccount,
+  OWNER_DEFAULT_PROJECT,
+  OWNER_DEFAULT_SCHEDULE,
+} from './defaults';
+import {
   calculateDurationMinutes,
   clampInt,
   clampString,
   computeInternshipSummary,
-  DEFAULT_CHECK_IN_TIME,
   FIELD_LIMITS,
+  getCurrentTimeHHMM,
   getTodayDateISO,
   getWorkScheduleForDate,
+  hasActiveWorkSchedule,
   type ActiveTab,
   type AttendanceLog,
   type AttendanceStatus,
   type UserProfile,
+  type UserProject,
   type WorkMode,
+  type WorkSchedule,
 } from './types';
 import { AppShell } from './components/AppShell';
 import { AttendanceModal, type AttendanceFormValues } from './components/AttendanceModal';
@@ -51,6 +59,75 @@ function isValidStatus(v: unknown): v is AttendanceStatus {
   return v === 'hadir' || v === 'terlambat' || v === 'izin' || v === 'sakit';
 }
 
+type StoredSettingEnvelope<T> = { empty: true } | { data: T };
+
+function getLocalSettingKey(uid: string, kind: 'project' | 'schedule'): string {
+  return `absensi-kp:${kind}:${uid}`;
+}
+
+function readLocalSetting<T>(uid: string, kind: 'project' | 'schedule'): StoredSettingEnvelope<T> | null {
+  try {
+    const raw = window.localStorage.getItem(getLocalSettingKey(uid, kind));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredSettingEnvelope<T>;
+    if (parsed && typeof parsed === 'object') {
+      if ('empty' in parsed && parsed.empty === true) return { empty: true };
+      if ('data' in parsed && parsed.data && typeof parsed.data === 'object') {
+        return { data: parsed.data };
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalSetting<T>(uid: string, kind: 'project' | 'schedule', envelope: StoredSettingEnvelope<T>): void {
+  try {
+    window.localStorage.setItem(getLocalSettingKey(uid, kind), JSON.stringify(envelope));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function removeLocalSetting(uid: string, kind: 'project' | 'schedule'): void {
+  try {
+    window.localStorage.removeItem(getLocalSettingKey(uid, kind));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function parseEnvelopePayload<T>(raw: string): StoredSettingEnvelope<T> | null {
+  try {
+    const parsed = JSON.parse(raw) as StoredSettingEnvelope<T>;
+    if (parsed && typeof parsed === 'object') {
+      if ('empty' in parsed && parsed.empty === true) return { empty: true };
+      if ('data' in parsed && parsed.data && typeof parsed.data === 'object') {
+        return { data: parsed.data };
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function resolveSettingValue<T>(
+  envelope: StoredSettingEnvelope<T> | null,
+  ownerFallback: T | null
+): T | null {
+  if (!envelope) return ownerFallback;
+  if ('empty' in envelope && envelope.empty) return null;
+  return 'data' in envelope ? envelope.data : ownerFallback;
+}
+
+function isPermissionDeniedError(err: unknown): boolean {
+  const code = (err as { code?: string })?.code || '';
+  const msg = err instanceof Error ? err.message : String(err);
+  return code === 'permission-denied' || msg.toLowerCase().includes('permission');
+}
+
 function AppContent() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -64,13 +141,18 @@ function AppContent() {
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [logs, setLogs] = useState<AttendanceLog[]>([]);
+  const [project, setProject] = useState<UserProject | null>(null);
+  const [workSchedule, setWorkSchedule] = useState<WorkSchedule | null>(null);
   const [dataLoading, setDataLoading] = useState(true);
   const [fatalError, setFatalError] = useState<Error | null>(null);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('beranda');
   const [submitting, setSubmitting] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [savingProject, setSavingProject] = useState(false);
+  const [savingSchedule, setSavingSchedule] = useState(false);
   const [updatingBulk, setUpdatingBulk] = useState(false);
+  const [openScheduleEditorSignal, setOpenScheduleEditorSignal] = useState(0);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingLog, setEditingLog] = useState<AttendanceLog | null>(null);
@@ -83,7 +165,7 @@ function AppContent() {
     setToasts((prev) => [...prev, { id, type, message }]);
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 4000);
+    }, 4500);
   }, []);
 
   const dismissToast = useCallback((id: number) => {
@@ -110,6 +192,8 @@ function AppContent() {
       if (!nextUser) {
         setProfile(null);
         setLogs([]);
+        setProject(null);
+        setWorkSchedule(null);
         setDataLoading(false);
         setFatalError(null);
       }
@@ -124,6 +208,16 @@ function AppContent() {
     setFatalError(null);
 
     const uid = user.uid;
+    const ownerAccount = isOwnerAccount(user.email);
+    const ownerDefaultProject = ownerAccount ? OWNER_DEFAULT_PROJECT : null;
+    const ownerDefaultSchedule = ownerAccount ? OWNER_DEFAULT_SCHEDULE : null;
+
+    // Immediately hydrate from per-UID localStorage cache (isolated per Google account)
+    setProject(resolveSettingValue(readLocalSetting<UserProject>(uid, 'project'), ownerDefaultProject));
+    setWorkSchedule(
+      resolveSettingValue(readLocalSetting<WorkSchedule>(uid, 'schedule'), ownerDefaultSchedule)
+    );
+
     const profilePath = `users/${uid}`;
     const attendancePath = `users/${uid}/attendance`;
     const userRef = doc(db, 'users', uid);
@@ -200,6 +294,61 @@ function AppContent() {
       }
     );
 
+    const projectSettingRef = doc(db, 'users', uid, 'settings', 'project');
+    const unsubProject = onSnapshot(
+      projectSettingRef,
+      (snap) => {
+        if (!active) return;
+        if (snap.exists()) {
+          const d = snap.data();
+          if (typeof d.payload === 'string') {
+            const env = parseEnvelopePayload<UserProject>(d.payload);
+            if (env) {
+              writeLocalSetting(uid, 'project', env);
+              setProject(resolveSettingValue(env, ownerDefaultProject));
+              return;
+            }
+          }
+        }
+        // Keep per-UID local setting if present, otherwise owner default / null
+        const localEnv = readLocalSetting<UserProject>(uid, 'project');
+        setProject(resolveSettingValue(localEnv, ownerDefaultProject));
+      },
+      (err) => {
+        if (!active) return;
+        if (!isPermissionDeniedError(err)) {
+          console.warn('Gagal memuat pengaturan proyek dari Firestore:', err);
+        }
+      }
+    );
+
+    const scheduleSettingRef = doc(db, 'users', uid, 'settings', 'schedule');
+    const unsubSchedule = onSnapshot(
+      scheduleSettingRef,
+      (snap) => {
+        if (!active) return;
+        if (snap.exists()) {
+          const d = snap.data();
+          if (typeof d.payload === 'string') {
+            const env = parseEnvelopePayload<WorkSchedule>(d.payload);
+            if (env) {
+              writeLocalSetting(uid, 'schedule', env);
+              setWorkSchedule(resolveSettingValue(env, ownerDefaultSchedule));
+              return;
+            }
+          }
+        }
+        const localEnv = readLocalSetting<WorkSchedule>(uid, 'schedule');
+        setWorkSchedule(resolveSettingValue(localEnv, ownerDefaultSchedule));
+      },
+      (err) => {
+        if (!active) return;
+        if (!isPermissionDeniedError(err)) {
+          console.warn('Gagal memuat jadwal kerja dari Firestore:', err);
+        }
+      }
+    );
+
     const attendanceQuery = query(
       collection(db, 'users', uid, 'attendance'),
       where('userId', '==', uid)
@@ -248,6 +397,8 @@ function AppContent() {
     return () => {
       active = false;
       unsubProfile();
+      unsubProject();
+      unsubSchedule();
       unsubAttendance();
     };
   }, [user]);
@@ -290,7 +441,7 @@ function AppContent() {
         dayNumber: nextDay,
         workMode: payload.workMode,
         status: payload.status,
-        checkInTime: payload.checkInTime || DEFAULT_CHECK_IN_TIME,
+        checkInTime: payload.checkInTime || getCurrentTimeHHMM(),
         checkOutTime: '',
         durationMinutes: 0,
         activityNote: '',
@@ -443,8 +594,12 @@ function AppContent() {
     }
   };
 
-  const handleBulkApplyTime = async (mode: '07:30' | 'jadwal') => {
+  const handleBulkApplySchedule = async () => {
     if (!user || updatingBulk) return;
+    if (!hasActiveWorkSchedule(workSchedule)) {
+      pushToast('error', 'Atur jadwal kerja KP Anda terlebih dahulu di menu Profil.');
+      return;
+    }
     const attended = logs.filter((l) => l.status === 'hadir' || l.status === 'terlambat');
     if (attended.length === 0) return;
 
@@ -460,14 +615,11 @@ function AppContent() {
       }[] = [];
 
       for (const log of attended) {
-        const schedule = getWorkScheduleForDate(log.date);
-        const nextIn = mode === '07:30' ? DEFAULT_CHECK_IN_TIME : schedule.checkIn;
-        const nextOut =
-          mode === '07:30'
-            ? log.checkOutTime || ''
-            : log.checkOutTime || log.date !== todayISO
-              ? schedule.checkOut
-              : '';
+        const schedule = getWorkScheduleForDate(log.date, workSchedule);
+        if (!schedule.enabled || !schedule.checkIn || !schedule.checkOut) continue;
+
+        const nextIn = schedule.checkIn;
+        const nextOut = log.checkOutTime || log.date !== todayISO ? schedule.checkOut : '';
         const nextDuration = calculateDurationMinutes(nextIn, nextOut);
 
         if (
@@ -485,7 +637,7 @@ function AppContent() {
       }
 
       if (updates.length === 0) {
-        pushToast('success', 'Seluruh catatan kehadiran sudah sesuai jadwal.');
+        pushToast('success', 'Seluruh catatan kehadiran sudah sesuai jadwal KP Anda.');
         return;
       }
 
@@ -504,12 +656,7 @@ function AppContent() {
         await batch.commit();
       }
 
-      pushToast(
-        'success',
-        mode === '07:30'
-          ? `${updates.length} catatan jam masuk diperbarui ke 07:30.`
-          : `${updates.length} catatan disesuaikan dengan jadwal KP.`
-      );
+      pushToast('success', `${updates.length} catatan disesuaikan dengan jadwal KP Anda.`);
     } catch (err) {
       try {
         handleFirestoreError(err, OperationType.UPDATE, colPath);
@@ -554,6 +701,162 @@ function AppContent() {
     } finally {
       setSavingProfile(false);
     }
+  };
+
+  const handleSaveProject = async (nextProject: UserProject) => {
+    if (!user) return;
+    setSavingProject(true);
+    const stamped: UserProject = {
+      ...nextProject,
+      updatedAt: new Date().toISOString(),
+    };
+    const envelope: StoredSettingEnvelope<UserProject> = { data: stamped };
+    const payload = JSON.stringify(envelope);
+
+    // Save locally per-UID immediately
+    writeLocalSetting(user.uid, 'project', envelope);
+    setProject(stamped);
+
+    try {
+      if (payload.length > 48000) {
+        pushToast('error', 'Data proyek terlalu panjang. Ringkas sebagian deskripsi.');
+        return;
+      }
+      await setDoc(doc(db, 'users', user.uid, 'settings', 'project'), {
+        userId: user.uid,
+        payload,
+        updatedAt: serverTimestamp(),
+      });
+      pushToast('success', 'Proyek KP Anda berhasil disimpan.');
+    } catch (err) {
+      if (isPermissionDeniedError(err)) {
+        pushToast(
+          'success',
+          'Proyek KP tersimpan di perangkat ini. Deploy firestore.rules terbaru agar sinkron ke cloud.'
+        );
+      } else {
+        pushToast('error', 'Tersimpan lokal, namun gagal sinkron ke cloud.');
+      }
+    } finally {
+      setSavingProject(false);
+    }
+  };
+
+  const handleClearProject = async () => {
+    if (!user) return;
+    setSavingProject(true);
+    const envelope: StoredSettingEnvelope<UserProject> = { empty: true };
+    writeLocalSetting(user.uid, 'project', envelope);
+    setProject(null);
+    try {
+      await setDoc(doc(db, 'users', user.uid, 'settings', 'project'), {
+        userId: user.uid,
+        payload: JSON.stringify(envelope),
+        updatedAt: serverTimestamp(),
+      });
+      pushToast('success', 'Data Proyek KP berhasil dihapus.');
+    } catch (err) {
+      if (isPermissionDeniedError(err)) {
+        pushToast('success', 'Data Proyek KP dihapus di perangkat ini.');
+      } else {
+        pushToast('error', 'Gagal menyinkronkan penghapusan ke cloud.');
+      }
+    } finally {
+      setSavingProject(false);
+    }
+  };
+
+  const handleRestoreOwnerProject = async () => {
+    if (!user || !isOwnerAccount(user.email)) return;
+    setSavingProject(true);
+    removeLocalSetting(user.uid, 'project');
+    setProject(OWNER_DEFAULT_PROJECT);
+    try {
+      await deleteDoc(doc(db, 'users', user.uid, 'settings', 'project'));
+      pushToast('success', 'Proyek KP bawaan akun Anda dipulihkan.');
+    } catch {
+      pushToast('success', 'Proyek KP bawaan akun Anda dipulihkan.');
+    } finally {
+      setSavingProject(false);
+    }
+  };
+
+  const handleSaveSchedule = async (nextSchedule: WorkSchedule) => {
+    if (!user) return;
+    setSavingSchedule(true);
+    const stamped: WorkSchedule = {
+      ...nextSchedule,
+      updatedAt: new Date().toISOString(),
+    };
+    const envelope: StoredSettingEnvelope<WorkSchedule> = { data: stamped };
+    const payload = JSON.stringify(envelope);
+
+    writeLocalSetting(user.uid, 'schedule', envelope);
+    setWorkSchedule(stamped);
+
+    try {
+      await setDoc(doc(db, 'users', user.uid, 'settings', 'schedule'), {
+        userId: user.uid,
+        payload,
+        updatedAt: serverTimestamp(),
+      });
+      pushToast('success', 'Jadwal masuk KP Anda berhasil disimpan.');
+    } catch (err) {
+      if (isPermissionDeniedError(err)) {
+        pushToast(
+          'success',
+          'Jadwal KP tersimpan di perangkat ini. Deploy firestore.rules terbaru agar sinkron ke cloud.'
+        );
+      } else {
+        pushToast('error', 'Tersimpan lokal, namun gagal sinkron ke cloud.');
+      }
+    } finally {
+      setSavingSchedule(false);
+    }
+  };
+
+  const handleClearSchedule = async () => {
+    if (!user) return;
+    setSavingSchedule(true);
+    const envelope: StoredSettingEnvelope<WorkSchedule> = { empty: true };
+    writeLocalSetting(user.uid, 'schedule', envelope);
+    setWorkSchedule(null);
+    try {
+      await setDoc(doc(db, 'users', user.uid, 'settings', 'schedule'), {
+        userId: user.uid,
+        payload: JSON.stringify(envelope),
+        updatedAt: serverTimestamp(),
+      });
+      pushToast('success', 'Jadwal masuk KP dikosongkan.');
+    } catch (err) {
+      if (isPermissionDeniedError(err)) {
+        pushToast('success', 'Jadwal masuk KP dikosongkan di perangkat ini.');
+      } else {
+        pushToast('error', 'Gagal menyinkronkan penghapusan jadwal ke cloud.');
+      }
+    } finally {
+      setSavingSchedule(false);
+    }
+  };
+
+  const handleRestoreOwnerSchedule = async () => {
+    if (!user || !isOwnerAccount(user.email)) return;
+    setSavingSchedule(true);
+    removeLocalSetting(user.uid, 'schedule');
+    setWorkSchedule(OWNER_DEFAULT_SCHEDULE);
+    try {
+      await deleteDoc(doc(db, 'users', user.uid, 'settings', 'schedule'));
+      pushToast('success', 'Jadwal KP bawaan akun Anda dipulihkan.');
+    } catch {
+      pushToast('success', 'Jadwal KP bawaan akun Anda dipulihkan.');
+    } finally {
+      setSavingSchedule(false);
+    }
+  };
+
+  const handleNavigateToSchedule = () => {
+    setActiveTab('profil');
+    setOpenScheduleEditorSignal((s) => s + 1);
   };
 
   const handleSwitchAccount = async () => {
@@ -608,6 +911,7 @@ function AppContent() {
   }
 
   const displayName = profile?.displayName || user.displayName || user.email || 'Peserta KP';
+  const ownerAccount = isOwnerAccount(user.email);
 
   return (
     <>
@@ -634,6 +938,7 @@ function AppContent() {
                 summary={summary}
                 logs={logs}
                 activeSession={activeSession}
+                workSchedule={workSchedule}
                 submitting={submitting}
                 onQuickCheckIn={handleQuickCheckIn}
                 onCheckOut={handleCheckOut}
@@ -641,6 +946,7 @@ function AppContent() {
                 onOpenManualAttendance={openNewAttendanceModal}
                 onNavigateToHistory={() => setActiveTab('riwayat')}
                 onNavigateToProfile={() => setActiveTab('profil')}
+                onNavigateToSchedule={handleNavigateToSchedule}
               />
             )}
 
@@ -648,15 +954,25 @@ function AppContent() {
               <HistoryView
                 loading={dataLoading}
                 logs={logs}
+                workSchedule={workSchedule}
                 updatingBulk={updatingBulk}
                 onAddManual={openNewAttendanceModal}
                 onEditLog={openEditAttendanceModal}
                 onDeleteLog={handleDeleteLog}
-                onBulkApplyTime={handleBulkApplyTime}
+                onBulkApplySchedule={handleBulkApplySchedule}
               />
             )}
 
-            {activeTab === 'proyek' && <ProjectView />}
+            {activeTab === 'proyek' && (
+              <ProjectView
+                project={project}
+                saving={savingProject}
+                isOwner={ownerAccount}
+                onSaveProject={handleSaveProject}
+                onClearProject={handleClearProject}
+                onRestoreOwnerDefault={handleRestoreOwnerProject}
+              />
+            )}
 
             {activeTab === 'rekap' && (
               <ReportsView profile={profile} summary={summary} logs={logs} />
@@ -665,8 +981,15 @@ function AppContent() {
             {activeTab === 'profil' && (
               <ProfileView
                 profile={profile}
+                workSchedule={workSchedule}
                 savingProfile={savingProfile}
+                savingSchedule={savingSchedule}
+                isOwner={ownerAccount}
+                openScheduleEditorSignal={openScheduleEditorSignal}
                 onSaveProfile={handleSaveProfile}
+                onSaveSchedule={handleSaveSchedule}
+                onClearSchedule={handleClearSchedule}
+                onRestoreOwnerSchedule={handleRestoreOwnerSchedule}
                 onSwitchAccount={handleSwitchAccount}
                 onSignOut={handleSignOut}
               />
@@ -679,6 +1002,7 @@ function AppContent() {
         isOpen={modalOpen}
         logs={logs}
         editingLog={editingLog}
+        workSchedule={workSchedule}
         saving={submitting}
         onClose={() => {
           setModalOpen(false);

@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   Briefcase,
+  CalendarClock,
   Check,
   Clock,
   LogIn,
@@ -16,18 +17,20 @@ import {
   formatDateID,
   formatDuration,
   getCurrentTimeHHMM,
+  getDayNameForDate,
   getStatusMeta,
   getTodayDateISO,
   getWorkModeLabel,
   getWorkModeShort,
   getWorkScheduleForDate,
+  summarizeWorkSchedule,
   UNIVERSITY_NAME,
-  WEEKLY_WORK_SCHEDULE,
   WORK_MODES,
   type AttendanceLog,
   type InternshipSummary,
   type UserProfile,
   type WorkMode,
+  type WorkSchedule,
 } from '../types';
 
 interface DashboardViewProps {
@@ -36,6 +39,7 @@ interface DashboardViewProps {
   summary: InternshipSummary;
   logs: AttendanceLog[];
   activeSession: AttendanceLog | null;
+  workSchedule: WorkSchedule | null;
   submitting: boolean;
   onQuickCheckIn: (payload: {
     workMode: WorkMode;
@@ -53,6 +57,7 @@ interface DashboardViewProps {
   onOpenManualAttendance: () => void;
   onNavigateToHistory: () => void;
   onNavigateToProfile: () => void;
+  onNavigateToSchedule: () => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -61,6 +66,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   summary,
   logs,
   activeSession,
+  workSchedule,
   submitting,
   onQuickCheckIn,
   onCheckOut,
@@ -68,15 +74,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onOpenManualAttendance,
   onNavigateToHistory,
   onNavigateToProfile,
+  onNavigateToSchedule,
 }) => {
   const [now, setNow] = useState(() => new Date());
   const todayISO = getTodayDateISO();
-  const todaySchedule = getWorkScheduleForDate(todayISO);
+  const todaySchedule = getWorkScheduleForDate(todayISO, workSchedule);
+  const scheduleGroups = useMemo(() => summarizeWorkSchedule(workSchedule), [workSchedule]);
 
   const [workMode, setWorkMode] = useState<WorkMode>('wfo');
   const [quickStatus, setQuickStatus] = useState<'hadir' | 'terlambat'>('hadir');
-  const [quickCheckInTime, setQuickCheckInTime] = useState<string>(todaySchedule.checkIn);
-  const [checkoutTime, setCheckoutTime] = useState<string>(todaySchedule.checkOut);
+  const [quickCheckInTime, setQuickCheckInTime] = useState<string>(
+    todaySchedule.enabled ? todaySchedule.checkIn : getCurrentTimeHHMM()
+  );
+  const [checkoutTime, setCheckoutTime] = useState<string>(
+    todaySchedule.enabled ? todaySchedule.checkOut : getCurrentTimeHHMM()
+  );
   const [locationLabel, setLocationLabel] = useState('');
   const [locLoading, setLocLoading] = useState(false);
   const [locError, setLocError] = useState<string | null>(null);
@@ -89,14 +101,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   useEffect(() => {
     if (activeSession) {
-      const sessionSchedule = getWorkScheduleForDate(activeSession.date);
+      const sessionSchedule = getWorkScheduleForDate(activeSession.date, workSchedule);
       setCheckoutNote(activeSession.activityNote || '');
-      setCheckoutTime(sessionSchedule.checkOut);
+      setCheckoutTime(sessionSchedule.enabled ? sessionSchedule.checkOut : getCurrentTimeHHMM());
     } else {
       setCheckoutNote('');
-      setQuickCheckInTime(todaySchedule.checkIn);
+      setQuickCheckInTime(todaySchedule.enabled ? todaySchedule.checkIn : getCurrentTimeHHMM());
     }
-  }, [activeSession?.id, activeSession?.date, todaySchedule.checkIn]);
+  }, [activeSession?.id, activeSession?.date, todaySchedule.enabled, todaySchedule.checkIn, workSchedule]);
 
   const timeString = now.toLocaleTimeString('id-ID', {
     hour: '2-digit',
@@ -137,7 +149,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const currentHHMM = getCurrentTimeHHMM();
   const activeSessionSchedule = activeSession
-    ? getWorkScheduleForDate(activeSession.date)
+    ? getWorkScheduleForDate(activeSession.date, workSchedule)
     : todaySchedule;
   const activeElapsedMins = activeSession
     ? calculateDurationMinutes(activeSession.checkInTime, checkoutTime || currentHHMM)
@@ -189,24 +201,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       {formatDateID(activeSession.date)}
                       {activeSession.locationLabel ? ` · ${activeSession.locationLabel}` : ''}
                     </span>
-                    {activeSession.checkInTime !== activeSessionSchedule.checkIn && (
-                      <button
-                        type="button"
-                        disabled={submitting}
-                        onClick={() =>
-                          onUpdateSessionCheckIn(activeSession, activeSessionSchedule.checkIn)
-                        }
-                        className="font-sans text-blue-600 dark:text-[#60A5FA] hover:text-blue-700 dark:hover:text-[#93C5FD] underline-offset-2 hover:underline cursor-pointer"
-                      >
-                        Sesuaikan ke {activeSessionSchedule.checkIn}
-                      </button>
-                    )}
+                    {activeSessionSchedule.enabled &&
+                      activeSession.checkInTime !== activeSessionSchedule.checkIn && (
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() =>
+                            onUpdateSessionCheckIn(activeSession, activeSessionSchedule.checkIn)
+                          }
+                          className="font-sans text-blue-600 dark:text-[#60A5FA] hover:text-blue-700 dark:hover:text-[#93C5FD] underline-offset-2 hover:underline cursor-pointer"
+                        >
+                          Sesuaikan ke {activeSessionSchedule.checkIn}
+                        </button>
+                      )}
                   </div>
                 </div>
                 <div className="sm:text-right shrink-0">
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Jadwal {activeSessionSchedule.dayName}: {activeSessionSchedule.checkIn} –{' '}
-                    {activeSessionSchedule.checkOut}
+                    {activeSessionSchedule.enabled
+                      ? `Jadwal ${activeSessionSchedule.dayName}: ${activeSessionSchedule.checkIn} – ${activeSessionSchedule.checkOut}`
+                      : `Hari ${activeSessionSchedule.dayName}`}
                   </p>
                   <p className="text-2xl sm:text-3xl font-semibold font-mono-num text-slate-900 dark:text-white mt-0.5 whitespace-nowrap">
                     {formatDuration(activeElapsedMins)}
@@ -253,20 +267,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     onChange={(e) => setCheckoutTime(e.target.value)}
                     className="h-9 px-2.5 text-xs rounded-lg bg-white dark:bg-[#090D16] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono-num focus:outline-none focus:border-blue-600 dark:focus:border-[#3B82F6]"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setCheckoutTime(activeSessionSchedule.checkOut)}
-                    className={`text-xs font-medium cursor-pointer transition-colors ${
-                      checkoutTime === activeSessionSchedule.checkOut
-                        ? 'text-blue-600 dark:text-[#60A5FA]'
-                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    Jadwal ({activeSessionSchedule.checkOut})
-                  </button>
-                  <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
-                    ·
-                  </span>
+                  {activeSessionSchedule.enabled && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setCheckoutTime(activeSessionSchedule.checkOut)}
+                        className={`text-xs font-medium cursor-pointer transition-colors ${
+                          checkoutTime === activeSessionSchedule.checkOut
+                            ? 'text-blue-600 dark:text-[#60A5FA]'
+                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        }`}
+                      >
+                        Jadwal ({activeSessionSchedule.checkOut})
+                      </button>
+                      <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+                        ·
+                      </span>
+                    </>
+                  )}
                   <button
                     type="button"
                     onClick={() => setCheckoutTime(getCurrentTimeHHMM())}
@@ -316,9 +334,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </span>
                     {profile?.instansi ? ` · ${profile.instansi}` : ''}
                   </p>
-                  <p className="text-xs text-blue-600 dark:text-[#60A5FA] font-mono-num">
-                    Jadwal {todaySchedule.dayName}: {todaySchedule.checkIn} – {todaySchedule.checkOut}
-                  </p>
+                  {todaySchedule.configured ? (
+                    todaySchedule.enabled ? (
+                      <p className="text-xs text-blue-600 dark:text-[#60A5FA] font-mono-num">
+                        Jadwal {todaySchedule.dayName}: {todaySchedule.checkIn} –{' '}
+                        {todaySchedule.checkOut}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Hari {todaySchedule.dayName}: Libur (di luar jadwal KP)
+                      </p>
+                    )
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={onNavigateToSchedule}
+                      className="text-xs text-blue-600 dark:text-[#60A5FA] hover:underline cursor-pointer text-left"
+                    >
+                      Jadwal masuk KP belum diatur · Atur jadwal Anda
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -414,20 +449,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         Jam Masuk
                       </label>
                       <div className="flex items-center gap-1.5 text-[11px]">
-                        <button
-                          type="button"
-                          onClick={() => setQuickCheckInTime(todaySchedule.checkIn)}
-                          className={`font-medium cursor-pointer transition-colors ${
-                            quickCheckInTime === todaySchedule.checkIn
-                              ? 'text-blue-600 dark:text-[#60A5FA]'
-                              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                          }`}
-                        >
-                          {todaySchedule.checkIn}
-                        </button>
-                        <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
-                          ·
-                        </span>
+                        {todaySchedule.enabled && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setQuickCheckInTime(todaySchedule.checkIn)}
+                              className={`font-medium cursor-pointer transition-colors ${
+                                quickCheckInTime === todaySchedule.checkIn
+                                  ? 'text-blue-600 dark:text-[#60A5FA]'
+                                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                              }`}
+                            >
+                              {todaySchedule.checkIn}
+                            </button>
+                            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+                              ·
+                            </span>
+                          </>
+                        )}
                         <button
                           type="button"
                           onClick={() => setQuickCheckInTime(getCurrentTimeHHMM())}
@@ -489,7 +528,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onQuickCheckIn({
                         workMode,
                         status: quickStatus,
-                        checkInTime: quickCheckInTime || todaySchedule.checkIn,
+                        checkInTime:
+                          quickCheckInTime ||
+                          (todaySchedule.enabled ? todaySchedule.checkIn : getCurrentTimeHHMM()),
                         locationLabel,
                       })
                     }
@@ -595,37 +636,74 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        {/* Weekly Work Schedule Strip */}
-        <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-slate-800/80">
-          {WEEKLY_WORK_SCHEDULE.map((item, idx) => {
-            const isTodayGroup = todaySchedule.groupLabel === item.days;
-            return (
-              <div
-                key={item.days}
-                className={`py-2 flex items-center justify-between gap-3 ${
-                  idx === 0 ? 'sm:pr-5' : 'sm:pl-5 pt-3 sm:pt-2'
-                }`}
-              >
-                <div className="min-w-0">
-                  <p
-                    className={`text-xs font-medium ${
-                      isTodayGroup
-                        ? 'text-blue-600 dark:text-[#60A5FA]'
-                        : 'text-slate-900 dark:text-white'
-                    }`}
-                  >
-                    {item.days}
-                  </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {isTodayGroup ? `Jadwal hari ini (${todaySchedule.dayName})` : 'Jam kerja KP'}
-                  </p>
-                </div>
-                <p className="text-xs font-semibold font-mono-num text-slate-800 dark:text-slate-100 whitespace-nowrap">
-                  {item.checkIn} – {item.checkOut}
-                </p>
+        {/* Personal Weekly Work Schedule Strip */}
+        <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80">
+          {scheduleGroups.length === 0 ? (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-1">
+              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <CalendarClock className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
+                <span>
+                  Jadwal masuk KP belum diatur — buat jadwal kerja Anda sendiri agar jam otomatis
+                  terisi.
+                </span>
               </div>
-            );
-          })}
+              <button
+                type="button"
+                onClick={onNavigateToSchedule}
+                className="text-xs font-medium text-blue-600 dark:text-[#60A5FA] hover:underline shrink-0 self-start sm:self-center cursor-pointer"
+              >
+                Atur Jadwal KP
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Jadwal Kerja KP Anda
+                </span>
+                <button
+                  type="button"
+                  onClick={onNavigateToSchedule}
+                  className="text-[11px] font-medium text-blue-600 dark:text-[#60A5FA] hover:underline cursor-pointer"
+                >
+                  Ubah Jadwal
+                </button>
+              </div>
+              <div
+                className={`grid grid-cols-1 ${
+                  scheduleGroups.length > 1 ? 'sm:grid-cols-2' : ''
+                } gap-x-6 gap-y-2`}
+              >
+                {scheduleGroups.map((item) => {
+                  const isTodayGroup = item.dayKeys.includes(todaySchedule.dayKey);
+                  return (
+                    <div
+                      key={`${item.daysLabel}-${item.checkIn}`}
+                      className="py-1.5 flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/60 last:border-b-0 sm:border-b-0"
+                    >
+                      <div className="min-w-0">
+                        <p
+                          className={`text-xs font-medium ${
+                            isTodayGroup
+                              ? 'text-blue-600 dark:text-[#60A5FA]'
+                              : 'text-slate-900 dark:text-white'
+                          }`}
+                        >
+                          {item.daysLabel}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {isTodayGroup ? `Jadwal hari ini (${todaySchedule.dayName})` : 'Jam kerja KP'}
+                        </p>
+                      </div>
+                      <p className="text-xs font-semibold font-mono-num text-slate-800 dark:text-slate-100 whitespace-nowrap">
+                        {item.checkIn} – {item.checkOut}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -662,7 +740,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                       <span className="font-mono-num text-slate-800 dark:text-slate-200">
-                        {getWorkScheduleForDate(log.date).dayName}, {formatDateID(log.date)}
+                        {getDayNameForDate(log.date)}, {formatDateID(log.date)}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className="font-mono-num">Hari ke-{log.dayNumber}</span>

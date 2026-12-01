@@ -177,6 +177,30 @@ service cloud.firestore {
           && isValidId(userId)
           && isValidId(logId);
       }
+
+      match /settings/{settingId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && settingId in ['project', 'schedule'];
+        allow list: if false;
+
+        allow create, update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && settingId in ['project', 'schedule']
+          && incoming().keys().hasAll(['userId', 'payload', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'payload', 'updatedAt'])
+          && incoming().userId is string
+          && incoming().userId == userId
+          && incoming().payload is string
+          && incoming().payload.size() >= 2
+          && incoming().payload.size() <= 50000
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && settingId in ['project', 'schedule'];
+      }
     }
   }
 }

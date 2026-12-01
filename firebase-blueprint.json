@@ -147,6 +147,32 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "UserSetting": {
+      "title": "UserSetting",
+      "description": "Pengaturan pribadi per akun (Proyek KP dan Jadwal Kerja KP).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID pemilik pengaturan."
+        },
+        "payload": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50000,
+          "description": "Data JSON proyek KP atau jadwal kerja KP milik pengguna."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan terakhir."
+        }
+      },
+      "required": ["userId", "payload", "updatedAt"]
     }
   },
   "firestore": {
@@ -157,6 +183,10 @@
     "/users/{userId}/attendance/{logId}": {
       "schema": { "$ref": "#/entities/AttendanceLog" },
       "description": "Catatan absensi dan logbook harian magang milik pengguna."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSetting" },
+      "description": "Pengaturan Proyek KP (project) dan Jadwal Kerja KP (schedule) pribadi milik pengguna."
     }
   }
 }

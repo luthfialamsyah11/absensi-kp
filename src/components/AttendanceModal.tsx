@@ -7,6 +7,7 @@ import {
   clampInt,
   clampString,
   FIELD_LIMITS,
+  getCurrentTimeHHMM,
   getStatusMeta,
   getTodayDateISO,
   getWorkModeShort,
@@ -15,6 +16,7 @@ import {
   type AttendanceLog,
   type AttendanceStatus,
   type WorkMode,
+  type WorkSchedule,
 } from '../types';
 
 export interface AttendanceFormValues {
@@ -33,6 +35,7 @@ interface AttendanceModalProps {
   isOpen: boolean;
   logs: AttendanceLog[];
   editingLog: AttendanceLog | null;
+  workSchedule: WorkSchedule | null;
   saving: boolean;
   onClose: () => void;
   onSubmit: (values: AttendanceFormValues) => Promise<void>;
@@ -42,6 +45,7 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
   isOpen,
   logs,
   editingLog,
+  workSchedule,
   saving,
   onClose,
   onSubmit,
@@ -71,18 +75,18 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
       setLocationLabel(editingLog.locationLabel || '');
     } else {
       const todayISO = getTodayDateISO();
-      const todaySched = getWorkScheduleForDate(todayISO);
+      const todaySched = getWorkScheduleForDate(todayISO, workSchedule);
       const nextDay = clampInt(logs.length + 1, 1, FIELD_LIMITS.DAY_NUMBER_MAX);
       setDate(todayISO);
       setDayNumber(nextDay);
       setWorkMode('wfo');
       setStatus('hadir');
-      setCheckInTime(todaySched.checkIn);
+      setCheckInTime(todaySched.enabled ? todaySched.checkIn : getCurrentTimeHHMM());
       setCheckOutTime('');
       setActivityNote('');
       setLocationLabel('');
     }
-  }, [isOpen, editingLog, logs.length]);
+  }, [isOpen, editingLog, logs.length, workSchedule]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -94,7 +98,7 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
   }, [isOpen, onClose]);
 
   const isAbsentStatus = status === 'izin' || status === 'sakit';
-  const scheduleForSelectedDate = getWorkScheduleForDate(date);
+  const scheduleForSelectedDate = getWorkScheduleForDate(date, workSchedule);
 
   const handleCaptureLocation = () => {
     if (!navigator.geolocation) {
@@ -214,8 +218,11 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                     className="w-full h-10 px-3 text-sm rounded-lg bg-white dark:bg-[#090D16] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono-num focus:outline-none focus:border-blue-600 dark:focus:border-[#3B82F6]"
                   />
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono-num">
-                    Jadwal {scheduleForSelectedDate.dayName}: {scheduleForSelectedDate.checkIn} –{' '}
-                    {scheduleForSelectedDate.checkOut}
+                    {scheduleForSelectedDate.configured
+                      ? scheduleForSelectedDate.enabled
+                        ? `Jadwal ${scheduleForSelectedDate.dayName}: ${scheduleForSelectedDate.checkIn} – ${scheduleForSelectedDate.checkOut}`
+                        : `Hari ${scheduleForSelectedDate.dayName}: Libur`
+                      : `Hari ${scheduleForSelectedDate.dayName}`}
                   </p>
                 </div>
 
@@ -294,27 +301,39 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                       Jam Kehadiran
                     </span>
                     <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setCheckInTime(scheduleForSelectedDate.checkIn)}
-                        className="text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline cursor-pointer"
-                      >
-                        Masuk {scheduleForSelectedDate.checkIn}
-                      </button>
-                      <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
-                        ·
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCheckInTime(scheduleForSelectedDate.checkIn);
-                          setCheckOutTime(scheduleForSelectedDate.checkOut);
-                        }}
-                        className="text-[11px] font-medium text-blue-600 dark:text-[#60A5FA] hover:text-blue-700 dark:hover:text-[#93C5FD] cursor-pointer"
-                      >
-                        Isi Sesuai Jadwal ({scheduleForSelectedDate.checkIn}–
-                        {scheduleForSelectedDate.checkOut})
-                      </button>
+                      {scheduleForSelectedDate.enabled ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setCheckInTime(scheduleForSelectedDate.checkIn)}
+                            className="text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline cursor-pointer"
+                          >
+                            Masuk {scheduleForSelectedDate.checkIn}
+                          </button>
+                          <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+                            ·
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCheckInTime(scheduleForSelectedDate.checkIn);
+                              setCheckOutTime(scheduleForSelectedDate.checkOut);
+                            }}
+                            className="text-[11px] font-medium text-blue-600 dark:text-[#60A5FA] hover:text-blue-700 dark:hover:text-[#93C5FD] cursor-pointer"
+                          >
+                            Isi Sesuai Jadwal ({scheduleForSelectedDate.checkIn}–
+                            {scheduleForSelectedDate.checkOut})
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setCheckInTime(getCurrentTimeHHMM())}
+                          className="text-[11px] font-medium text-blue-600 dark:text-[#60A5FA] hover:underline cursor-pointer"
+                        >
+                          Jam Masuk Sekarang
+                        </button>
+                      )}
                     </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

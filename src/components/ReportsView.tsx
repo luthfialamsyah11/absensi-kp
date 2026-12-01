@@ -4,9 +4,9 @@ import { Download, FileText, Printer, X } from 'lucide-react';
 import {
   formatDateID,
   formatDuration,
+  getDayNameForDate,
   getStatusMeta,
   getWorkModeShort,
-  getWorkScheduleForDate,
   UNIVERSITY_NAME,
   type AttendanceLog,
   type InternshipSummary,
@@ -90,7 +90,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
       idx + 1,
       `Hari ke-${l.dayNumber}`,
       formatDateID(l.date),
-      getWorkScheduleForDate(l.date).dayName,
+      getDayNameForDate(l.date),
       getWorkModeShort(l.workMode),
       getStatusMeta(l.status).label,
       l.checkInTime || '-',
@@ -125,7 +125,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
               (log) => `
           <tr>
             <td style="white-space:nowrap;font-family:monospace;">${escapeHtml(
-              `${getWorkScheduleForDate(log.date).dayName}, ${formatDateID(log.date)}`
+              `${getDayNameForDate(log.date)}, ${formatDateID(log.date)}`
             )}</td>
             <td style="white-space:nowrap;font-family:monospace;">#${escapeHtml(log.dayNumber)}</td>
             <td style="white-space:nowrap;">${escapeHtml(getWorkModeShort(log.workMode))}</td>
@@ -328,7 +328,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                 <div key={log.id} className="p-4 space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-mono-num text-xs font-medium text-slate-900 dark:text-white">
-                      {getWorkScheduleForDate(log.date).dayName}, {formatDateID(log.date)} · #
+                      {getDayNameForDate(log.date)}, {formatDateID(log.date)} · #
                       {log.dayNumber}
                     </span>
                     <span className={`text-xs font-medium shrink-0 ${getStatusMeta(log.status).textClass}`}>
@@ -376,7 +376,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                   logs.map((log) => (
                     <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
                       <td className="py-2.5 px-4 font-mono-num whitespace-nowrap text-slate-900 dark:text-white">
-                        {getWorkScheduleForDate(log.date).dayName}, {formatDateID(log.date)}
+                        {getDayNameForDate(log.date)}, {formatDateID(log.date)}
                       </td>
                       <td className="py-2.5 px-4 font-mono-num whitespace-nowrap">
                         #{log.dayNumber}
@@ -551,7 +551,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                         logs.map((log) => (
                           <tr key={log.id}>
                             <td className="border border-slate-300 py-2 px-2.5 font-mono-num whitespace-nowrap">
-                              {getWorkScheduleForDate(log.date).dayName}, {formatDateID(log.date)}
+                              {getDayNameForDate(log.date)}, {formatDateID(log.date)}
                             </td>
                             <td className="border border-slate-300 py-2 px-2.5 font-mono-num whitespace-nowrap">
                               #{log.dayNumber}
