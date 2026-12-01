@@ -401,12 +401,12 @@ function AppContent() {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
-      pushToast('success', `Absen masuk Hari ke-${nextDay} berhasil dicatat.`);
+      pushToast('success', `Presensi masuk Hari ke-${nextDay} berhasil dicatat.`);
     } catch (err) {
       try {
         handleFirestoreError(err, OperationType.CREATE, attendancePath);
       } catch {
-        pushToast('error', 'Gagal mencatat absen masuk. Coba lagi.');
+        pushToast('error', 'Gagal mencatat presensi masuk. Coba lagi.');
       }
     } finally {
       setSubmitting(false);
@@ -440,12 +440,12 @@ function AppContent() {
         locationLabel: clampString(payload.locationLabel, FIELD_LIMITS.LOCATION_MAX),
         updatedAt: serverTimestamp(),
       });
-      pushToast('success', 'Absen pulang dan logbook hari ini tersimpan.');
+      pushToast('success', 'Presensi pulang dan logbook hari ini tersimpan.');
     } catch (err) {
       try {
         handleFirestoreError(err, OperationType.UPDATE, logPath);
       } catch {
-        pushToast('error', 'Gagal menyimpan absen pulang.');
+        pushToast('error', 'Gagal menyimpan presensi pulang.');
       }
     } finally {
       setSubmitting(false);
@@ -496,7 +496,7 @@ function AppContent() {
             locationLabel: values.locationLabel,
             updatedAt: serverTimestamp(),
           });
-          pushToast('success', 'Perubahan catatan absensi berhasil disimpan.');
+          pushToast('success', 'Perubahan catatan presensi berhasil disimpan.');
         } catch (err) {
           handleFirestoreError(err, OperationType.UPDATE, logPath);
         }
@@ -517,7 +517,7 @@ function AppContent() {
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
-          pushToast('success', `Catatan absensi Hari ke-${values.dayNumber} berhasil disimpan.`);
+          pushToast('success', `Catatan presensi Hari ke-${values.dayNumber} berhasil disimpan.`);
         } catch (err) {
           handleFirestoreError(err, OperationType.CREATE, colPath);
         }
@@ -525,7 +525,7 @@ function AppContent() {
       setModalOpen(false);
       setEditingLog(null);
     } catch {
-      pushToast('error', 'Gagal menyimpan catatan absensi.');
+      pushToast('error', 'Gagal menyimpan catatan presensi.');
     } finally {
       setSubmitting(false);
     }
@@ -541,7 +541,7 @@ function AppContent() {
       try {
         handleFirestoreError(err, OperationType.DELETE, logPath);
       } catch {
-        pushToast('error', 'Gagal menghapus catatan absensi.');
+        pushToast('error', 'Gagal menghapus catatan presensi.');
       }
     }
   };
@@ -549,7 +549,7 @@ function AppContent() {
   const handleBulkApplySchedule = async () => {
     if (!user || updatingBulk) return;
     if (!hasActiveWorkSchedule(workSchedule)) {
-      pushToast('error', 'Atur jadwal kerja KP Anda terlebih dahulu di menu Profil.');
+      pushToast('error', 'Atur jadwal kerja KP Anda terlebih dahulu di menu Pengaturan.');
       return;
     }
     const attended = logs.filter((l) => l.status === 'hadir' || l.status === 'terlambat');
@@ -852,7 +852,7 @@ function AppContent() {
       <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex items-center justify-center p-6">
         <div className="flex items-center gap-2.5 text-xs text-[var(--text-muted)]">
           <div className="w-4 h-4 rounded-full border-[1.5px] border-[var(--border-input)] border-t-[var(--progress-fill)] animate-spin" />
-          <span>Memuat Absensi KP...</span>
+          <span>Memuat Presensi KP...</span>
         </div>
       </div>
     );

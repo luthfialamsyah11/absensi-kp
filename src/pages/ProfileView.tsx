@@ -52,7 +52,7 @@ interface ProfileViewProps {
 }
 
 const INPUT_CLASS =
-  'w-full h-9 px-3 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
+  'block w-full min-w-0 max-w-full h-10 sm:h-9 px-3 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   profile,
@@ -500,7 +500,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     Jadwal Masuk &amp; Pulang KP
                   </h2>
                   <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                    Jadwal khusus akun Anda sendiri sebagai acuan otomatis saat absen.
+                    Jadwal khusus akun Anda sendiri sebagai acuan otomatis saat presensi.
                   </p>
                 </div>
                 {!editingSchedule && scheduleConfigured && (

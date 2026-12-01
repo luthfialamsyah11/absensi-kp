@@ -1,3 +1,5 @@
+import type { jsPDF as JsPDFType } from 'jspdf';
+import type { autoTable as AutoTableFn } from 'jspdf-autotable';
 import {
   formatDateID,
   formatDuration,
@@ -9,6 +11,35 @@ import {
   type InternshipSummary,
   type UserProfile,
 } from '@/types';
+
+type PdfLibs = {
+  jsPDF: typeof JsPDFType;
+  autoTable: typeof AutoTableFn;
+};
+
+let cachedPdfLibs: PdfLibs | null = null;
+let pdfLibsPromise: Promise<PdfLibs> | null = null;
+
+/**
+ * Preload jsPDF + jspdf-autotable ahead of user tap so PDF generation
+ * can execute synchronously inside the mobile user-gesture window.
+ */
+export function preloadPdfLibs(): Promise<PdfLibs> {
+  if (cachedPdfLibs) return Promise.resolve(cachedPdfLibs);
+  if (!pdfLibsPromise) {
+    pdfLibsPromise = Promise.all([import('jspdf'), import('jspdf-autotable')]).then(
+      ([jspdfMod, autoTableMod]) => {
+        const libs: PdfLibs = {
+          jsPDF: jspdfMod.jsPDF,
+          autoTable: autoTableMod.autoTable ?? autoTableMod.default,
+        };
+        cachedPdfLibs = libs;
+        return libs;
+      }
+    );
+  }
+  return pdfLibsPromise;
+}
 
 function escapeCsvCell(value: string | number): string {
   const s = String(value ?? '').replace(/\r?\n+/g, ' ').trim();
@@ -33,31 +64,12 @@ export function formatTimeRange(checkInTime: string, checkOutTime: string): stri
 }
 
 /**
- * Cross-device file download helper supporting Desktop, Android Chrome,
- * iOS Safari, and Tablet browsers. Keeps the Object URL alive long enough
- * for asynchronous mobile downloads to complete.
+ * Synchronous cross-device file download helper for Desktop, Android Chrome,
+ * iOS Safari, and Tablets. Triggers <a download> immediately inside the click
+ * gesture and keeps the Object URL alive for 60s so mobile download managers
+ * finish reading without aborting.
  */
-export async function downloadBlob(blob: Blob, filename: string): Promise<void> {
-  const nav = navigator as Navigator & {
-    canShare?: (data?: ShareData) => boolean;
-  };
-
-  // Detect environments where <a download> is unsupported (e.g. legacy iOS webviews)
-  const testLink = document.createElement('a');
-  const supportsDownloadAttr = typeof testLink.download === 'string';
-
-  if (!supportsDownloadAttr) {
-    try {
-      const file = new File([blob], filename, { type: blob.type });
-      if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
-        await nav.share({ files: [file], title: filename });
-        return;
-      }
-    } catch {
-      // fall through to object URL tab fallback
-    }
-  }
-
+export function downloadBlobSync(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -65,21 +77,21 @@ export async function downloadBlob(blob: Blob, filename: string): Promise<void> 
   a.rel = 'noopener';
   a.style.display = 'none';
 
-  if (!supportsDownloadAttr) {
+  const supportsDownload = typeof a.download === 'string';
+  if (!supportsDownload) {
     a.target = '_blank';
   }
 
   document.body.appendChild(a);
   a.click();
-  a.remove();
+  document.body.removeChild(a);
 
-  // Keep blob URL alive for 60s so iOS Safari / Android mobile download managers finish reading
   window.setTimeout(() => {
     URL.revokeObjectURL(url);
   }, 60_000);
 }
 
-export async function downloadAttendanceCsv(orderedLogs: AttendanceLog[]): Promise<string> {
+export function downloadAttendanceCsv(orderedLogs: AttendanceLog[]): string {
   const header = [
     'No',
     'Hari KP',
@@ -113,24 +125,23 @@ export async function downloadAttendanceCsv(orderedLogs: AttendanceLog[]): Promi
   const csvContent =
     '\uFEFF' + [header, ...rows].map((row) => row.map(escapeCsvCell).join(';')).join('\r\n');
 
-  const filename = `rekap-absensi-kp-${new Date().toISOString().slice(0, 10)}.csv`;
+  const filename = `rekap-presensi-kp-${new Date().toISOString().slice(0, 10)}.csv`;
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  await downloadBlob(blob, filename);
+  downloadBlobSync(blob, filename);
   return filename;
 }
 
-export async function downloadAttendancePdf(params: {
-  profile: UserProfile | null;
-  summary: InternshipSummary;
-  orderedLogs: AttendanceLog[];
-  generatedDateLabel: string;
-}): Promise<string> {
+function buildPdfBlob(
+  libs: PdfLibs,
+  params: {
+    profile: UserProfile | null;
+    summary: InternshipSummary;
+    orderedLogs: AttendanceLog[];
+    generatedDateLabel: string;
+  }
+): Blob {
   const { profile, summary, orderedLogs, generatedDateLabel } = params;
-
-  const [{ jsPDF }, { default: autoTable }] = await Promise.all([
-    import('jspdf'),
-    import('jspdf-autotable'),
-  ]);
+  const { jsPDF, autoTable } = libs;
 
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -234,7 +245,7 @@ export async function downloadAttendancePdf(params: {
   // Attendance Table
   const tableRows =
     orderedLogs.length === 0
-      ? [['—', '—', '—', '—', '—', '—', 'Belum ada riwayat absensi KP.']]
+      ? [['—', '—', '—', '—', '—', '—', 'Belum ada riwayat presensi KP.']]
       : orderedLogs.map((log) => [
           `${getDayNameForDate(log.date)}, ${formatDateID(log.date)}`,
           `#${log.dayNumber}`,
@@ -327,29 +338,46 @@ export async function downloadAttendancePdf(params: {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(148, 163, 184);
-    doc.text(`Absensi KP · ${UNIVERSITY_NAME}`, marginX, pageHeight - 8);
+    doc.text(`Presensi KP · ${UNIVERSITY_NAME}`, marginX, pageHeight - 8);
     doc.text(`Halaman ${i} dari ${totalPages}`, pageWidth - marginX, pageHeight - 8, {
       align: 'right',
     });
   }
 
-  const filename = `laporan-absensi-kp-${new Date().toISOString().slice(0, 10)}.pdf`;
-  const pdfBlob = doc.output('blob');
-  await downloadBlob(pdfBlob, filename);
-  return filename;
+  return doc.output('blob');
 }
 
-export async function downloadAttendanceHtml(params: {
+export async function downloadAttendancePdf(params: {
   profile: UserProfile | null;
   summary: InternshipSummary;
   orderedLogs: AttendanceLog[];
   generatedDateLabel: string;
 }): Promise<string> {
+  const filename = `laporan-presensi-kp-${new Date().toISOString().slice(0, 10)}.pdf`;
+  // Fast synchronous path when preloaded (preserves mobile user-gesture token)
+  if (cachedPdfLibs) {
+    const pdfBlob = buildPdfBlob(cachedPdfLibs, params);
+    downloadBlobSync(pdfBlob, filename);
+    return filename;
+  }
+
+  const libs = await preloadPdfLibs();
+  const pdfBlob = buildPdfBlob(libs, params);
+  downloadBlobSync(pdfBlob, filename);
+  return filename;
+}
+
+export function downloadAttendanceHtml(params: {
+  profile: UserProfile | null;
+  summary: InternshipSummary;
+  orderedLogs: AttendanceLog[];
+  generatedDateLabel: string;
+}): string {
   const { profile, summary, orderedLogs, generatedDateLabel } = params;
 
   const rowsHtml =
     orderedLogs.length === 0
-      ? `<tr><td colspan="7" style="text-align:center;padding:24px;color:#71717a;">Belum ada riwayat absensi KP.</td></tr>`
+      ? `<tr><td colspan="7" style="text-align:center;padding:24px;color:#71717a;">Belum ada riwayat presensi KP.</td></tr>`
       : orderedLogs
           .map(
             (log) => `
@@ -382,7 +410,7 @@ export async function downloadAttendanceHtml(params: {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Laporan Absensi KP - ${escapeHtml(profile?.displayName || 'Peserta KP')}</title>
+  <title>Laporan Presensi KP - ${escapeHtml(profile?.displayName || 'Peserta KP')}</title>
   <style>
     @page { size: A4; margin: 16mm; }
     * { box-sizing: border-box; }
@@ -461,8 +489,8 @@ export async function downloadAttendanceHtml(params: {
 </body>
 </html>`;
 
-  const filename = `laporan-absensi-kp-${new Date().toISOString().slice(0, 10)}.html`;
+  const filename = `laporan-presensi-kp-${new Date().toISOString().slice(0, 10)}.html`;
   const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8;' });
-  await downloadBlob(blob, filename);
+  downloadBlobSync(blob, filename);
   return filename;
 }

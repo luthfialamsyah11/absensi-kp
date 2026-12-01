@@ -107,18 +107,31 @@
     scrollbar-width: thin;
     scrollbar-color: #d4d4d8 #fafafa;
     overflow-x: clip;
+    overscroll-behavior-x: none;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
     overflow-x: clip;
+    overscroll-behavior-x: none;
   }
 
   input[type="time"],
   input[type="date"],
-  input[type="month"] {
+  input[type="month"],
+  select {
     min-width: 0;
     max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Prevent iOS/Android auto-zoom and horizontal viewport shift on input focus */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
 
   h1, h2, h3, h4 {

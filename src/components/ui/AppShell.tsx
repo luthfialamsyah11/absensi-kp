@@ -57,7 +57,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <div className="h-14 px-4 flex items-center gap-2.5 border-b border-[var(--border-subtle)] shrink-0">
           <BrandLogo className="w-7 h-7" />
           <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)] truncate">
-            Absensi KP
+            Presensi KP
           </span>
         </div>
 
@@ -137,7 +137,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div className="flex items-center gap-2 min-w-0">
             <BrandLogo className="w-6 h-6 lg:hidden shrink-0" />
             <span className="text-xs text-[var(--text-muted)] hidden lg:inline whitespace-nowrap">
-              Absensi KP
+              Presensi KP
             </span>
             <span className="text-[var(--border-input)] hidden lg:inline">/</span>
             <span className="text-sm font-medium text-[var(--text-primary)] truncate">

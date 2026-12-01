@@ -343,7 +343,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <LogOutIcon className="w-3.5 h-3.5" />
-                    <span>{submitting ? 'Menyimpan...' : 'Selesai & Absen Pulang'}</span>
+                    <span>{submitting ? 'Menyimpan...' : 'Selesai & Presensi Pulang'}</span>
                   </motion.button>
                 </div>
               </div>
@@ -547,7 +547,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  <span>{submitting ? 'Mencatat...' : 'Absen Masuk'}</span>
+                  <span>{submitting ? 'Mencatat...' : 'Presensi Masuk'}</span>
                 </motion.button>
               </div>
             </motion.div>
@@ -616,7 +616,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           {logs.length === 0 ? (
             <div className="p-6 text-xs text-[var(--text-muted)] leading-relaxed">
-              Belum ada catatan absensi. Klik <strong className="text-[var(--text-primary)]">Absen Masuk</strong> di atas untuk memulai.
+              Belum ada catatan presensi. Klik <strong className="text-[var(--text-primary)]">Presensi Masuk</strong> di atas untuk memulai.
             </div>
           ) : (
             <div className="divide-y divide-[var(--border-subtle)]">

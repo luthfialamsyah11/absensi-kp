@@ -6,6 +6,7 @@ import {
   downloadAttendanceHtml,
   downloadAttendancePdf,
   formatTimeRange,
+  preloadPdfLibs,
 } from '@/lib/reportExport';
 import {
   formatDateID,
@@ -37,13 +38,24 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
   const [exportingHtml, setExportingHtml] = useState(false);
   const [exportingCsv, setExportingCsv] = useState(false);
 
+  // Preload PDF generator silently when user visits Rekap so mobile tap stays synchronous
+  useEffect(() => {
+    void preloadPdfLibs();
+  }, []);
+
   useEffect(() => {
     if (!showReportModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setShowReportModal(false);
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [showReportModal]);
 
   const generatedDateLabel = useMemo(() => {
@@ -61,11 +73,11 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
     });
   }, [logs]);
 
-  const handleDownloadCsv = async () => {
+  const handleDownloadCsv = () => {
     if (logs.length === 0 || exportingCsv) return;
     setExportingCsv(true);
     try {
-      await downloadAttendanceCsv(orderedLogs);
+      downloadAttendanceCsv(orderedLogs);
       onNotify?.('success', 'File rekap CSV berhasil diunduh.');
     } catch {
       onNotify?.('error', 'Gagal mengunduh file CSV. Silakan coba lagi.');
@@ -92,11 +104,11 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
     }
   };
 
-  const handleDownloadHtml = async () => {
+  const handleDownloadHtml = () => {
     if (exportingHtml) return;
     setExportingHtml(true);
     try {
-      await downloadAttendanceHtml({
+      downloadAttendanceHtml({
         profile,
         summary,
         orderedLogs,
@@ -127,7 +139,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             type="button"
             onClick={handleDownloadCsv}
             disabled={logs.length === 0 || exportingCsv}
-            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 h-10 sm:h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
           >
             {exportingCsv ? (
               <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" />
@@ -140,7 +152,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           <button
             type="button"
             onClick={() => setShowReportModal(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 h-10 sm:h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] transition-colors whitespace-nowrap cursor-pointer"
           >
             <FileDown className="w-3.5 h-3.5 shrink-0" />
             <span>Unduh Laporan</span>
@@ -185,7 +197,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
         <div className="md:hidden divide-y divide-[var(--border-subtle)]">
           {logs.length === 0 ? (
             <div className="py-10 px-4 text-center text-xs text-[var(--text-muted)]">
-              Belum ada riwayat absensi KP untuk dirangkum.
+              Belum ada riwayat presensi KP untuk dirangkum.
             </div>
           ) : (
             logs.map((log) => (
@@ -235,7 +247,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
               {logs.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-10 px-4 text-center text-[var(--text-muted)]">
-                    Belum ada riwayat absensi KP untuk dirangkum.
+                    Belum ada riwayat presensi KP untuk dirangkum.
                   </td>
                 </tr>
               ) : (
@@ -280,7 +292,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.14 }}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] overflow-y-auto p-3 sm:p-5 md:p-6"
+            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] overflow-y-auto overflow-x-hidden overscroll-contain p-3 sm:p-5 md:p-6"
             role="dialog"
             aria-modal="true"
             aria-labelledby="download-report-title"
@@ -293,7 +305,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4 }}
               transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className="max-w-4xl mx-auto space-y-3 sm:space-y-4 pb-6"
+              className="w-full max-w-4xl min-w-0 mx-auto space-y-3 sm:space-y-4 pb-6"
             >
               {/* Modal Action Bar */}
               <div className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky top-0 z-10 shadow-sm">
@@ -361,7 +373,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
               </div>
 
               {/* A4 White Document Preview */}
-              <div className="bg-white text-[#0A0A0A] rounded-lg p-4 sm:p-8 md:p-10 border border-[#E5E5E5]">
+              <div className="bg-white text-[#0A0A0A] rounded-lg p-4 sm:p-8 md:p-10 border border-[#E5E5E5] overflow-x-hidden">
                 <div className="border-b border-neutral-300 pb-4 mb-5">
                   <h2 className="text-base sm:text-lg font-bold text-[#0A0A0A] leading-snug">
                     Laporan Kehadiran &amp; Logbook Kerja Praktik (KP)
@@ -419,7 +431,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                   </p>
                   {orderedLogs.length === 0 ? (
                     <div className="border border-neutral-200 rounded p-5 text-center text-xs text-neutral-500">
-                      Belum ada riwayat absensi KP.
+                      Belum ada riwayat presensi KP.
                     </div>
                   ) : (
                     <div className="border border-neutral-200 rounded divide-y divide-neutral-200">
@@ -489,7 +501,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                             colSpan={7}
                             className="border border-neutral-300 py-6 px-3 text-center text-neutral-500"
                           >
-                            Belum ada riwayat absensi KP untuk diunduh.
+                            Belum ada riwayat presensi KP untuk diunduh.
                           </td>
                         </tr>
                       ) : (

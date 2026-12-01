@@ -30,8 +30,8 @@ const PROJECT_MODULES: {
 }[] = [
   {
     icon: CalendarCheck2,
-    title: 'Beranda Absen',
-    desc: 'Absen masuk & pulang 1-klik (WFO, WFH, Lapangan), hitung durasi otomatis, dan koordinat GPS opsional.',
+    title: 'Beranda Presensi',
+    desc: 'Presensi masuk & pulang 1-klik (WFO, WFH, Lapangan), hitung durasi otomatis, dan koordinat GPS opsional.',
   },
   {
     icon: ClipboardList,
@@ -126,7 +126,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
           <div className="flex items-center gap-2 min-w-0">
             <BrandLogo className="w-7 h-7 shrink-0" />
             <span className="text-[13px] sm:text-sm font-semibold tracking-tight text-[var(--text-primary)] truncate">
-              Absensi KP
+              Presensi KP
             </span>
           </div>
 
@@ -248,7 +248,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
 
               <p className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
                 <Lock className="w-3.5 h-3.5 shrink-0" />
-                <span>Data absensi, jadwal, dan proyek terpisah untuk setiap akun Google.</span>
+                <span>Data presensi, jadwal, dan proyek terpisah untuk setiap akun Google.</span>
               </p>
             </motion.div>
           </div>
@@ -266,7 +266,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                   <h2 className="text-xs font-semibold text-[var(--text-primary)] truncate">
-                    Fitur di Dalam Absensi KP
+                    Fitur di Dalam Presensi KP
                   </h2>
                 </div>
                 <span className="font-mono-num text-[11px] text-[var(--text-muted)] shrink-0">
@@ -320,7 +320,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
       <footer className="min-h-12 py-3 border-t border-[var(--border-subtle)] px-4 sm:px-8 flex items-center">
         <div className="max-w-5xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-1 text-xs text-[var(--text-muted)] text-center sm:text-left">
           <span>By Luthfi Alamsyah Harahap · 2026</span>
-          <span className="hidden sm:inline">Absensi &amp; Logbook Kerja Praktik</span>
+          <span className="hidden sm:inline">Presensi &amp; Logbook Kerja Praktik</span>
         </div>
       </footer>
     </div>

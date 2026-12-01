@@ -126,7 +126,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 shrink-0" />
-            <span>Catat Absen</span>
+            <span>Catat Presensi</span>
           </button>
         </div>
       </div>
@@ -200,7 +200,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           <ClipboardList className="w-5 h-5 text-[var(--text-muted)] mx-auto" />
           <p className="text-xs text-[var(--text-muted)]">
             {logs.length === 0
-              ? 'Belum ada catatan absensi KP.'
+              ? 'Belum ada catatan presensi KP.'
               : 'Tidak ada catatan yang cocok dengan filter.'}
           </p>
           {hasActiveFilters ? (
@@ -217,7 +217,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               onClick={onAddManual}
               className="px-3.5 h-8 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] cursor-pointer"
             >
-              Catat Absen Pertama
+              Catat Presensi Pertama
             </button>
           )}
         </div>

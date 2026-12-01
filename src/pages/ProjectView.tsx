@@ -56,10 +56,10 @@ const STAGE_SUGGESTIONS = [
 ];
 
 const INPUT_CLASS =
-  'w-full h-9 px-3 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
+  'block w-full min-w-0 max-w-full h-10 sm:h-9 px-3 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
 
 const SMALL_INPUT_CLASS =
-  'h-8 px-2.5 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
+  'block w-full min-w-0 max-w-full h-10 sm:h-8 px-2.5 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
 
 function makeId(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
@@ -470,9 +470,9 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
   // 1. CREATE / EDIT FORM
   if (isEditing) {
     return (
-      <form onSubmit={handleSaveSubmit} className="space-y-5">
+      <form onSubmit={handleSaveSubmit} className="space-y-5 min-w-0 overflow-x-hidden">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h1 className="text-xl font-semibold text-[var(--text-primary)]">
               {project ? 'Edit Proyek KP' : 'Buat Proyek KP Baru'}
             </h1>
@@ -480,18 +480,18 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
               Tersimpan pribadi khusus untuk akun Google Anda.
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
             <button
               type="button"
               onClick={cancelEdit}
-              className="px-3.5 h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="px-3.5 h-10 sm:h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] disabled:opacity-60 text-[var(--btn-primary-text)] cursor-pointer"
+              className="px-4 h-10 sm:h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] disabled:opacity-60 text-[var(--btn-primary-text)] cursor-pointer"
             >
               {saving ? 'Menyimpan...' : 'Simpan Proyek'}
             </button>
@@ -505,7 +505,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         )}
 
         {/* Section 1: Basic Info */}
-        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-5 space-y-4">
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-4 sm:p-5 space-y-4 overflow-hidden">
           <div className="border-b border-[var(--border-subtle)] pb-3">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               1. Informasi Proyek
@@ -513,7 +513,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           </div>
 
           <div className="space-y-3.5">
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs text-[var(--text-muted)] mb-1.5">
                 Judul Proyek <span className="text-red-500">*</span>
               </label>
@@ -528,7 +528,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs text-[var(--text-muted)] mb-1.5">
                 Deskripsi Singkat <span className="text-red-500">*</span>
               </label>
@@ -539,13 +539,15 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                 value={draft.description}
                 onChange={(e) => setDraft((p) => ({ ...p, description: e.target.value }))}
                 placeholder="Jelaskan tujuan dan ruang lingkup proyek KP Anda..."
-                className="w-full px-3 py-2 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
+                className="block w-full min-w-0 px-3 py-2 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label className="block text-xs text-[var(--text-muted)] mb-1.5">Tahap Saat Ini</label>
+              <div className="min-w-0">
+                <label className="block text-xs text-[var(--text-muted)] mb-1.5">
+                  Tahap Saat Ini
+                </label>
                 <input
                   type="text"
                   list="stage-suggestions"
@@ -562,7 +564,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                 </datalist>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs text-[var(--text-muted)] mb-1.5">
                   Catatan Tahap (Opsional)
                 </label>
@@ -577,7 +579,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs text-[var(--text-muted)] mb-1.5">
                 Link Repository / Demo (Opsional)
               </label>
@@ -594,9 +596,9 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         </section>
 
         {/* Section 2: Tech Stack */}
-        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-            <div>
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-4 sm:p-5 space-y-4 overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-[var(--border-subtle)] pb-3">
+            <div className="min-w-0">
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 2. Teknologi / Stack (Opsional)
               </h2>
@@ -607,7 +609,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             <button
               type="button"
               onClick={addStackGroup}
-              className="inline-flex items-center justify-center gap-1 px-3 h-8 text-xs font-medium rounded-md border border-[var(--border-input)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] shrink-0 cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-3 h-9 sm:h-8 text-xs font-medium rounded-md border border-[var(--border-input)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Tambah Bagian</span>
@@ -618,43 +620,48 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             <p className="text-xs text-[var(--text-muted)]">Belum ada bagian teknologi.</p>
           ) : (
             <div className="space-y-3">
-              {draft.techStacks.map((stack) => (
+              {draft.techStacks.map((stack, sIdx) => (
                 <div
                   key={stack.id}
-                  className="p-3.5 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-main)] space-y-3"
+                  className="p-3.5 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-main)] space-y-3 min-w-0"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1">
-                      <input
-                        type="text"
-                        value={stack.title}
-                        onChange={(e) => updateStackGroup(stack.id, { title: e.target.value })}
-                        placeholder="Nama Bagian (misal: Backend)"
-                        className={SMALL_INPUT_CLASS}
-                      />
-                      <input
-                        type="text"
-                        value={stack.subtitle}
-                        onChange={(e) => updateStackGroup(stack.id, { subtitle: e.target.value })}
-                        placeholder="Keterangan singkat (opsional)"
-                        className={SMALL_INPUT_CLASS}
-                      />
-                    </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                      Bagian #{sIdx + 1}
+                    </span>
                     <button
                       type="button"
                       onClick={() => removeStackGroup(stack.id)}
                       aria-label="Hapus bagian"
-                      className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] text-[var(--text-muted)] hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
+                      <span className="sm:hidden">Hapus</span>
                     </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
+                      type="text"
+                      value={stack.title}
+                      onChange={(e) => updateStackGroup(stack.id, { title: e.target.value })}
+                      placeholder="Nama Bagian (misal: Backend)"
+                      className={SMALL_INPUT_CLASS}
+                    />
+                    <input
+                      type="text"
+                      value={stack.subtitle}
+                      onChange={(e) => updateStackGroup(stack.id, { subtitle: e.target.value })}
+                      placeholder="Keterangan singkat (opsional)"
+                      className={SMALL_INPUT_CLASS}
+                    />
                   </div>
 
                   <div className="space-y-2">
                     {stack.items.map((item, idx) => (
                       <div
                         key={idx}
-                        className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
+                        className="p-2.5 sm:p-0 rounded-md sm:rounded-none bg-[var(--bg-surface)] sm:bg-transparent border sm:border-0 border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
                       >
                         <input
                           type="text"
@@ -663,7 +670,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                           placeholder="Label (misal: Framework)"
                           className={`${SMALL_INPUT_CLASS} sm:col-span-5`}
                         />
-                        <div className="flex items-center gap-2 sm:col-span-7">
+                        <div className="flex items-center gap-2 sm:col-span-7 min-w-0">
                           <input
                             type="text"
                             value={item.value}
@@ -675,7 +682,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                             type="button"
                             onClick={() => removeStackItem(stack.id, idx)}
                             aria-label="Hapus baris"
-                            className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 cursor-pointer shrink-0"
+                            className="p-2 sm:p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 cursor-pointer shrink-0"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -685,7 +692,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                     <button
                       type="button"
                       onClick={() => addStackItem(stack.id)}
-                      className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer pt-0.5"
+                      className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer pt-1"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Tambah Baris</span>
@@ -698,9 +705,9 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         </section>
 
         {/* Section 3: Roles & Modules */}
-        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-            <div>
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-4 sm:p-5 space-y-4 overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-[var(--border-subtle)] pb-3">
+            <div className="min-w-0">
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 3. Pembagian Role &amp; Modul (Opsional)
               </h2>
@@ -711,7 +718,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             <button
               type="button"
               onClick={addRole}
-              className="inline-flex items-center justify-center gap-1 px-3 h-8 text-xs font-medium rounded-md border border-[var(--border-input)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] shrink-0 cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-3 h-9 sm:h-8 text-xs font-medium rounded-md border border-[var(--border-input)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Tambah Role</span>
@@ -719,39 +726,46 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           </div>
 
           {draft.roles.length === 0 ? (
-            <p className="text-xs text-[var(--text-muted)]">Kosongkan jika proyek tidak memakai role akses.</p>
+            <p className="text-xs text-[var(--text-muted)]">
+              Kosongkan jika proyek tidak memakai role akses.
+            </p>
           ) : (
             <div className="space-y-3">
-              {draft.roles.map((role) => (
+              {draft.roles.map((role, rIdx) => (
                 <div
                   key={role.id}
-                  className="p-3.5 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-main)] space-y-3"
+                  className="p-3.5 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-main)] space-y-3 min-w-0"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1">
-                      <input
-                        type="text"
-                        value={role.title}
-                        onChange={(e) => updateRole(role.id, { title: e.target.value })}
-                        placeholder="Nama Role (misal: Admin)"
-                        className={`${SMALL_INPUT_CLASS} font-medium`}
-                      />
-                      <input
-                        type="text"
-                        value={role.subtitle}
-                        onChange={(e) => updateRole(role.id, { subtitle: e.target.value })}
-                        placeholder="Subjudul peran (opsional)"
-                        className={SMALL_INPUT_CLASS}
-                      />
-                    </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                      Role #{rIdx + 1}
+                    </span>
                     <button
                       type="button"
                       onClick={() => removeRole(role.id)}
                       aria-label="Hapus role"
-                      className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] text-[var(--text-muted)] hover:text-red-600 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
+                      <span className="sm:hidden">Hapus</span>
                     </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
+                      type="text"
+                      value={role.title}
+                      onChange={(e) => updateRole(role.id, { title: e.target.value })}
+                      placeholder="Nama Role (misal: Admin)"
+                      className={`${SMALL_INPUT_CLASS} font-medium`}
+                    />
+                    <input
+                      type="text"
+                      value={role.subtitle}
+                      onChange={(e) => updateRole(role.id, { subtitle: e.target.value })}
+                      placeholder="Subjudul peran (opsional)"
+                      className={SMALL_INPUT_CLASS}
+                    />
                   </div>
 
                   <textarea
@@ -759,12 +773,15 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                     value={role.summary}
                     onChange={(e) => updateRole(role.id, { summary: e.target.value })}
                     placeholder="Ringkasan wewenang role ini..."
-                    className="w-full px-2.5 py-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
+                    className="block w-full min-w-0 px-2.5 py-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
                   />
 
                   <div className="space-y-2">
                     {role.capabilities.map((cap, cIdx) => (
-                      <div key={cIdx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                      <div
+                        key={cIdx}
+                        className="p-2.5 sm:p-0 rounded-md sm:rounded-none bg-[var(--bg-surface)] sm:bg-transparent border sm:border-0 border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
+                      >
                         <input
                           type="text"
                           value={cap.module}
@@ -789,21 +806,21 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                             </option>
                           ))}
                         </select>
-                        <input
-                          type="text"
-                          value={cap.note}
-                          onChange={(e) =>
-                            updateCapability(role.id, cIdx, { note: e.target.value })
-                          }
-                          placeholder="Keterangan"
-                          className={`${SMALL_INPUT_CLASS} sm:col-span-4`}
-                        />
-                        <div className="sm:col-span-1 flex justify-end">
+                        <div className="flex items-center gap-2 sm:col-span-5 min-w-0">
+                          <input
+                            type="text"
+                            value={cap.note}
+                            onChange={(e) =>
+                              updateCapability(role.id, cIdx, { note: e.target.value })
+                            }
+                            placeholder="Keterangan"
+                            className={`${SMALL_INPUT_CLASS} flex-1 min-w-0`}
+                          />
                           <button
                             type="button"
                             onClick={() => removeCapability(role.id, cIdx)}
                             aria-label="Hapus modul"
-                            className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 cursor-pointer"
+                            className="p-2 sm:p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 cursor-pointer shrink-0"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -813,7 +830,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                     <button
                       type="button"
                       onClick={() => addCapability(role.id)}
-                      className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer pt-1"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Tambah Modul</span>
@@ -826,7 +843,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         </section>
 
         {/* Section 4: Highlight */}
-        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-5 space-y-3.5">
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-4 sm:p-5 space-y-3.5 overflow-hidden">
           <div className="border-b border-[var(--border-subtle)] pb-3">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               4. Catatan / Fitur Tambahan (Opsional)
@@ -834,7 +851,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div className="sm:col-span-2">
+            <div className="sm:col-span-2 min-w-0">
               <label className="block text-xs text-[var(--text-muted)] mb-1.5">Judul</label>
               <input
                 type="text"
@@ -845,7 +862,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                 className={INPUT_CLASS}
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs text-[var(--text-muted)] mb-1.5">Label Status</label>
               <input
                 type="text"
@@ -858,7 +875,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label className="block text-xs text-[var(--text-muted)] mb-1.5">Penjelasan</label>
             <textarea
               rows={2}
@@ -866,14 +883,14 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
               value={draft.highlightDescription || ''}
               onChange={(e) => setDraft((p) => ({ ...p, highlightDescription: e.target.value }))}
               placeholder="Catatan tambahan proyek KP..."
-              className="w-full px-3 py-2 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
+              className="block w-full min-w-0 px-3 py-2 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] resize-none"
             />
           </div>
         </section>
 
         {/* Bottom Actions */}
         <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-1">
-          <div>
+          <div className="flex justify-center sm:justify-start">
             {project &&
               (confirmClear ? (
                 <div className="inline-flex items-center gap-2">
@@ -902,7 +919,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmClear(true)}
-                  className="inline-flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400 hover:underline py-1 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Hapus Data Proyek</span>
@@ -910,18 +927,18 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
               ))}
           </div>
 
-          <div className="flex items-center gap-2 justify-end">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto justify-end">
             <button
               type="button"
               onClick={cancelEdit}
-              className="px-4 h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="px-4 h-10 sm:h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] disabled:opacity-60 text-[var(--btn-primary-text)] cursor-pointer"
+              className="px-4 h-10 sm:h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] disabled:opacity-60 text-[var(--btn-primary-text)] cursor-pointer"
             >
               {saving ? 'Menyimpan...' : 'Simpan Proyek KP'}
             </button>
