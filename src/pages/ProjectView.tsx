@@ -11,7 +11,6 @@ import {
   Pencil,
   Plus,
   RotateCcw,
-  Save,
   Server,
   Shield,
   Smartphone,
@@ -495,9 +494,8 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 h-10 text-xs sm:text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white disabled:opacity-60 text-[#FAF9F6] dark:text-[#141413] cursor-pointer"
+              className="inline-flex items-center justify-center px-4 h-10 text-xs sm:text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white disabled:opacity-60 text-[#FAF9F6] dark:text-[#141413] cursor-pointer"
             >
-              <Save className="w-4 h-4" />
               <span>{saving ? 'Menyimpan...' : 'Simpan Proyek'}</span>
             </button>
           </div>
@@ -954,9 +952,8 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-5 h-10 text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white disabled:opacity-60 text-[#FAF9F6] dark:text-[#141413] cursor-pointer"
+              className="inline-flex items-center justify-center px-5 h-10 text-sm font-medium rounded-xl bg-[#171614] hover:bg-[#2C2A26] dark:bg-[#F2F1EC] dark:hover:bg-white disabled:opacity-60 text-[#FAF9F6] dark:text-[#141413] cursor-pointer"
             >
-              <Save className="w-4 h-4" />
               <span>{saving ? 'Menyimpan...' : 'Simpan Proyek KP'}</span>
             </button>
           </div>
