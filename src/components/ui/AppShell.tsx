@@ -32,7 +32,7 @@ const NAV_ITEMS: {
   { id: 'beranda', label: 'Beranda', shortLabel: 'Beranda', icon: CalendarCheck2 },
   { id: 'riwayat', label: 'Riwayat & Logbook', shortLabel: 'Riwayat', icon: ClipboardList },
   { id: 'proyek', label: 'Proyek KP', shortLabel: 'Proyek', icon: Layers },
-  { id: 'rekap', label: 'Rekap & Cetak', shortLabel: 'Rekap', icon: FileSpreadsheet },
+  { id: 'rekap', label: 'Rekap & Laporan', shortLabel: 'Rekap', icon: FileSpreadsheet },
   { id: 'profil', label: 'Profil & Jadwal', shortLabel: 'Profil', icon: User },
 ];
 
@@ -133,9 +133,9 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Clean Top Bar */}
-        <header className="h-14 bg-[var(--bg-canvas)]/92 backdrop-blur-sm border-b border-[var(--border-subtle)] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 no-print">
+        <header className="h-14 bg-[var(--bg-canvas)]/92 backdrop-blur-sm border-b border-[var(--border-subtle)] px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 no-print">
           <div className="flex items-center gap-2 min-w-0">
-            <BrandLogo className="w-6 h-6 lg:hidden" />
+            <BrandLogo className="w-6 h-6 lg:hidden shrink-0" />
             <span className="text-xs text-[var(--text-muted)] hidden lg:inline whitespace-nowrap">
               Absensi KP
             </span>
@@ -162,44 +162,46 @@ export const AppShell: React.FC<AppShellProps> = ({
         </header>
 
         {/* Main Content Area */}
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-7 pb-24 lg:pb-10 max-w-5xl w-full mx-auto">
+        <main className="flex-1 px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-7 pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-10 max-w-5xl w-full mx-auto">
           {children}
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile & Tablet Bottom Navigation */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 bg-[var(--bg-sidebar)]/95 backdrop-blur-md border-t border-[var(--border-subtle)] z-30 grid grid-cols-5 h-16 pb-[env(safe-area-inset-bottom)] no-print"
+        className="lg:hidden fixed bottom-0 inset-x-0 bg-[var(--bg-sidebar)]/95 backdrop-blur-md border-t border-[var(--border-subtle)] z-30 pb-[env(safe-area-inset-bottom)] no-print"
         aria-label="Navigasi seluler"
       >
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-current={isActive ? 'page' : undefined}
-              onClick={() => onSelectTab(item.id)}
-              className={`relative flex flex-col items-center justify-center gap-1 px-1 text-[10px] transition-colors cursor-pointer min-w-0 ${
-                isActive
-                  ? 'text-[var(--nav-active-text)] font-medium'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              {isActive && (
-                <motion.span
-                  layoutId="mobile-active-line"
-                  transition={{ type: 'spring', stiffness: 480, damping: 38 }}
-                  className="absolute top-0 inset-x-5 h-[2px] bg-[var(--nav-active-text)]"
-                  aria-hidden="true"
-                />
-              )}
-              <Icon className="w-4 h-4 shrink-0" />
-              <span className="w-full text-center truncate">{item.shortLabel}</span>
-            </button>
-          );
-        })}
+        <div className="max-w-2xl mx-auto grid grid-cols-5 h-16 px-1 sm:px-3">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => onSelectTab(item.id)}
+                className={`relative flex flex-col items-center justify-center gap-1 px-1 text-[10px] sm:text-[11px] transition-colors cursor-pointer min-w-0 ${
+                  isActive
+                    ? 'text-[var(--nav-active-text)] font-medium'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="mobile-active-line"
+                    transition={{ type: 'spring', stiffness: 480, damping: 38 }}
+                    className="absolute top-0 inset-x-4 sm:inset-x-6 h-[2px] bg-[var(--nav-active-text)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0" />
+                <span className="w-full text-center truncate">{item.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
       </nav>
     </div>
   );

@@ -928,7 +928,12 @@ function AppContent() {
             )}
 
             {activeTab === 'rekap' && (
-              <ReportsView profile={profile} summary={summary} logs={logs} />
+              <ReportsView
+                profile={profile}
+                summary={summary}
+                logs={logs}
+                onNotify={pushToast}
+              />
             )}
 
             {activeTab === 'profil' && (

@@ -27,7 +27,7 @@ interface HistoryViewProps {
 }
 
 const FILTER_INPUT_CLASS =
-  'w-full h-9 px-3 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
+  'w-full min-w-0 h-9 px-3 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
 
 export const HistoryView: React.FC<HistoryViewProps> = ({
   loading,
@@ -172,13 +172,13 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           ))}
         </select>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <input
             type="month"
             value={monthFilter}
             onChange={(e) => setMonthFilter(e.target.value)}
             aria-label="Filter bulan"
-            className={`${FILTER_INPUT_CLASS} font-mono-num`}
+            className={`${FILTER_INPUT_CLASS} flex-1 font-mono-num`}
           />
           {hasActiveFilters && (
             <button
@@ -313,18 +313,18 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             })}
           </div>
 
-          {/* Desktop Table */}
+          {/* Tablet & Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full min-w-[680px] text-left border-collapse">
               <thead>
                 <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[11px] font-medium text-[var(--text-muted)]">
-                  <th className="py-2.5 px-4">Tanggal</th>
-                  <th className="py-2.5 px-4">Mode</th>
-                  <th className="py-2.5 px-4">Status</th>
-                  <th className="py-2.5 px-4 text-right">Jam</th>
-                  <th className="py-2.5 px-4 text-right">Durasi</th>
-                  <th className="py-2.5 px-4">Logbook</th>
-                  <th className="py-2.5 px-4 text-right">Aksi</th>
+                  <th className="py-2.5 px-3.5 lg:px-4">Tanggal</th>
+                  <th className="py-2.5 px-3 lg:px-4">Mode</th>
+                  <th className="py-2.5 px-3 lg:px-4">Status</th>
+                  <th className="py-2.5 px-3 lg:px-4 text-right">Jam</th>
+                  <th className="py-2.5 px-3 lg:px-4 text-right">Durasi</th>
+                  <th className="py-2.5 px-3 lg:px-4">Logbook</th>
+                  <th className="py-2.5 px-3.5 lg:px-4 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)] text-xs">

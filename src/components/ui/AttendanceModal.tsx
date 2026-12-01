@@ -42,7 +42,7 @@ interface AttendanceModalProps {
 }
 
 const INPUT_CLASS =
-  'w-full h-9 px-3 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
+  'w-full min-w-0 h-9 px-3 text-sm rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--progress-fill)] transition-colors';
 
 export const AttendanceModal: React.FC<AttendanceModalProps> = ({
   isOpen,
@@ -169,7 +169,7 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-2.5 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="attendance-modal-title"
@@ -182,7 +182,7 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: 4 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-lg bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden max-h-[90vh] flex flex-col"
+            className="w-full max-w-lg bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden max-h-[92dvh] flex flex-col"
           >
             <div className="px-5 py-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between shrink-0">
               <h2

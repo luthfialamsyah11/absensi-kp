@@ -247,9 +247,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
         {/* Left Column: Account & Compact Schedule */}
-        <div className="lg:col-span-4 space-y-5">
+        <div className="md:col-span-5 lg:col-span-4 space-y-5">
           <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg p-5 space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-[var(--avatar-bg)] text-[var(--avatar-text)] text-xs font-semibold tracking-tight flex items-center justify-center shrink-0">
@@ -367,7 +367,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </div>
 
         {/* Right Column: Settings Cards */}
-        <div className="lg:col-span-8 space-y-5">
+        <div className="md:col-span-7 lg:col-span-8 space-y-5">
           {/* Card 1: Profile Form */}
           <section className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden">
             <form onSubmit={handleProfileSubmit}>
@@ -528,26 +528,26 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <span className="text-xs text-[var(--text-muted)]">
                       Samakan jam ke semua hari aktif:
                     </span>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
                       <input
                         type="time"
                         value={quickIn}
                         onChange={(e) => setQuickIn(e.target.value)}
                         aria-label="Jam masuk cepat"
-                        className="h-8 px-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num"
+                        className="h-8 min-w-0 w-full sm:w-auto px-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num"
                       />
-                      <span className="text-xs text-[var(--text-muted)]">–</span>
+                      <span className="hidden sm:inline text-xs text-[var(--text-muted)]">–</span>
                       <input
                         type="time"
                         value={quickOut}
                         onChange={(e) => setQuickOut(e.target.value)}
                         aria-label="Jam pulang cepat"
-                        className="h-8 px-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num"
+                        className="h-8 min-w-0 w-full sm:w-auto px-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num"
                       />
                       <button
                         type="button"
                         onClick={applyQuickTimeToActiveDays}
-                        className="inline-flex items-center gap-1 px-2.5 h-8 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                        className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1 px-2.5 h-8 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
                       >
                         <Check className="w-3 h-3" />
                         <span>Terapkan</span>
@@ -599,26 +599,30 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           </div>
 
                           {entry.enabled ? (
-                            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-[11px] text-[var(--text-muted)]">Masuk</span>
+                            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="text-[11px] text-[var(--text-muted)] shrink-0">
+                                  Masuk
+                                </span>
                                 <input
                                   type="time"
                                   required
                                   value={entry.checkIn}
                                   onChange={(e) => updateDayTime(day.key, 'checkIn', e.target.value)}
-                                  className="h-8 px-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num"
+                                  className="h-8 min-w-0 flex-1 sm:flex-initial px-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num"
                                 />
                               </div>
-                              <span className="text-[var(--text-muted)] text-xs">–</span>
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-[11px] text-[var(--text-muted)]">Pulang</span>
+                              <span className="hidden sm:inline text-[var(--text-muted)] text-xs">–</span>
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="text-[11px] text-[var(--text-muted)] shrink-0">
+                                  Pulang
+                                </span>
                                 <input
                                   type="time"
                                   required
                                   value={entry.checkOut}
                                   onChange={(e) => updateDayTime(day.key, 'checkOut', e.target.value)}
-                                  className="h-8 px-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num"
+                                  className="h-8 min-w-0 flex-1 sm:flex-initial px-2 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num"
                                 />
                               </div>
                             </div>

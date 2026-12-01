@@ -106,6 +106,19 @@
     color-scheme: light;
     scrollbar-width: thin;
     scrollbar-color: #d4d4d8 #fafafa;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  input[type="time"],
+  input[type="date"],
+  input[type="month"] {
+    min-width: 0;
+    max-width: 100%;
   }
 
   h1, h2, h3, h4 {

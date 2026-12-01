@@ -45,8 +45,8 @@ const PROJECT_MODULES: {
   },
   {
     icon: FileSpreadsheet,
-    title: 'Rekap & Cetak Laporan',
-    desc: 'Pantau progres target hari & jam KP, unduh CSV rapi, serta pratinjau cetak laporan resmi A4 / PDF.',
+    title: 'Rekap & Unduh Laporan',
+    desc: 'Pantau progres target hari & jam KP, serta unduh laporan resmi PDF A4 dan CSV langsung dari HP, tablet, atau desktop.',
   },
   {
     icon: CalendarClock,
@@ -121,16 +121,16 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col justify-between">
       {/* Top Bar */}
-      <header className="h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/92 backdrop-blur-sm px-5 sm:px-8 flex items-center sticky top-0 z-20">
-        <div className="max-w-5xl mx-auto w-full flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <BrandLogo className="w-7 h-7" />
-            <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)] truncate">
+      <header className="h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/92 backdrop-blur-sm px-4 sm:px-8 flex items-center sticky top-0 z-20">
+        <div className="max-w-5xl mx-auto w-full flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <BrandLogo className="w-7 h-7 shrink-0" />
+            <span className="text-[13px] sm:text-sm font-semibold tracking-tight text-[var(--text-primary)] truncate">
               Absensi KP
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <ThemeSwitcher
               value={theme}
               onChange={onSelectTheme}
@@ -141,7 +141,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
               whileTap={{ scale: 0.98 }}
               onClick={handleGoogleSignIn}
               disabled={signingIn}
-              className="h-8 px-3.5 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+              className="h-8 px-3 sm:px-3.5 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
             >
               {signingIn ? 'Menghubungkan...' : 'Masuk'}
             </motion.button>
@@ -150,8 +150,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
       </header>
 
       {/* Main Split Content */}
-      <main className="flex-1 flex items-center px-5 sm:px-8 py-12 lg:py-16">
-        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <main className="flex-1 flex items-center px-4 sm:px-8 py-8 sm:py-12 lg:py-16">
+        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Column */}
           <div className="lg:col-span-6 space-y-6">
             <motion.div
@@ -317,8 +317,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
       </main>
 
       {/* Footer */}
-      <footer className="h-12 border-t border-[var(--border-subtle)] px-5 sm:px-8 flex items-center">
-        <div className="max-w-5xl mx-auto w-full flex items-center justify-between text-xs text-[var(--text-muted)]">
+      <footer className="min-h-12 py-3 border-t border-[var(--border-subtle)] px-4 sm:px-8 flex items-center">
+        <div className="max-w-5xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-1 text-xs text-[var(--text-muted)] text-center sm:text-left">
           <span>By Luthfi Alamsyah Harahap · 2026</span>
           <span className="hidden sm:inline">Absensi &amp; Logbook Kerja Praktik</span>
         </div>

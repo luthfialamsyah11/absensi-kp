@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Download, FileText, Printer, X } from 'lucide-react';
+import { Download, FileDown, FileText, Loader2, X } from 'lucide-react';
+import { downloadAttendanceCsv, downloadAttendancePdf } from '@/lib/reportExport';
 import {
   formatDateID,
   formatDuration,
@@ -17,36 +18,27 @@ interface ReportsViewProps {
   profile: UserProfile | null;
   summary: InternshipSummary;
   logs: AttendanceLog[];
+  onNotify?: (type: 'success' | 'error', message: string) => void;
 }
 
-function escapeCsvCell(value: string | number): string {
-  const s = String(value ?? '').replace(/\r?\n+/g, ' ').trim();
-  if (/[;"\n\r,]/.test(s)) {
-    return `"${s.replace(/"/g, '""')}"`;
-  }
-  return s;
-}
-
-function escapeHtml(value: string | number | undefined | null): string {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs }) => {
-  const [showPrintPreview, setShowPrintPreview] = useState(false);
+export const ReportsView: React.FC<ReportsViewProps> = ({
+  profile,
+  summary,
+  logs,
+  onNotify,
+}) => {
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
+  const [exportingCsv, setExportingCsv] = useState(false);
 
   useEffect(() => {
-    if (!showPrintPreview) return;
+    if (!showReportModal) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowPrintPreview(false);
+      if (e.key === 'Escape') setShowReportModal(false);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showPrintPreview]);
+  }, [showReportModal]);
 
   const generatedDateLabel = useMemo(() => {
     return new Date().toLocaleDateString('id-ID', {
@@ -63,391 +55,266 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
     });
   }, [logs]);
 
-  const handleDownloadCsv = () => {
-    const header = [
-      'No',
-      'Hari KP',
-      'Tanggal',
-      'Hari',
-      'Mode Kerja',
-      'Status',
-      'Jam Masuk',
-      'Jam Pulang',
-      'Durasi',
-      'Durasi (Menit)',
-      'Lokasi GPS',
-      'Logbook Aktivitas',
-    ];
-    const rows = orderedLogs.map((l, idx) => [
-      idx + 1,
-      `Hari ke-${l.dayNumber}`,
-      formatDateID(l.date),
-      getDayNameForDate(l.date),
-      getWorkModeShort(l.workMode),
-      getStatusMeta(l.status).label,
-      l.checkInTime || '-',
-      l.checkOutTime || '-',
-      l.durationMinutes > 0 ? formatDuration(l.durationMinutes) : '-',
-      l.durationMinutes || 0,
-      l.locationLabel || '-',
-      l.activityNote || '-',
-    ]);
-
-    const csvContent =
-      '\uFEFF' +
-      [header, ...rows].map((row) => row.map(escapeCsvCell).join(';')).join('\r\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `rekap-absensi-kp-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const handleDownloadCsv = async () => {
+    if (logs.length === 0 || exportingCsv) return;
+    setExportingCsv(true);
+    try {
+      await downloadAttendanceCsv(orderedLogs);
+      onNotify?.('success', 'File rekap CSV berhasil diunduh.');
+    } catch {
+      onNotify?.('error', 'Gagal mengunduh file CSV. Silakan coba lagi.');
+    } finally {
+      setExportingCsv(false);
+    }
   };
 
-  const handleDownloadPrintableHtml = () => {
-    const rowsHtml =
-      orderedLogs.length === 0
-        ? `<tr><td colspan="7" style="text-align:center;padding:24px;color:#71717a;">Belum ada riwayat absensi KP.</td></tr>`
-        : orderedLogs
-            .map(
-              (log) => `
-          <tr>
-            <td style="white-space:nowrap;font-family:monospace;">${escapeHtml(
-              `${getDayNameForDate(log.date)}, ${formatDateID(log.date)}`
-            )}</td>
-            <td style="white-space:nowrap;font-family:monospace;">#${escapeHtml(log.dayNumber)}</td>
-            <td style="white-space:nowrap;">${escapeHtml(getWorkModeShort(log.workMode))}</td>
-            <td style="white-space:nowrap;">${escapeHtml(getStatusMeta(log.status).label)}</td>
-            <td style="white-space:nowrap;text-align:right;font-family:monospace;">${escapeHtml(
-              log.checkInTime ? `${log.checkInTime}–${log.checkOutTime || '...'}` : '—'
-            )}</td>
-            <td style="white-space:nowrap;text-align:right;font-family:monospace;">${escapeHtml(
-              log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'
-            )}</td>
-            <td>${escapeHtml(log.activityNote || '—')}</td>
-          </tr>`
-            )
-            .join('');
-
-    const htmlDoc = `<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <title>Laporan Absensi KP - ${escapeHtml(profile?.displayName || 'Peserta KP')}</title>
-  <style>
-    @page { size: A4; margin: 16mm; }
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; color: #0a0a0a; background: #fafafa; margin: 0; padding: 24px; line-height: 1.5; }
-    .toolbar { max-width: 900px; margin: 0 auto 16px; display: flex; justify-content: flex-end; gap: 8px; }
-    .btn { background: #0a0a0a; color: #fff; border: 0; padding: 9px 14px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; }
-    .sheet { max-width: 900px; margin: 0 auto; background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 32px; }
-    h1 { font-size: 19px; margin: 0 0 6px; }
-    .meta { font-size: 13px; color: #52525b; margin: 0 0 20px; padding-bottom: 14px; border-bottom: 1px solid #e5e5e5; }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
-    .stat { border: 1px solid #e5e5e5; border-radius: 6px; padding: 10px 12px; }
-    .stat-label { font-size: 11px; color: #71717a; }
-    .stat-value { font-size: 14px; font-weight: 600; margin-top: 2px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid #d4d4d8; padding: 7px 9px; text-align: left; vertical-align: top; }
-    th { background: #f4f4f5; font-weight: 600; color: #27272a; }
-    .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 36px; font-size: 12px; text-align: center; }
-    .sign-line { margin-top: 56px; border-top: 1px solid #71717a; padding-top: 6px; font-weight: 600; }
-    @media print {
-      body { background: #fff; padding: 0; }
-      .toolbar { display: none; }
-      .sheet { border: 0; padding: 0; max-width: none; }
+  const handleDownloadPdf = async () => {
+    if (exportingPdf) return;
+    setExportingPdf(true);
+    try {
+      await downloadAttendancePdf({
+        profile,
+        summary,
+        orderedLogs,
+        generatedDateLabel,
+      });
+      onNotify?.('success', 'Laporan PDF berhasil diunduh.');
+    } catch {
+      onNotify?.('error', 'Gagal membuat file PDF. Silakan coba lagi.');
+    } finally {
+      setExportingPdf(false);
     }
-  </style>
-</head>
-<body>
-  <div class="toolbar">
-    <button class="btn" onclick="window.print()">Cetak / Simpan PDF</button>
-  </div>
-  <div class="sheet">
-    <h1>Laporan Kehadiran &amp; Logbook Kerja Praktik (KP)</h1>
-    <p style="font-size:13px;font-weight:600;color:#0a0a0a;margin:0 0 12px;">${escapeHtml(
-      UNIVERSITY_NAME
-    )}</p>
-    <p class="meta">
-      <strong>${escapeHtml(profile?.displayName || 'Peserta KP')}</strong>
-      ${profile?.nim ? ` &middot; NIM: ${escapeHtml(profile.nim)}` : ''}
-      ${profile?.instansi ? ` &middot; Instansi: ${escapeHtml(profile.instansi)}` : ''}
-      ${profile?.divisi ? ` (${escapeHtml(profile.divisi)})` : ''}
-      ${profile?.pembimbing ? `<br/>Pembimbing Lapangan: ${escapeHtml(profile.pembimbing)}` : ''}
-      <br/>Dicetak pada: ${escapeHtml(generatedDateLabel)}
-    </p>
-    <div class="stats">
-      <div class="stat"><div class="stat-label">Hadir / Target</div><div class="stat-value">${escapeHtml(summary.attendedDays)} / ${escapeHtml(summary.targetDays)} hari</div></div>
-      <div class="stat"><div class="stat-label">Total Jam Kerja</div><div class="stat-value">${escapeHtml(formatDuration(summary.totalMinutes))}</div></div>
-      <div class="stat"><div class="stat-label">Sebaran Mode</div><div class="stat-value">WFO ${escapeHtml(summary.wfoDays)} &middot; WFH ${escapeHtml(summary.wfhDays)} &middot; Lap ${escapeHtml(summary.fieldDays)}</div></div>
-      <div class="stat"><div class="stat-label">Terlambat / Izin</div><div class="stat-value">${escapeHtml(summary.lateDays)} telat &middot; ${escapeHtml(summary.leaveDays)} izin/sakit</div></div>
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Tanggal</th>
-          <th>Hari</th>
-          <th>Mode</th>
-          <th>Status</th>
-          <th style="text-align:right;">Jam</th>
-          <th style="text-align:right;">Durasi</th>
-          <th>Catatan Aktivitas</th>
-        </tr>
-      </thead>
-      <tbody>${rowsHtml}</tbody>
-    </table>
-    <div class="signatures">
-      <div>
-        <div>Mengetahui,<br/>Pembimbing Lapangan</div>
-        <div class="sign-line">${escapeHtml(profile?.pembimbing || '........................................')}</div>
-      </div>
-      <div>
-        <div>${escapeHtml(generatedDateLabel)}<br/>Peserta Kerja Praktik</div>
-        <div class="sign-line">${escapeHtml(profile?.displayName || '........................................')}</div>
-      </div>
-    </div>
-  </div>
-</body>
-</html>`;
-
-    const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `laporan-absensi-kp-${new Date().toISOString().slice(0, 10)}.html`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
     <div className="space-y-5">
-      {!showPrintPreview && (
-        <div className="hidden print:block border-b border-neutral-300 pb-4 mb-6">
-          <h1 className="text-xl font-bold">Laporan Kehadiran &amp; Logbook Kerja Praktik (KP)</h1>
-          <p className="text-sm font-medium text-neutral-700 mt-0.5">{UNIVERSITY_NAME}</p>
-          <p className="text-sm mt-1">
-            {profile?.displayName}
-            {profile?.nim ? ` · NIM ${profile.nim}` : ''}
-            {profile?.instansi ? ` · ${profile.instansi}` : ''}
-            {profile?.divisi ? ` (${profile.divisi})` : ''}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold text-[var(--text-primary)]">
+            Rekap &amp; Laporan
+          </h1>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5">
+            Unduh laporan resmi format PDF A4 atau ekspor data kehadiran ke CSV.
           </p>
-          {profile?.pembimbing && (
-            <p className="text-xs mt-1 text-neutral-600">
-              Pembimbing Lapangan: {profile.pembimbing}
-            </p>
-          )}
-        </div>
-      )}
-
-      <div className={showPrintPreview ? 'space-y-5 no-print' : 'space-y-5'}>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 no-print">
-          <div>
-            <h1 className="text-xl font-semibold text-[var(--text-primary)]">
-              Rekap &amp; Ekspor Laporan
-            </h1>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              Unduh CSV atau buka pratinjau cetak laporan resmi ukuran A4.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
-            <button
-              type="button"
-              onClick={() => setShowPrintPreview(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5 shrink-0" />
-              <span>Pratinjau Cetak</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadCsv}
-              disabled={logs.length === 0}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] disabled:opacity-50 text-[var(--btn-primary-text)] transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5 shrink-0" />
-              <span>Unduh CSV</span>
-            </button>
-          </div>
         </div>
 
-        {/* Pixel-Perfect 1px Hairline Summary Grid */}
-        <div className="border border-[var(--border-main)] rounded-lg overflow-hidden bg-[var(--border-main)] grid grid-cols-2 lg:grid-cols-4 gap-px print-only-light">
-          <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
-            <p className="text-xs text-[var(--text-muted)]">Hadir / Target</p>
-            <p className="text-lg font-semibold font-mono-num text-[var(--text-primary)] print:text-black">
-              {summary.attendedDays}/{summary.targetDays}
-              <span className="text-xs font-sans font-normal text-[var(--text-muted)] ml-1">hari</span>
-            </p>
-          </div>
-          <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
-            <p className="text-xs text-[var(--text-muted)]">Total Jam</p>
-            <p className="text-lg font-semibold font-mono-num text-[var(--text-primary)] print:text-black truncate">
-              {formatDuration(summary.totalMinutes)}
-            </p>
-          </div>
-          <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
-            <p className="text-xs text-[var(--text-muted)]">Sebaran Mode</p>
-            <p className="text-sm font-medium font-mono-num text-[var(--text-primary)] print:text-black pt-1 truncate">
-              WFO {summary.wfoDays} · WFH {summary.wfhDays} · Lap {summary.fieldDays}
-            </p>
-          </div>
-          <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
-            <p className="text-xs text-[var(--text-muted)]">Telat / Izin</p>
-            <p className="text-sm font-medium font-mono-num text-[var(--text-primary)] print:text-black pt-1 truncate">
-              {summary.lateDays} telat · {summary.leaveDays} izin
-            </p>
-          </div>
-        </div>
-
-        {/* Table */}
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden print-only-light">
-          <div className="md:hidden print:hidden divide-y divide-[var(--border-subtle)]">
-            {logs.length === 0 ? (
-              <div className="py-10 px-4 text-center text-xs text-[var(--text-muted)]">
-                Belum ada riwayat absensi KP untuk dirangkum.
-              </div>
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={handleDownloadCsv}
+            disabled={logs.length === 0 || exportingCsv}
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 h-9 text-xs font-medium rounded-md border border-[var(--border-input)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
+          >
+            {exportingCsv ? (
+              <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" />
             ) : (
-              logs.map((log) => (
-                <div key={log.id} className="p-4 space-y-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="font-mono-num text-xs font-medium text-[var(--text-primary)]">
-                      {getDayNameForDate(log.date)}, {formatDateID(log.date)} · #{log.dayNumber}
-                    </span>
-                    <span className={`text-xs ${getStatusMeta(log.status).textClass}`}>
-                      {getStatusMeta(log.status).label}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono-num text-[var(--text-muted)]">
-                    <span>
-                      {getWorkModeShort(log.workMode)} ·{' '}
-                      {log.checkInTime ? `${log.checkInTime}–${log.checkOutTime || '...'}` : '—'}
-                    </span>
-                    <span>
-                      {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
-                    </span>
-                  </div>
-                  {log.activityNote && (
-                    <p className="text-xs text-[var(--text-secondary)] pt-0.5">
-                      {log.activityNote}
-                    </p>
-                  )}
-                </div>
-              ))
+              <Download className="w-3.5 h-3.5 shrink-0" />
             )}
-          </div>
+            <span>{exportingCsv ? 'Mengunduh...' : 'Unduh CSV'}</span>
+          </button>
 
-          <div className="hidden md:block print:block overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] print:bg-neutral-100 text-[11px] font-medium text-[var(--text-muted)] print:text-neutral-700">
-                  <th className="py-2.5 px-4">Tanggal</th>
-                  <th className="py-2.5 px-4">Hari</th>
-                  <th className="py-2.5 px-4">Mode</th>
-                  <th className="py-2.5 px-4">Status</th>
-                  <th className="py-2.5 px-4 text-right">Jam</th>
-                  <th className="py-2.5 px-4 text-right">Durasi</th>
-                  <th className="py-2.5 px-4">Catatan Aktivitas</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-subtle)] text-xs">
-                {logs.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="py-10 px-4 text-center text-[var(--text-muted)]">
-                      Belum ada riwayat absensi KP untuk dirangkum.
-                    </td>
-                  </tr>
-                ) : (
-                  logs.map((log) => (
-                    <tr
-                      key={log.id}
-                      className="hover:bg-[var(--bg-hover)] transition-colors"
-                    >
-                      <td className="py-2.5 px-4 font-mono-num whitespace-nowrap font-medium text-[var(--text-primary)]">
-                        {getDayNameForDate(log.date)}, {formatDateID(log.date)}
-                      </td>
-                      <td className="py-2.5 px-4 font-mono-num whitespace-nowrap text-[var(--text-muted)]">
-                        #{log.dayNumber}
-                      </td>
-                      <td className="py-2.5 px-4 whitespace-nowrap text-[var(--text-secondary)]">
-                        {getWorkModeShort(log.workMode)}
-                      </td>
-                      <td className="py-2.5 px-4 whitespace-nowrap">
-                        <span className={`font-medium ${getStatusMeta(log.status).textClass}`}>
-                          {getStatusMeta(log.status).label}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-4 text-right font-mono-num whitespace-nowrap text-[var(--text-primary)]">
-                        {log.checkInTime ? `${log.checkInTime}–${log.checkOutTime || '...'}` : '—'}
-                      </td>
-                      <td className="py-2.5 px-4 text-right font-mono-num whitespace-nowrap text-[var(--text-muted)]">
-                        {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
-                      </td>
-                      <td className="py-2.5 px-4 text-[var(--text-secondary)]">
-                        {log.activityNote || '—'}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowReportModal(true)}
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 h-9 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] transition-colors whitespace-nowrap cursor-pointer"
+          >
+            <FileDown className="w-3.5 h-3.5 shrink-0" />
+            <span>Unduh Laporan</span>
+          </button>
         </div>
       </div>
 
-      {/* Print Preview Modal */}
+      {/* Pixel-Perfect 1px Hairline Summary Grid (2x2 HP, 4x1 Tablet & Desktop) */}
+      <div className="border border-[var(--border-main)] rounded-lg overflow-hidden bg-[var(--border-main)] grid grid-cols-2 md:grid-cols-4 gap-px">
+        <div className="bg-[var(--bg-surface)] p-3.5 sm:p-5 space-y-1 min-w-0">
+          <p className="text-xs text-[var(--text-muted)] truncate">Hadir / Target</p>
+          <p className="text-base sm:text-lg font-semibold font-mono-num text-[var(--text-primary)]">
+            {summary.attendedDays}/{summary.targetDays}
+            <span className="text-xs font-sans font-normal text-[var(--text-muted)] ml-1">
+              hari
+            </span>
+          </p>
+        </div>
+        <div className="bg-[var(--bg-surface)] p-3.5 sm:p-5 space-y-1 min-w-0">
+          <p className="text-xs text-[var(--text-muted)] truncate">Total Jam</p>
+          <p className="text-base sm:text-lg font-semibold font-mono-num text-[var(--text-primary)] truncate">
+            {formatDuration(summary.totalMinutes)}
+          </p>
+        </div>
+        <div className="bg-[var(--bg-surface)] p-3.5 sm:p-5 space-y-1 min-w-0">
+          <p className="text-xs text-[var(--text-muted)] truncate">Sebaran Mode</p>
+          <p className="text-xs sm:text-sm font-medium font-mono-num text-[var(--text-primary)] pt-1 truncate">
+            WFO {summary.wfoDays} · WFH {summary.wfhDays} · Lap {summary.fieldDays}
+          </p>
+        </div>
+        <div className="bg-[var(--bg-surface)] p-3.5 sm:p-5 space-y-1 min-w-0">
+          <p className="text-xs text-[var(--text-muted)] truncate">Telat / Izin</p>
+          <p className="text-xs sm:text-sm font-medium font-mono-num text-[var(--text-primary)] pt-1 truncate">
+            {summary.lateDays} telat · {summary.leaveDays} izin
+          </p>
+        </div>
+      </div>
+
+      {/* Table / Responsive Card List */}
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden">
+        {/* Mobile List */}
+        <div className="md:hidden divide-y divide-[var(--border-subtle)]">
+          {logs.length === 0 ? (
+            <div className="py-10 px-4 text-center text-xs text-[var(--text-muted)]">
+              Belum ada riwayat absensi KP untuk dirangkum.
+            </div>
+          ) : (
+            logs.map((log) => (
+              <div key={log.id} className="p-4 space-y-1.5">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-mono-num text-xs font-medium text-[var(--text-primary)]">
+                    {getDayNameForDate(log.date)}, {formatDateID(log.date)} · #{log.dayNumber}
+                  </span>
+                  <span className={`text-xs shrink-0 ${getStatusMeta(log.status).textClass}`}>
+                    {getStatusMeta(log.status).label}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono-num text-[var(--text-muted)]">
+                  <span>
+                    {getWorkModeShort(log.workMode)} ·{' '}
+                    {log.checkInTime ? `${log.checkInTime}–${log.checkOutTime || '...'}` : '—'}
+                  </span>
+                  <span>
+                    {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
+                  </span>
+                </div>
+                {log.activityNote && (
+                  <p className="text-xs text-[var(--text-secondary)] pt-0.5 leading-relaxed">
+                    {log.activityNote}
+                  </p>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Tablet & Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full min-w-[680px] text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[11px] font-medium text-[var(--text-muted)]">
+                <th className="py-2.5 px-3.5 lg:px-4">Tanggal</th>
+                <th className="py-2.5 px-3 lg:px-4">Hari</th>
+                <th className="py-2.5 px-3 lg:px-4">Mode</th>
+                <th className="py-2.5 px-3 lg:px-4">Status</th>
+                <th className="py-2.5 px-3 lg:px-4 text-right">Jam</th>
+                <th className="py-2.5 px-3 lg:px-4 text-right">Durasi</th>
+                <th className="py-2.5 px-3.5 lg:px-4">Catatan Aktivitas</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-subtle)] text-xs">
+              {logs.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 px-4 text-center text-[var(--text-muted)]">
+                    Belum ada riwayat absensi KP untuk dirangkum.
+                  </td>
+                </tr>
+              ) : (
+                logs.map((log) => (
+                  <tr key={log.id} className="hover:bg-[var(--bg-hover)] transition-colors">
+                    <td className="py-2.5 px-3.5 lg:px-4 font-mono-num whitespace-nowrap font-medium text-[var(--text-primary)]">
+                      {getDayNameForDate(log.date)}, {formatDateID(log.date)}
+                    </td>
+                    <td className="py-2.5 px-3 lg:px-4 font-mono-num whitespace-nowrap text-[var(--text-muted)]">
+                      #{log.dayNumber}
+                    </td>
+                    <td className="py-2.5 px-3 lg:px-4 whitespace-nowrap text-[var(--text-secondary)]">
+                      {getWorkModeShort(log.workMode)}
+                    </td>
+                    <td className="py-2.5 px-3 lg:px-4 whitespace-nowrap">
+                      <span className={`font-medium ${getStatusMeta(log.status).textClass}`}>
+                        {getStatusMeta(log.status).label}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-3 lg:px-4 text-right font-mono-num whitespace-nowrap text-[var(--text-primary)]">
+                      {log.checkInTime ? `${log.checkInTime}–${log.checkOutTime || '...'}` : '—'}
+                    </td>
+                    <td className="py-2.5 px-3 lg:px-4 text-right font-mono-num whitespace-nowrap text-[var(--text-muted)]">
+                      {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
+                    </td>
+                    <td className="py-2.5 px-3.5 lg:px-4 text-[var(--text-secondary)]">
+                      {log.activityNote || '—'}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Unduh Laporan Modal (PDF Only — No Print Dialog) */}
       <AnimatePresence>
-        {showPrintPreview && (
+        {showReportModal && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.14 }}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] overflow-y-auto p-3 sm:p-6 print:static print:bg-white print:p-0"
+            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] overflow-y-auto p-3 sm:p-5 md:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="download-report-title"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowReportModal(false);
+            }}
           >
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4 }}
               transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className="max-w-4xl mx-auto space-y-4 print:max-w-none"
+              className="max-w-4xl mx-auto space-y-3 sm:space-y-4 pb-6"
             >
-              <div className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">
-                    Pratinjau Cetak Laporan KP
-                  </p>
-                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                    Cetak langsung ke PDF atau unduh berkas HTML siap cetak.
-                  </p>
+              {/* Modal Action Bar */}
+              <div className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky top-0 z-10 shadow-sm">
+                <div className="min-w-0 flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p
+                      id="download-report-title"
+                      className="text-sm font-semibold text-[var(--text-primary)]"
+                    >
+                      Unduh Laporan KP
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                      Langsung mengunduh dokumen resmi format PDF ukuran A4.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowReportModal(false)}
+                    className="sm:hidden w-8 h-8 rounded-md inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] shrink-0 cursor-pointer"
+                    aria-label="Tutup"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
+
+                <div className="grid grid-cols-1 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
                   <button
                     type="button"
-                    onClick={handleDownloadPrintableHtml}
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] transition-colors whitespace-nowrap cursor-pointer"
+                    disabled={exportingPdf}
+                    onClick={handleDownloadPdf}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 h-9 sm:h-8 text-xs font-medium rounded-md bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] disabled:opacity-60 text-[var(--btn-primary-text)] transition-colors whitespace-nowrap cursor-pointer"
                   >
-                    <FileText className="w-3.5 h-3.5 shrink-0" />
-                    <span>Unduh HTML</span>
+                    {exportingPdf ? (
+                      <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" />
+                    ) : (
+                      <FileText className="w-3.5 h-3.5 shrink-0" />
+                    )}
+                    <span>{exportingPdf ? 'Menyiapkan PDF...' : 'Unduh PDF'}</span>
                   </button>
+
                   <button
                     type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md border border-[var(--border-input)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors whitespace-nowrap cursor-pointer"
-                  >
-                    <Printer className="w-3.5 h-3.5 shrink-0" />
-                    <span>Print / PDF</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowPrintPreview(false)}
-                    className="inline-flex items-center justify-center gap-1 px-2.5 h-8 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                    aria-label="Tutup pratinjau cetak"
+                    onClick={() => setShowReportModal(false)}
+                    className="hidden sm:inline-flex items-center justify-center gap-1 px-2.5 h-8 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                    aria-label="Tutup pratinjau laporan"
                   >
                     <X className="w-4 h-4" />
                     <span>Tutup</span>
@@ -455,54 +322,104 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                 </div>
               </div>
 
-              <div className="bg-white text-[#0A0A0A] rounded-lg p-5 sm:p-10 border border-[#E5E5E5] print:border-0 print:rounded-none print:p-0">
-                <div className="border-b border-neutral-300 pb-4 mb-6">
-                  <h2 className="text-lg font-bold text-[#0A0A0A]">
+              {/* A4 White Document Preview */}
+              <div className="bg-white text-[#0A0A0A] rounded-lg p-4 sm:p-8 md:p-10 border border-[#E5E5E5]">
+                <div className="border-b border-neutral-300 pb-4 mb-5">
+                  <h2 className="text-base sm:text-lg font-bold text-[#0A0A0A] leading-snug">
                     Laporan Kehadiran &amp; Logbook Kerja Praktik (KP)
                   </h2>
-                  <p className="text-sm font-medium text-neutral-700 mt-0.5">{UNIVERSITY_NAME}</p>
-                  <p className="text-sm text-neutral-700 mt-2">
+                  <p className="text-xs sm:text-sm font-medium text-neutral-700 mt-1">
+                    {UNIVERSITY_NAME}
+                  </p>
+                  <p className="text-xs sm:text-sm text-neutral-700 mt-2 leading-relaxed">
                     <span className="font-semibold">{profile?.displayName || 'Peserta KP'}</span>
                     {profile?.nim ? ` · NIM ${profile.nim}` : ''}
                     {profile?.instansi ? ` · ${profile.instansi}` : ''}
                     {profile?.divisi ? ` (${profile.divisi})` : ''}
                   </p>
-                  <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-neutral-600 mt-1.5">
+                  <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-neutral-600 mt-1.5">
                     {profile?.pembimbing && (
                       <span>Pembimbing Lapangan: {profile.pembimbing}</span>
                     )}
-                    <span>Tanggal Cetak: {generatedDateLabel}</span>
+                    <span>Tanggal Unduh: {generatedDateLabel}</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-                  <div className="border border-neutral-200 rounded p-3">
+                {/* Summary Boxes */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-5">
+                  <div className="border border-neutral-200 rounded p-2.5 sm:p-3">
                     <p className="text-[11px] text-neutral-500">Hadir / Target</p>
-                    <p className="text-sm font-bold font-mono-num text-[#0A0A0A] mt-0.5">
+                    <p className="text-xs sm:text-sm font-bold font-mono-num text-[#0A0A0A] mt-0.5">
                       {summary.attendedDays} / {summary.targetDays} hari
                     </p>
                   </div>
-                  <div className="border border-neutral-200 rounded p-3">
+                  <div className="border border-neutral-200 rounded p-2.5 sm:p-3">
                     <p className="text-[11px] text-neutral-500">Total Jam Kerja</p>
-                    <p className="text-sm font-bold font-mono-num text-[#0A0A0A] mt-0.5">
+                    <p className="text-xs sm:text-sm font-bold font-mono-num text-[#0A0A0A] mt-0.5">
                       {formatDuration(summary.totalMinutes)}
                     </p>
                   </div>
-                  <div className="border border-neutral-200 rounded p-3">
+                  <div className="border border-neutral-200 rounded p-2.5 sm:p-3">
                     <p className="text-[11px] text-neutral-500">Sebaran Mode</p>
-                    <p className="text-xs font-semibold font-mono-num text-[#0A0A0A] mt-1">
+                    <p className="text-[11px] sm:text-xs font-semibold font-mono-num text-[#0A0A0A] mt-1">
                       WFO {summary.wfoDays} · WFH {summary.wfhDays} · Lap {summary.fieldDays}
                     </p>
                   </div>
-                  <div className="border border-neutral-200 rounded p-3">
+                  <div className="border border-neutral-200 rounded p-2.5 sm:p-3">
                     <p className="text-[11px] text-neutral-500">Terlambat / Izin</p>
-                    <p className="text-xs font-semibold font-mono-num text-[#0A0A0A] mt-1">
-                      {summary.lateDays} telat · {summary.leaveDays} izin/sakit
+                    <p className="text-[11px] sm:text-xs font-semibold font-mono-num text-[#0A0A0A] mt-1">
+                      {summary.lateDays} telat · {summary.leaveDays} izin
                     </p>
                   </div>
                 </div>
 
-                <div className="overflow-x-auto">
+                {/* Mobile-friendly Log Preview inside A4 Modal */}
+                <div className="md:hidden space-y-2.5">
+                  <p className="text-[11px] text-neutral-500">
+                    Pratinjau ringkas ({orderedLogs.length} entri · PDF diunduh dalam tabel A4
+                    lengkap):
+                  </p>
+                  {orderedLogs.length === 0 ? (
+                    <div className="border border-neutral-200 rounded p-5 text-center text-xs text-neutral-500">
+                      Belum ada riwayat absensi KP.
+                    </div>
+                  ) : (
+                    <div className="border border-neutral-200 rounded divide-y divide-neutral-200">
+                      {orderedLogs.map((log) => (
+                        <div key={log.id} className="p-3 space-y-1 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono-num font-semibold text-[#0A0A0A]">
+                              {getDayNameForDate(log.date)}, {formatDateID(log.date)} · #
+                              {log.dayNumber}
+                            </span>
+                            <span className="text-[11px] font-medium text-neutral-600 shrink-0">
+                              {getStatusMeta(log.status).label}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 text-[11px] font-mono-num text-neutral-500">
+                            <span>
+                              {getWorkModeShort(log.workMode)} ·{' '}
+                              {log.checkInTime
+                                ? `${log.checkInTime}–${log.checkOutTime || '...'}`
+                                : '—'}
+                            </span>
+                            <span>
+                              {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
+                            </span>
+                          </div>
+                          {log.activityNote && (
+                            <p className="text-xs text-neutral-700 leading-relaxed">
+                              {log.activityNote}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Tablet & Desktop Full Table Preview */}
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="bg-neutral-100 text-neutral-700">
@@ -532,7 +449,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                             colSpan={7}
                             className="border border-neutral-300 py-6 px-3 text-center text-neutral-500"
                           >
-                            Belum ada riwayat absensi KP untuk dicetak.
+                            Belum ada riwayat absensi KP untuk diunduh.
                           </td>
                         </tr>
                       ) : (
@@ -570,18 +487,19 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                   </table>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 sm:gap-8 mt-8 sm:mt-10 pt-4 text-xs text-neutral-700 text-center">
+                {/* Signatures */}
+                <div className="grid grid-cols-2 gap-4 sm:gap-8 mt-7 sm:mt-10 pt-4 text-[11px] sm:text-xs text-neutral-700 text-center">
                   <div>
                     <p>Mengetahui,</p>
                     <p className="font-medium">Pembimbing Lapangan</p>
-                    <div className="mt-14 pt-1.5 border-t border-neutral-400 max-w-[200px] mx-auto font-semibold text-[#0A0A0A]">
+                    <div className="mt-12 sm:mt-14 pt-1.5 border-t border-neutral-400 max-w-[180px] sm:max-w-[200px] mx-auto font-semibold text-[#0A0A0A] truncate">
                       {profile?.pembimbing || '................................'}
                     </div>
                   </div>
                   <div>
                     <p>{generatedDateLabel}</p>
                     <p className="font-medium">Peserta Kerja Praktik</p>
-                    <div className="mt-14 pt-1.5 border-t border-neutral-400 max-w-[200px] mx-auto font-semibold text-[#0A0A0A]">
+                    <div className="mt-12 sm:mt-14 pt-1.5 border-t border-neutral-400 max-w-[180px] sm:max-w-[200px] mx-auto font-semibold text-[#0A0A0A] truncate">
                       {profile?.displayName || '................................'}
                     </div>
                   </div>

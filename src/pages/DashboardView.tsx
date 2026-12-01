@@ -182,8 +182,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
         </div>
 
-        <div className="flex sm:flex-col items-baseline sm:items-end justify-between gap-1.5 shrink-0">
-          <p className="text-2xl font-semibold font-mono-num text-[var(--text-primary)] leading-none">
+        <div className="flex flex-wrap sm:flex-col items-baseline sm:items-end justify-between gap-x-3 gap-y-1 shrink-0">
+          <p className="text-xl sm:text-2xl font-semibold font-mono-num text-[var(--text-primary)] leading-none">
             {timeString}
           </p>
           {todaySchedule.configured ? (
@@ -287,38 +287,45 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
 
                 <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-                    <label htmlFor="checkout-time-input" className="inline-flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>Jam pulang:</span>
-                    </label>
-                    <input
-                      id="checkout-time-input"
-                      type="time"
-                      value={checkoutTime}
-                      onChange={(e) => setCheckoutTime(e.target.value)}
-                      className="h-9 px-2.5 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num focus:outline-none focus:border-[var(--progress-fill)]"
-                    />
-                    {activeSessionSchedule.enabled && (
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 text-xs text-[var(--text-muted)]">
+                    <div className="flex items-center gap-2">
+                      <label
+                        htmlFor="checkout-time-input"
+                        className="inline-flex items-center gap-1.5 shrink-0"
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>Jam pulang:</span>
+                      </label>
+                      <input
+                        id="checkout-time-input"
+                        type="time"
+                        value={checkoutTime}
+                        onChange={(e) => setCheckoutTime(e.target.value)}
+                        className="h-9 min-w-0 flex-1 sm:flex-initial px-2.5 text-xs rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] text-[var(--text-primary)] font-mono-num focus:outline-none focus:border-[var(--progress-fill)]"
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {activeSessionSchedule.enabled && (
+                        <button
+                          type="button"
+                          onClick={() => setCheckoutTime(activeSessionSchedule.checkOut)}
+                          className={`px-2.5 h-7 rounded text-[11px] font-mono-num transition-colors cursor-pointer ${
+                            checkoutTime === activeSessionSchedule.checkOut
+                              ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-medium'
+                              : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                          }`}
+                        >
+                          Jadwal {activeSessionSchedule.checkOut}
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => setCheckoutTime(activeSessionSchedule.checkOut)}
-                        className={`px-2.5 h-7 rounded text-[11px] font-mono-num transition-colors cursor-pointer ${
-                          checkoutTime === activeSessionSchedule.checkOut
-                            ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-medium'
-                            : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                        }`}
+                        onClick={() => setCheckoutTime(getCurrentTimeHHMM())}
+                        className="px-2.5 h-7 rounded text-[11px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                       >
-                        Jadwal {activeSessionSchedule.checkOut}
+                        Sekarang
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setCheckoutTime(getCurrentTimeHHMM())}
-                      className="px-2.5 h-7 rounded text-[11px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                    >
-                      Sekarang
-                    </button>
+                    </div>
                   </div>
 
                   <motion.button
@@ -548,20 +555,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </AnimatePresence>
       </section>
 
-      {/* Pixel-Perfect 1px Hairline Metric Grid (2x2 mobile, 4x1 desktop) */}
-      <section className="border border-[var(--border-main)] rounded-lg overflow-hidden bg-[var(--border-main)] grid grid-cols-2 lg:grid-cols-4 gap-px">
-        <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
-          <p className="text-xs text-[var(--text-muted)]">Kehadiran</p>
-          <p className="text-lg sm:text-xl font-semibold font-mono-num text-[var(--text-primary)]">
+      {/* Pixel-Perfect 1px Hairline Metric Grid (2x2 HP, 4x1 Tablet & Desktop) */}
+      <section className="border border-[var(--border-main)] rounded-lg overflow-hidden bg-[var(--border-main)] grid grid-cols-2 md:grid-cols-4 gap-px">
+        <div className="bg-[var(--bg-surface)] p-3.5 sm:p-5 space-y-1 min-w-0">
+          <p className="text-xs text-[var(--text-muted)] truncate">Kehadiran</p>
+          <p className="text-base sm:text-xl font-semibold font-mono-num text-[var(--text-primary)]">
             {summary.attendedDays}
-            <span className="text-sm font-normal text-[var(--text-muted)]">/{summary.targetDays}</span>
+            <span className="text-xs sm:text-sm font-normal text-[var(--text-muted)]">/{summary.targetDays}</span>
           </p>
-          <p className="text-[11px] text-[var(--text-muted)]">Sisa {summary.remainingDays} hari</p>
+          <p className="text-[11px] text-[var(--text-muted)] truncate">Sisa {summary.remainingDays} hari</p>
         </div>
 
-        <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
-          <p className="text-xs text-[var(--text-muted)]">Total Jam</p>
-          <p className="text-lg sm:text-xl font-semibold font-mono-num text-[var(--text-primary)] truncate">
+        <div className="bg-[var(--bg-surface)] p-3.5 sm:p-5 space-y-1 min-w-0">
+          <p className="text-xs text-[var(--text-muted)] truncate">Total Jam</p>
+          <p className="text-base sm:text-xl font-semibold font-mono-num text-[var(--text-primary)] truncate">
             {formatDuration(summary.totalMinutes)}
           </p>
           <p className="text-[11px] text-[var(--text-muted)] truncate">
@@ -569,30 +576,30 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
         </div>
 
-        <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
-          <p className="text-xs text-[var(--text-muted)]">Rata-Rata / Hari</p>
-          <p className="text-lg sm:text-xl font-semibold font-mono-num text-[var(--text-primary)] truncate">
+        <div className="bg-[var(--bg-surface)] p-3.5 sm:p-5 space-y-1 min-w-0">
+          <p className="text-xs text-[var(--text-muted)] truncate">Rata-Rata / Hari</p>
+          <p className="text-base sm:text-xl font-semibold font-mono-num text-[var(--text-primary)] truncate">
             {summary.avgMinutesPerDay > 0 ? formatDuration(summary.avgMinutesPerDay) : '—'}
           </p>
-          <p className="text-[11px] text-[var(--text-muted)]">
+          <p className="text-[11px] text-[var(--text-muted)] truncate">
             Target {profile?.targetJamHarian || 8} jam/hari
           </p>
         </div>
 
-        <div className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
-          <p className="text-xs text-[var(--text-muted)]">Terlambat &amp; Izin</p>
-          <p className="text-lg sm:text-xl font-semibold font-mono-num text-[var(--text-primary)]">
+        <div className="bg-[var(--bg-surface)] p-3.5 sm:p-5 space-y-1 min-w-0">
+          <p className="text-xs text-[var(--text-muted)] truncate">Terlambat &amp; Izin</p>
+          <p className="text-base sm:text-xl font-semibold font-mono-num text-[var(--text-primary)]">
             {summary.lateDays}
             <span className="text-xs font-sans font-normal text-[var(--text-muted)] ml-1">telat</span>
           </p>
-          <p className="text-[11px] text-[var(--text-muted)]">{summary.leaveDays} hari izin/sakit</p>
+          <p className="text-[11px] text-[var(--text-muted)] truncate">{summary.leaveDays} hari izin/sakit</p>
         </div>
       </section>
 
-      {/* Two-Column Lower Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* Two-Column Lower Workspace (Stacked HP, 2-Column Tablet & Desktop) */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 items-start">
         {/* Recent Logs */}
-        <section className="lg:col-span-7 bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden">
+        <section className="md:col-span-7 bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden">
           <div className="h-11 px-5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
             <h2 className="text-xs font-semibold text-[var(--text-primary)]">
               Logbook Terbaru
@@ -657,7 +664,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </section>
 
         {/* Internship & Schedule Info */}
-        <section className="lg:col-span-5 bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden divide-y divide-[var(--border-subtle)]">
+        <section className="md:col-span-5 bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden divide-y divide-[var(--border-subtle)]">
           <div>
             <div className="h-11 px-5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
               <h2 className="text-xs font-semibold text-[var(--text-primary)]">Info KP</h2>

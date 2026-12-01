@@ -652,29 +652,34 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
 
                   <div className="space-y-2">
                     {stack.items.map((item, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
+                      <div
+                        key={idx}
+                        className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
+                      >
                         <input
                           type="text"
                           value={item.label}
                           onChange={(e) => updateStackItem(stack.id, idx, 'label', e.target.value)}
                           placeholder="Label (misal: Framework)"
-                          className={`${SMALL_INPUT_CLASS} w-2/5`}
+                          className={`${SMALL_INPUT_CLASS} sm:col-span-5`}
                         />
-                        <input
-                          type="text"
-                          value={item.value}
-                          onChange={(e) => updateStackItem(stack.id, idx, 'value', e.target.value)}
-                          placeholder="Nilai (misal: Laravel / Next.js)"
-                          className={`${SMALL_INPUT_CLASS} flex-1`}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => removeStackItem(stack.id, idx)}
-                          aria-label="Hapus baris"
-                          className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 cursor-pointer shrink-0"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center gap-2 sm:col-span-7">
+                          <input
+                            type="text"
+                            value={item.value}
+                            onChange={(e) => updateStackItem(stack.id, idx, 'value', e.target.value)}
+                            placeholder="Nilai (misal: Laravel / Next.js)"
+                            className={`${SMALL_INPUT_CLASS} flex-1 min-w-0`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeStackItem(stack.id, idx)}
+                            aria-label="Hapus baris"
+                            className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 cursor-pointer shrink-0"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                     ))}
                     <button
@@ -1024,16 +1029,16 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
         <section
           className={`border border-[var(--border-main)] rounded-lg overflow-hidden bg-[var(--border-main)] grid grid-cols-2 ${
             kpis.length >= 4
-              ? 'lg:grid-cols-4'
+              ? 'md:grid-cols-4'
               : kpis.length === 3
-                ? 'lg:grid-cols-3'
-                : 'lg:grid-cols-2'
+                ? 'md:grid-cols-3'
+                : 'md:grid-cols-2'
           } gap-px`}
         >
           {kpis.map((item, idx) => (
-            <div key={`${item.label}-${idx}`} className="bg-[var(--bg-surface)] p-4 sm:p-5 space-y-1">
+            <div key={`${item.label}-${idx}`} className="bg-[var(--bg-surface)] p-3.5 sm:p-5 space-y-1 min-w-0">
               <p className="text-xs text-[var(--text-muted)] truncate">{item.label}</p>
-              <p className="text-base font-semibold font-mono-num text-[var(--text-primary)] truncate">
+              <p className="text-sm sm:text-base font-semibold font-mono-num text-[var(--text-primary)] truncate">
                 {item.value}
               </p>
               <p className="text-[11px] text-[var(--text-muted)] truncate">{item.sub}</p>
@@ -1216,7 +1221,7 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
       {project.techStacks.length > 0 && (
         <section
           className={`grid grid-cols-1 ${
-            project.techStacks.length > 1 ? 'lg:grid-cols-2' : ''
+            project.techStacks.length > 1 ? 'md:grid-cols-2' : ''
           } gap-5`}
         >
           {project.techStacks.map((stack) => (
