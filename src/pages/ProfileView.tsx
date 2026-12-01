@@ -609,22 +609,28 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           </div>
 
                           {entry.enabled ? (
-                            <div className="flex items-center gap-2">
-                              <input
-                                type="time"
-                                required
-                                value={entry.checkIn}
-                                onChange={(e) => updateDayTime(day.key, 'checkIn', e.target.value)}
-                                className="h-8 px-2 text-xs rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white font-mono-num"
-                              />
+                            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[11px] text-neutral-500">Masuk</span>
+                                <input
+                                  type="time"
+                                  required
+                                  value={entry.checkIn}
+                                  onChange={(e) => updateDayTime(day.key, 'checkIn', e.target.value)}
+                                  className="h-8 px-2 text-xs rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white font-mono-num"
+                                />
+                              </div>
                               <span className="text-neutral-500 text-xs">–</span>
-                              <input
-                                type="time"
-                                required
-                                value={entry.checkOut}
-                                onChange={(e) => updateDayTime(day.key, 'checkOut', e.target.value)}
-                                className="h-8 px-2 text-xs rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white font-mono-num"
-                              />
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[11px] text-neutral-500">Pulang</span>
+                                <input
+                                  type="time"
+                                  required
+                                  value={entry.checkOut}
+                                  onChange={(e) => updateDayTime(day.key, 'checkOut', e.target.value)}
+                                  className="h-8 px-2 text-xs rounded-md bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] text-[#0A0A0A] dark:text-white font-mono-num"
+                                />
+                              </div>
                             </div>
                           ) : (
                             <span className="text-xs text-neutral-400 dark:text-neutral-600">

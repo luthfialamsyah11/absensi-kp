@@ -276,28 +276,28 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
           </div>
         </div>
 
-        {/* Hairline Summary Bar */}
-        <div className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#EAEAEA] dark:divide-[#222222] print-only-light">
-          <div className="p-4 space-y-1">
+        {/* Pixel-Perfect 1px Hairline Summary Grid */}
+        <div className="border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden bg-[#EAEAEA] dark:bg-[#222222] grid grid-cols-2 lg:grid-cols-4 gap-px print-only-light">
+          <div className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
             <p className="text-xs text-neutral-500">Hadir / Target</p>
             <p className="text-lg font-semibold font-mono-num text-[#0A0A0A] dark:text-white print:text-black">
               {summary.attendedDays}/{summary.targetDays}
               <span className="text-xs font-sans font-normal text-neutral-500 ml-1">hari</span>
             </p>
           </div>
-          <div className="p-4 space-y-1">
+          <div className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
             <p className="text-xs text-neutral-500">Total Jam</p>
             <p className="text-lg font-semibold font-mono-num text-[#0A0A0A] dark:text-white print:text-black truncate">
               {formatDuration(summary.totalMinutes)}
             </p>
           </div>
-          <div className="p-4 space-y-1">
+          <div className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
             <p className="text-xs text-neutral-500">Sebaran Mode</p>
             <p className="text-sm font-medium font-mono-num text-[#0A0A0A] dark:text-white print:text-black pt-1 truncate">
               WFO {summary.wfoDays} · WFH {summary.wfhDays} · Lap {summary.fieldDays}
             </p>
           </div>
-          <div className="p-4 space-y-1">
+          <div className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
             <p className="text-xs text-neutral-500">Telat / Izin</p>
             <p className="text-sm font-medium font-mono-num text-[#0A0A0A] dark:text-white print:text-black pt-1 truncate">
               {summary.lateDays} telat · {summary.leaveDays} izin

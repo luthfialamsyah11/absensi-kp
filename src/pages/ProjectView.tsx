@@ -1022,16 +1022,16 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
 
       {kpis.length > 0 && (
         <section
-          className={`bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden grid grid-cols-2 ${
+          className={`border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden bg-[#EAEAEA] dark:bg-[#222222] grid grid-cols-2 ${
             kpis.length >= 4
               ? 'lg:grid-cols-4'
               : kpis.length === 3
                 ? 'lg:grid-cols-3'
                 : 'lg:grid-cols-2'
-          } divide-y lg:divide-y-0 divide-x divide-[#EAEAEA] dark:divide-[#222222]`}
+          } gap-px`}
         >
           {kpis.map((item, idx) => (
-            <div key={`${item.label}-${idx}`} className="p-4 space-y-1">
+            <div key={`${item.label}-${idx}`} className="bg-white dark:bg-[#111111] p-4 sm:p-5 space-y-1">
               <p className="text-xs text-neutral-500 truncate">{item.label}</p>
               <p className="text-base font-semibold font-mono-num text-[#0A0A0A] dark:text-white truncate">
                 {item.value}

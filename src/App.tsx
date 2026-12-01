@@ -859,7 +859,6 @@ function AppContent() {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         userName={displayName}
-        userEmail={profile?.email || user.email || ''}
         userPhotoUrl={user.photoURL}
         theme={theme}
         onToggleTheme={toggleTheme}

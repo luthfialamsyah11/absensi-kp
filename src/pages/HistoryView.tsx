@@ -344,8 +344,10 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                           Hari #{log.dayNumber}
                         </div>
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap text-neutral-600 dark:text-neutral-400">
-                        {getWorkModeShort(log.workMode)}
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-neutral-100 dark:bg-[#1A1A1A] border border-[#EAEAEA] dark:border-[#262626] text-neutral-600 dark:text-neutral-300">
+                          {getWorkModeShort(log.workMode)}
+                        </span>
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
                         <span className={`inline-flex items-center gap-1.5 font-medium ${st.textClass}`}>
