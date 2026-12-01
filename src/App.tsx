@@ -16,12 +16,21 @@ import {
   writeBatch,
   type Timestamp,
 } from 'firebase/firestore';
-import { auth, db, googleProvider, handleFirestoreError, OperationType } from './firebase';
+import { auth, db, googleProvider, handleFirestoreError, OperationType } from '@/lib/firebase';
+import {
+  isPermissionDeniedError,
+  parseEnvelopePayload,
+  readLocalSetting,
+  removeLocalSetting,
+  resolveSettingValue,
+  writeLocalSetting,
+  type StoredSettingEnvelope,
+} from '@/lib/storage';
 import {
   isOwnerAccount,
   OWNER_DEFAULT_PROJECT,
   OWNER_DEFAULT_SCHEDULE,
-} from './defaults';
+} from '@/data/defaults';
 import {
   calculateDurationMinutes,
   clampInt,
@@ -39,17 +48,17 @@ import {
   type UserProject,
   type WorkMode,
   type WorkSchedule,
-} from './types';
-import { AppShell } from './components/AppShell';
-import { AttendanceModal, type AttendanceFormValues } from './components/AttendanceModal';
-import { AuthGate } from './components/AuthGate';
-import { DashboardView } from './components/DashboardView';
-import { ErrorBoundary } from './components/ErrorBoundary';
-import { HistoryView } from './components/HistoryView';
-import { ProfileView } from './components/ProfileView';
-import { ProjectView } from './components/ProjectView';
-import { ReportsView } from './components/ReportsView';
-import { ToastContainer, type ToastItem } from './components/Toast';
+} from '@/types';
+import { AppShell } from '@/components/ui/AppShell';
+import { AttendanceModal, type AttendanceFormValues } from '@/components/ui/AttendanceModal';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { ToastContainer, type ToastItem } from '@/components/ui/Toast';
+import { AuthGate } from '@/pages/AuthGate';
+import { DashboardView } from '@/pages/DashboardView';
+import { HistoryView } from '@/pages/HistoryView';
+import { ProfileView } from '@/pages/ProfileView';
+import { ProjectView } from '@/pages/ProjectView';
+import { ReportsView } from '@/pages/ReportsView';
 
 function isValidWorkMode(v: unknown): v is WorkMode {
   return v === 'wfo' || v === 'wfh' || v === 'lapangan';
@@ -57,75 +66,6 @@ function isValidWorkMode(v: unknown): v is WorkMode {
 
 function isValidStatus(v: unknown): v is AttendanceStatus {
   return v === 'hadir' || v === 'terlambat' || v === 'izin' || v === 'sakit';
-}
-
-type StoredSettingEnvelope<T> = { empty: true } | { data: T };
-
-function getLocalSettingKey(uid: string, kind: 'project' | 'schedule'): string {
-  return `absensi-kp:${kind}:${uid}`;
-}
-
-function readLocalSetting<T>(uid: string, kind: 'project' | 'schedule'): StoredSettingEnvelope<T> | null {
-  try {
-    const raw = window.localStorage.getItem(getLocalSettingKey(uid, kind));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as StoredSettingEnvelope<T>;
-    if (parsed && typeof parsed === 'object') {
-      if ('empty' in parsed && parsed.empty === true) return { empty: true };
-      if ('data' in parsed && parsed.data && typeof parsed.data === 'object') {
-        return { data: parsed.data };
-      }
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function writeLocalSetting<T>(uid: string, kind: 'project' | 'schedule', envelope: StoredSettingEnvelope<T>): void {
-  try {
-    window.localStorage.setItem(getLocalSettingKey(uid, kind), JSON.stringify(envelope));
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function removeLocalSetting(uid: string, kind: 'project' | 'schedule'): void {
-  try {
-    window.localStorage.removeItem(getLocalSettingKey(uid, kind));
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function parseEnvelopePayload<T>(raw: string): StoredSettingEnvelope<T> | null {
-  try {
-    const parsed = JSON.parse(raw) as StoredSettingEnvelope<T>;
-    if (parsed && typeof parsed === 'object') {
-      if ('empty' in parsed && parsed.empty === true) return { empty: true };
-      if ('data' in parsed && parsed.data && typeof parsed.data === 'object') {
-        return { data: parsed.data };
-      }
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function resolveSettingValue<T>(
-  envelope: StoredSettingEnvelope<T> | null,
-  ownerFallback: T | null
-): T | null {
-  if (!envelope) return ownerFallback;
-  if ('empty' in envelope && envelope.empty) return null;
-  return 'data' in envelope ? envelope.data : ownerFallback;
-}
-
-function isPermissionDeniedError(err: unknown): boolean {
-  const code = (err as { code?: string })?.code || '';
-  const msg = err instanceof Error ? err.message : String(err);
-  return code === 'permission-denied' || msg.toLowerCase().includes('permission');
 }
 
 function AppContent() {

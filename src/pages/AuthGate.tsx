@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { signInWithPopup } from 'firebase/auth';
 import { CalendarCheck2, Check, Copy, Lock, Moon, Sun } from 'lucide-react';
-import { auth, FIREBASE_PROJECT_ID, googleProvider } from '../firebase';
-import { UNIVERSITY_NAME } from '../types';
+import { auth, FIREBASE_PROJECT_ID, googleProvider } from '@/lib/firebase';
+import { UNIVERSITY_NAME } from '@/types';
 
 export interface AuthGateProps {
   theme: 'light' | 'dark';

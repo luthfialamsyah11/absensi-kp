@@ -13,7 +13,7 @@ import {
   type AttendanceStatus,
   type WorkMode,
   type WorkSchedule,
-} from '../types';
+} from '@/types';
 
 interface HistoryViewProps {
   loading: boolean;

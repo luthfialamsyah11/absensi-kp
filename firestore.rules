@@ -1,12 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 1. Global Safety Net (Default Deny)
+    // Blokir seluruh akses secara default
     match /{document=**} {
       allow read, write: if false;
     }
 
-    // 2. Hardened Global Helpers
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
@@ -33,7 +32,6 @@ service cloud.firestore {
       return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
     }
 
-    // 3. Entity Validation Blueprints
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll([
           'uid', 'displayName', 'email', 'targetHariMagang', 'targetJamHarian',
@@ -107,7 +105,6 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    // 4. Collection Rules
     match /users/{userId} {
       allow get: if isVerifiedOwner(userId) && isValidId(userId);
       allow list: if false;
@@ -124,13 +121,11 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && (
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'displayName', 'email', 'nim', 'instansi', 'divisi',
-            'pembimbing', 'targetHariMagang', 'targetJamHarian',
-            'programStudi', 'semester', 'updatedAt'
-          ])
-        );
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'nim', 'instansi', 'divisi',
+          'pembimbing', 'targetHariMagang', 'targetJamHarian',
+          'updatedAt'
+        ]);
 
       allow delete: if false;
 
@@ -155,7 +150,6 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && exists(/databases/$(database)/documents/users/$(userId))
           && (
-            // Action 1: Check-out active internship session
             (
               (!('checkOutTime' in existing()) || existing().checkOutTime == '')
               && incoming().diff(existing()).affectedKeys().hasOnly([
@@ -163,7 +157,6 @@ service cloud.firestore {
               ])
             )
             ||
-            // Action 2: Edit attendance details / logbook note
             (
               incoming().diff(existing()).affectedKeys().hasOnly([
                 'date', 'dayNumber', 'workMode', 'status',

@@ -30,7 +30,7 @@ import {
   type UserProfile,
   type WorkMode,
   type WorkSchedule,
-} from '../types';
+} from '@/types';
 
 interface DashboardViewProps {
   loading: boolean;

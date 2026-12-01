@@ -11,7 +11,7 @@ import {
   Sun,
   User,
 } from 'lucide-react';
-import type { ActiveTab } from '../types';
+import type { ActiveTab } from '@/types';
 
 interface AppShellProps {
   activeTab: ActiveTab;

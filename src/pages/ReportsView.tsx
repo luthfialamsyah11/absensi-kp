@@ -11,7 +11,7 @@ import {
   type AttendanceLog,
   type InternshipSummary,
   type UserProfile,
-} from '../types';
+} from '@/types';
 
 interface ReportsViewProps {
   profile: UserProfile | null;
@@ -47,14 +47,6 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showPrintPreview]);
-
-  const isInIframe = useMemo(() => {
-    try {
-      return window.self !== window.top;
-    } catch {
-      return true;
-    }
-  }, []);
 
   const generatedDateLabel = useMemo(() => {
     return new Date().toLocaleDateString('id-ID', {
@@ -443,12 +435,9 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ profile, summary, logs
                   <p className="text-sm font-semibold text-[#171614] dark:text-[#F2F1EC]">
                     Pratinjau Cetak Laporan KP
                   </p>
-                  {isInIframe && (
-                    <p className="text-xs text-[#8A847C] mt-0.5">
-                      Pratinjau iframe membatasi dialog print langsung; gunakan Unduh HTML Siap
-                      Cetak atau buka di tab browser penuh.
-                    </p>
-                  )}
+                  <p className="text-xs text-[#8A847C] mt-0.5">
+                    Pilih Print / PDF untuk mencetak langsung atau unduh berkas HTML siap cetak.
+                  </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
                   <button

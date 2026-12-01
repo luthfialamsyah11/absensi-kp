@@ -1,4 +1,4 @@
-import type { UserProject, WorkSchedule } from './types';
+import type { UserProject, WorkSchedule } from '@/types';
 
 export const OWNER_EMAIL = 'bosspopoll5@gmail.com';
 

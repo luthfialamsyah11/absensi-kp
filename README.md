@@ -1,20 +1,32 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Absensi KP
 
-# Run and deploy your AI Studio app
+Aplikasi web absensi harian, logbook kegiatan, pengaturan jadwal kerja, dan dokumentasi proyek Kerja Praktik (KP) berbasis React, TypeScript, Tailwind CSS, dan Firebase.
 
-This contains everything you need to run your app locally.
+## Fitur Utama
 
-View your app in AI Studio: https://ai.studio/apps/eac644bd-8962-44c6-8d8c-55c3d6e4949d
+- **Autentikasi Google per Akun:** Setiap akun Google memiliki data absensi, profil, jadwal kerja, dan proyek KP yang terpisah dan privat.
+- **Absen Masuk & Pulang:** Pilihan mode kerja (`WFO`, `WFH`, `Lapangan`), status kehadiran (`Hadir`, `Terlambat`, `Izin`, `Sakit`), pencatatan durasi otomatis, dan koordinat GPS opsional.
+- **Jadwal Masuk & Pulang KP Mandiri:** Pengaturan hari kerja (Senin–Minggu) serta jam masuk dan pulang masing-masing akun.
+- **Dokumentasi Proyek KP:** Halaman spesifikasi proyek per akun lengkap dengan tech stack, pembagian role (RBAC), dan matriks hak akses.
+- **Rekap & Ekspor Laporan:** Ekspor riwayat ke format CSV dan pratinjau cetak laporan resmi ukuran A4 (HTML / PDF).
+- **Tema Terang & Gelap:** Mendukung mode terang dan mode gelap langsung dari dalam aplikasi.
 
-## Run Locally
+## Menjalankan Secara Lokal
 
-**Prerequisites:**  Node.js
+```bash
+npm install
+npm run dev
+```
 
+## Build & Pengecekan Tipe
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```bash
+npm run lint
+npm run build
+```
+
+## Konfigurasi Firebase
+
+- Konfigurasi aplikasi berada di `src/config/firebase.json`.
+- Aturan keamanan Cloud Firestore berada di `firestore.rules`.
+- Pastikan domain hosting (misalnya domain Vercel) sudah didaftarkan di **Firebase Console → Authentication → Settings → Authorized domains**.

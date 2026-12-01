@@ -30,7 +30,7 @@ import {
   type ProjectRoleItem,
   type ProjectTechStackGroup,
   type UserProject,
-} from '../types';
+} from '@/types';
 
 interface ProjectViewProps {
   project: UserProject | null;

@@ -27,7 +27,7 @@ import {
   type DayOfWeekKey,
   type UserProfile,
   type WorkSchedule,
-} from '../types';
+} from '@/types';
 
 interface ProfileViewProps {
   profile: UserProfile | null;

@@ -17,7 +17,7 @@ import {
   type AttendanceStatus,
   type WorkMode,
   type WorkSchedule,
-} from '../types';
+} from '@/types';
 
 export interface AttendanceFormValues {
   date: string;
