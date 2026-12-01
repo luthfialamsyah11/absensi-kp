@@ -64,16 +64,14 @@ export interface ScheduleSummaryGroup {
 export const DAY_OF_WEEK_LIST: {
   key: DayOfWeekKey;
   label: string;
-  shortLabel: string;
-  jsDay: number;
 }[] = [
-  { key: 'senin', label: 'Senin', shortLabel: 'Sen', jsDay: 1 },
-  { key: 'selasa', label: 'Selasa', shortLabel: 'Sel', jsDay: 2 },
-  { key: 'rabu', label: 'Rabu', shortLabel: 'Rab', jsDay: 3 },
-  { key: 'kamis', label: 'Kamis', shortLabel: 'Kam', jsDay: 4 },
-  { key: 'jumat', label: 'Jumat', shortLabel: 'Jum', jsDay: 5 },
-  { key: 'sabtu', label: 'Sabtu', shortLabel: 'Sab', jsDay: 6 },
-  { key: 'minggu', label: 'Minggu', shortLabel: 'Min', jsDay: 0 },
+  { key: 'senin', label: 'Senin' },
+  { key: 'selasa', label: 'Selasa' },
+  { key: 'rabu', label: 'Rabu' },
+  { key: 'kamis', label: 'Kamis' },
+  { key: 'jumat', label: 'Jumat' },
+  { key: 'sabtu', label: 'Sabtu' },
+  { key: 'minggu', label: 'Minggu' },
 ];
 
 export type ProjectAccessLevel = 'Penuh' | 'Input & Lihat' | 'Lihat Saja' | 'Tidak Ada Akses';
@@ -399,23 +397,10 @@ export function getWorkModeShort(mode: WorkMode): string {
   }
 }
 
-export function getWorkModeLabel(mode: WorkMode): string {
-  switch (mode) {
-    case 'wfo':
-      return 'WFO (Kantor)';
-    case 'wfh':
-      return 'WFH (Rumah)';
-    case 'lapangan':
-      return 'Lapangan';
-  }
-}
-
 export function getStatusMeta(status: AttendanceStatus): {
   label: string;
   dotClass: string;
   textClass: string;
-  bgClass: string;
-  borderClass: string;
 } {
   switch (status) {
     case 'hadir':
@@ -423,32 +408,24 @@ export function getStatusMeta(status: AttendanceStatus): {
         label: 'Hadir',
         dotClass: 'bg-emerald-600 dark:bg-emerald-400',
         textClass: 'text-emerald-700 dark:text-emerald-400',
-        bgClass: 'bg-emerald-50/90 dark:bg-emerald-500/12',
-        borderClass: 'border-emerald-200/80 dark:border-emerald-500/30',
       };
     case 'terlambat':
       return {
         label: 'Terlambat',
         dotClass: 'bg-amber-600 dark:bg-amber-400',
         textClass: 'text-amber-700 dark:text-amber-400',
-        bgClass: 'bg-amber-50/90 dark:bg-amber-500/12',
-        borderClass: 'border-amber-200/80 dark:border-amber-500/30',
       };
     case 'izin':
       return {
         label: 'Izin',
         dotClass: 'bg-indigo-600 dark:bg-indigo-400',
         textClass: 'text-indigo-700 dark:text-indigo-400',
-        bgClass: 'bg-indigo-50/90 dark:bg-indigo-500/12',
-        borderClass: 'border-indigo-200/80 dark:border-indigo-500/30',
       };
     case 'sakit':
       return {
         label: 'Sakit',
         dotClass: 'bg-rose-600 dark:bg-rose-400',
         textClass: 'text-rose-700 dark:text-rose-400',
-        bgClass: 'bg-rose-50/90 dark:bg-rose-500/12',
-        borderClass: 'border-rose-200/80 dark:border-rose-500/30',
       };
   }
 }

@@ -1,15 +1,15 @@
-# Absensi KP
+# Presensi KP
 
-Aplikasi web absensi harian, logbook kegiatan, pengaturan jadwal kerja, dan dokumentasi proyek Kerja Praktik (KP) berbasis React, TypeScript, Tailwind CSS, dan Firebase.
+Aplikasi web presensi harian, logbook kegiatan, pengaturan jadwal kerja, dan dokumentasi proyek Kerja Praktik (KP) **Universitas Buana Perjuangan Karawang** berbasis React, TypeScript, Tailwind CSS, dan Firebase.
 
 ## Fitur Utama
 
-- **Autentikasi Google per Akun:** Setiap akun Google memiliki data absensi, profil, jadwal kerja, dan proyek KP yang terpisah dan privat.
-- **Absen Masuk & Pulang:** Pilihan mode kerja (`WFO`, `WFH`, `Lapangan`), status kehadiran (`Hadir`, `Terlambat`, `Izin`, `Sakit`), pencatatan durasi otomatis, dan koordinat GPS opsional.
-- **Jadwal Masuk & Pulang KP Mandiri:** Pengaturan hari kerja (Senin–Minggu) serta jam masuk dan pulang masing-masing akun.
-- **Dokumentasi Proyek KP:** Halaman spesifikasi proyek per akun lengkap dengan tech stack, pembagian role (RBAC), dan matriks hak akses.
-- **Rekap & Ekspor Laporan:** Ekspor riwayat ke format CSV dan pratinjau cetak laporan resmi ukuran A4 (HTML / PDF).
-- **Tema Terang & Gelap:** Mendukung mode terang dan mode gelap langsung dari dalam aplikasi.
+- **Autentikasi Google per Akun:** Setiap akun Google memiliki data presensi, profil, jadwal kerja, dan proyek KP yang terpisah dan privat.
+- **Beranda Presensi:** Catat presensi masuk & pulang (`WFO`, `WFH`, `Lapangan`), status kehadiran (`Hadir`, `Terlambat`, `Izin`, `Sakit`), durasi kerja otomatis, dan koordinat GPS opsional.
+- **Riwayat & Logbook:** Daftar logbook harian lengkap dengan pencarian, filter mode/status/bulan, ubah/hapus entri, dan penyesuaian jam otomatis sesuai jadwal.
+- **Proyek KP Mandiri:** Dokumentasi proyek per akun lengkap dengan deskripsi, tahap pengerjaan, tech stack, pembagian role (RBAC), dan matriks hak akses.
+- **Rekap & Unduh Laporan:** Unduh laporan resmi ukuran A4 langsung ke **PDF**, **HTML**, maupun **CSV** dari HP, tablet, atau desktop tanpa dialog print.
+- **Pengaturan & 3 Mode Tema:** Pengaturan identitas, target KP, jadwal masuk–pulang Senin–Minggu, serta pilihan tema **Terang**, **Sistem**, dan **Gelap**.
 
 ## Menjalankan Secara Lokal
 

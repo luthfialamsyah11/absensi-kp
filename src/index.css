@@ -123,7 +123,6 @@
 
   input[type="time"],
   input[type="date"],
-  input[type="month"],
   select {
     min-width: 0;
     max-width: 100%;
@@ -172,23 +171,5 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-@media print {
-  html,
-  body {
-    background: #ffffff !important;
-    color: #0a0a0a !important;
-    color-scheme: light !important;
-  }
-  .no-print {
-    display: none !important;
-  }
-  .print-only-light {
-    background: #ffffff !important;
-    color: #0a0a0a !important;
-    border-color: #d4d4d8 !important;
-    box-shadow: none !important;
   }
 }

@@ -253,7 +253,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
             </motion.div>
           </div>
 
-          {/* Right Column: Real Modules Inside Absensi KP */}
+          {/* Right Column: Real Modules Inside Presensi KP */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}

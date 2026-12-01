@@ -52,7 +52,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   return (
     <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-[var(--bg-sidebar)] border-r border-[var(--border-subtle)] no-print">
+      <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-[var(--bg-sidebar)] border-r border-[var(--border-subtle)]">
         {/* Brand Header */}
         <div className="h-14 px-4 flex items-center gap-2.5 border-b border-[var(--border-subtle)] shrink-0">
           <BrandLogo className="w-7 h-7" />
@@ -133,7 +133,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0 w-full max-w-full">
         {/* Clean Top Bar */}
-        <header className="h-14 bg-[var(--bg-canvas)]/92 backdrop-blur-sm border-b border-[var(--border-subtle)] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 no-print">
+        <header className="h-14 bg-[var(--bg-canvas)]/92 backdrop-blur-sm border-b border-[var(--border-subtle)] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30">
           <div className="flex items-center gap-2 min-w-0">
             <BrandLogo className="w-6 h-6 lg:hidden shrink-0" />
             <span className="text-xs text-[var(--text-muted)] hidden lg:inline whitespace-nowrap">
@@ -169,7 +169,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Mobile & Tablet Bottom Navigation */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 bg-[var(--bg-sidebar)]/95 backdrop-blur-md border-t border-[var(--border-subtle)] z-30 pb-[env(safe-area-inset-bottom)] no-print"
+        className="lg:hidden fixed bottom-0 inset-x-0 bg-[var(--bg-sidebar)]/95 backdrop-blur-md border-t border-[var(--border-subtle)] z-30 pb-[env(safe-area-inset-bottom)]"
         aria-label="Navigasi seluler"
       >
         <div className="max-w-2xl mx-auto grid grid-cols-5 h-16 px-1 sm:px-3">
