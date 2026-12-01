@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { signInWithPopup } from 'firebase/auth';
 import { Check, Copy, Lock, Moon, Sun } from 'lucide-react';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { auth, FIREBASE_PROJECT_ID, googleProvider } from '@/lib/firebase';
 import { UNIVERSITY_NAME } from '@/types';
 
@@ -118,21 +119,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onToggleTheme }) => {
       {/* Top Bar */}
       <header className="h-14 border-b border-[#EAEAEA] dark:border-[#1F1F1F] bg-[#FAFAFA]/90 dark:bg-[#0A0A0A]/90 backdrop-blur-sm px-5 sm:px-8 flex items-center sticky top-0 z-20">
         <div className="max-w-5xl mx-auto w-full flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span
-              className="w-6 h-6 rounded-md bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] inline-flex items-center justify-center shrink-0"
-              aria-hidden="true"
-            >
-              <svg viewBox="0 0 20 20" className="w-3.5 h-3.5" fill="none">
-                <path
-                  d="M4.5 10.5L8.2 14.2L15.5 6.3"
-                  stroke="currentColor"
-                  strokeWidth="2.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
+          <div className="flex items-center gap-2.5">
+            <BrandLogo className="w-7 h-7" />
             <span className="text-sm font-semibold tracking-tight">Absensi KP</span>
           </div>
 

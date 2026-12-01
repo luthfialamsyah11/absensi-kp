@@ -11,6 +11,7 @@ import {
   Sun,
   User,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import type { ActiveTab } from '@/types';
 
 interface AppShellProps {
@@ -62,21 +63,8 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-[232px] lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-white dark:bg-[#0D0D0D] border-r border-[#EAEAEA] dark:border-[#1F1F1F] no-print">
         <div className="h-14 px-4 flex items-center justify-between border-b border-[#EAEAEA] dark:border-[#1F1F1F] shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <span
-              className="w-6 h-6 rounded-md bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] inline-flex items-center justify-center shrink-0"
-              aria-hidden="true"
-            >
-              <svg viewBox="0 0 20 20" className="w-3.5 h-3.5" fill="none">
-                <path
-                  d="M4.5 10.5L8.2 14.2L15.5 6.3"
-                  stroke="currentColor"
-                  strokeWidth="2.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <BrandLogo className="w-7 h-7" />
             <span className="text-sm font-semibold tracking-tight truncate">Absensi KP</span>
           </div>
 
@@ -172,20 +160,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       <div className="flex-1 flex flex-col min-w-0">
         <header className="h-14 bg-[#FAFAFA]/90 dark:bg-[#0A0A0A]/90 backdrop-blur-sm border-b border-[#EAEAEA] dark:border-[#1F1F1F] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 no-print">
           <div className="flex items-center gap-2 min-w-0 text-sm">
-            <span
-              className="w-6 h-6 rounded-md bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] inline-flex lg:hidden items-center justify-center shrink-0"
-              aria-hidden="true"
-            >
-              <svg viewBox="0 0 20 20" className="w-3 h-3" fill="none">
-                <path
-                  d="M4.5 10.5L8.2 14.2L15.5 6.3"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
+            <BrandLogo className="w-6 h-6 lg:hidden" />
             <span className="text-xs text-neutral-500 hidden lg:inline">Absensi KP</span>
             <span className="text-neutral-300 dark:text-neutral-700 hidden lg:inline">/</span>
             <span className="text-sm font-medium text-[#0A0A0A] dark:text-white truncate">
