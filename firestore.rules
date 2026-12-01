@@ -1,0 +1,182 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'targetHariMagang', 'targetJamHarian',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'nim', 'instansi', 'divisi',
+          'pembimbing', 'targetHariMagang', 'targetJamHarian',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 200
+        && isOptionalString(data, 'nim', 32)
+        && isOptionalString(data, 'instansi', 120)
+        && isOptionalString(data, 'divisi', 100)
+        && isOptionalString(data, 'pembimbing', 100)
+        && data.targetHariMagang is int
+        && data.targetHariMagang >= 1
+        && data.targetHariMagang <= 365
+        && data.targetJamHarian is int
+        && data.targetJamHarian >= 1
+        && data.targetJamHarian <= 12
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTimeOrEmpty(val) {
+      return val is string && val.size() <= 5 && val.matches('^(|\\d{2}:\\d{2})$');
+    }
+
+    function isValidAttendanceLog(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'date', 'dayNumber', 'workMode', 'status',
+          'durationMinutes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'date', 'dayNumber', 'workMode', 'status',
+          'checkInTime', 'checkOutTime', 'durationMinutes',
+          'activityNote', 'locationLabel', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.date is string
+        && data.date.size() == 10
+        && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.dayNumber is int
+        && data.dayNumber >= 1
+        && data.dayNumber <= 365
+        && data.workMode is string
+        && data.workMode.size() <= 20
+        && data.workMode in ['wfo', 'wfh', 'lapangan']
+        && data.status is string
+        && data.status.size() <= 20
+        && data.status in ['hadir', 'terlambat', 'izin', 'sakit']
+        && (!('checkInTime' in data) || isValidTimeOrEmpty(data.checkInTime))
+        && (!('checkOutTime' in data) || isValidTimeOrEmpty(data.checkOutTime))
+        && data.durationMinutes is int
+        && data.durationMinutes >= 0
+        && data.durationMinutes <= 1440
+        && isOptionalString(data, 'activityNote', 1000)
+        && isOptionalString(data, 'locationLabel', 120)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'email', 'nim', 'instansi', 'divisi',
+            'pembimbing', 'targetHariMagang', 'targetJamHarian',
+            'programStudi', 'semester', 'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+
+      match /attendance/{logId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(logId);
+        allow list: if isVerifiedOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(logId)
+          && isValidAttendanceLog(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(logId)
+          && isValidAttendanceLog(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            // Action 1: Check-out active internship session
+            (
+              (!('checkOutTime' in existing()) || existing().checkOutTime == '')
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'checkOutTime', 'durationMinutes', 'activityNote', 'locationLabel', 'updatedAt'
+              ])
+            )
+            ||
+            // Action 2: Edit attendance details / logbook note
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'date', 'dayNumber', 'workMode', 'status',
+                'checkInTime', 'checkOutTime', 'durationMinutes',
+                'activityNote', 'locationLabel', 'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(logId);
+      }
+    }
+  }
+}

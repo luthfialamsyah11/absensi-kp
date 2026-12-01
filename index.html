@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Absensi KP — Absensi & Logbook Kerja Praktik Pribadi</title>
+  <meta name="description" content="Aplikasi web absensi harian dan logbook kegiatan Kerja Praktik (KP) pribadi dengan Motion UI dan penyimpanan cloud Firebase." />
+  <meta property="og:title" content="Absensi KP — Absensi & Logbook Kerja Praktik Pribadi" />
+  <meta property="og:description" content="Catat absen masuk dan pulang KP (WFO/WFH/Lapangan), tulis logbook harian, pantau target hari kerja, dan ekspor CSV." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('absensi-kp-theme');
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-[#F8FAFC] antialiased selection:bg-[#3B82F6]/20 dark:selection:bg-[#3B82F6]/30 selection:text-slate-900 dark:selection:text-white transition-colors duration-150">
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

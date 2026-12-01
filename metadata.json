@@ -1,0 +1,6 @@
+{
+  "name": "Absensi KP",
+  "description": "Aplikasi web absensi harian dan logbook kegiatan Kerja Praktik (KP) pribadi dengan penyimpanan cloud Firebase.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
