@@ -114,12 +114,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     workSchedule,
   ]);
 
-  const timeString = now.toLocaleTimeString('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
+  const timeString = `${String(now.getHours()).padStart(2, '0')}:${String(
+    now.getMinutes()
+  ).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
 
   const dateString = new Intl.DateTimeFormat('id-ID', {
     weekday: 'long',
@@ -257,7 +254,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </p>
                   <p className="text-[11px] font-mono-num text-[var(--text-muted)] mt-0.5">
                     {activeSessionSchedule.enabled
-                      ? `Jadwal ${activeSessionSchedule.checkIn}–${activeSessionSchedule.checkOut}`
+                      ? `Jadwal ${activeSessionSchedule.checkIn} – ${activeSessionSchedule.checkOut}`
                       : `Sekarang ${timeString}`}
                   </p>
                 </div>

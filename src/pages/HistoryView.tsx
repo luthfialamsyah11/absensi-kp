@@ -257,31 +257,45 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               const st = getStatusMeta(log.status);
               const isConfirming = confirmDeleteId === log.id;
               return (
-                <div key={log.id} className="p-4 space-y-2">
-                  <div className="flex items-start justify-between gap-2">
+                <div key={log.id} className="p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-mono-num text-xs font-medium text-[var(--text-primary)]">
+                      <p className="font-mono-num text-xs font-medium text-[var(--text-primary)] truncate">
                         {getDayNameForDate(log.date)}, {formatDateID(log.date)}
                       </p>
                       <p className="font-mono-num text-[11px] text-[var(--text-muted)] mt-0.5">
-                        Hari #{log.dayNumber} · {getWorkModeShort(log.workMode)}
+                        Hari #{log.dayNumber}
                       </p>
                     </div>
-                    <span className={`inline-flex items-center gap-1.5 text-xs shrink-0 ${st.textClass}`}>
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--bg-subtle)] border border-[var(--border-main)] shrink-0 ${st.textClass}`}
+                    >
                       <span className={`w-1.5 h-1.5 rounded-full ${st.dotClass}`} />
                       {st.label}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 text-xs font-mono-num text-[var(--text-secondary)]">
-                    <span>
-                      {log.checkInTime
-                        ? `${log.checkInTime} – ${log.checkOutTime || 'Aktif'}`
-                        : '—'}
-                    </span>
-                    <span className="text-[var(--text-muted)]">
-                      {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
-                    </span>
+                  <div className="grid grid-cols-3 gap-px rounded-md overflow-hidden border border-[var(--border-subtle)] bg-[var(--border-subtle)] text-center">
+                    <div className="bg-[var(--bg-subtle)] px-2 py-1.5">
+                      <p className="text-[10px] text-[var(--text-muted)]">Mode</p>
+                      <p className="text-[11px] font-medium text-[var(--text-primary)] mt-0.5">
+                        {getWorkModeShort(log.workMode)}
+                      </p>
+                    </div>
+                    <div className="bg-[var(--bg-subtle)] px-2 py-1.5">
+                      <p className="text-[10px] text-[var(--text-muted)]">Jam</p>
+                      <p className="text-[11px] font-mono-num font-medium text-[var(--text-primary)] mt-0.5 whitespace-nowrap">
+                        {log.checkInTime
+                          ? `${log.checkInTime} – ${log.checkOutTime || 'Aktif'}`
+                          : '—'}
+                      </p>
+                    </div>
+                    <div className="bg-[var(--bg-subtle)] px-2 py-1.5">
+                      <p className="text-[10px] text-[var(--text-muted)]">Durasi</p>
+                      <p className="text-[11px] font-mono-num font-medium text-[var(--text-primary)] mt-0.5">
+                        {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
+                      </p>
+                    </div>
                   </div>
 
                   {log.activityNote && (

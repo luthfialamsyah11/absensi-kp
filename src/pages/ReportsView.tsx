@@ -200,32 +200,56 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
               Belum ada riwayat presensi KP untuk dirangkum.
             </div>
           ) : (
-            logs.map((log) => (
-              <div key={log.id} className="p-4 space-y-1.5">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="font-mono-num text-xs font-medium text-[var(--text-primary)]">
-                    {getDayNameForDate(log.date)}, {formatDateID(log.date)} · #{log.dayNumber}
-                  </span>
-                  <span className={`text-xs shrink-0 ${getStatusMeta(log.status).textClass}`}>
-                    {getStatusMeta(log.status).label}
-                  </span>
+            logs.map((log) => {
+              const st = getStatusMeta(log.status);
+              return (
+                <div key={log.id} className="p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-mono-num text-xs font-medium text-[var(--text-primary)] truncate">
+                        {getDayNameForDate(log.date)}, {formatDateID(log.date)}
+                      </p>
+                      <p className="font-mono-num text-[11px] text-[var(--text-muted)] mt-0.5">
+                        Hari #{log.dayNumber}
+                      </p>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--bg-subtle)] border border-[var(--border-main)] shrink-0 ${st.textClass}`}
+                    >
+                      <span className={`w-1.5 h-1.5 rounded-full ${st.dotClass}`} />
+                      {st.label}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-px rounded-md overflow-hidden border border-[var(--border-subtle)] bg-[var(--border-subtle)] text-center">
+                    <div className="bg-[var(--bg-subtle)] px-2 py-1.5">
+                      <p className="text-[10px] text-[var(--text-muted)]">Mode</p>
+                      <p className="text-[11px] font-medium text-[var(--text-primary)] mt-0.5">
+                        {getWorkModeShort(log.workMode)}
+                      </p>
+                    </div>
+                    <div className="bg-[var(--bg-subtle)] px-2 py-1.5">
+                      <p className="text-[10px] text-[var(--text-muted)]">Jam</p>
+                      <p className="text-[11px] font-mono-num font-medium text-[var(--text-primary)] mt-0.5 whitespace-nowrap">
+                        {formatTimeRange(log.checkInTime, log.checkOutTime)}
+                      </p>
+                    </div>
+                    <div className="bg-[var(--bg-subtle)] px-2 py-1.5">
+                      <p className="text-[10px] text-[var(--text-muted)]">Durasi</p>
+                      <p className="text-[11px] font-mono-num font-medium text-[var(--text-primary)] mt-0.5">
+                        {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {log.activityNote && (
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                      {log.activityNote}
+                    </p>
+                  )}
                 </div>
-                <div className="flex items-center justify-between gap-2 text-[11px] font-mono-num text-[var(--text-muted)]">
-                  <span>
-                    {getWorkModeShort(log.workMode)} ·{' '}
-                    {formatTimeRange(log.checkInTime, log.checkOutTime)}
-                  </span>
-                  <span>
-                    {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
-                  </span>
-                </div>
-                {log.activityNote && (
-                  <p className="text-xs text-[var(--text-secondary)] pt-0.5 leading-relaxed">
-                    {log.activityNote}
-                  </p>
-                )}
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 
@@ -436,27 +460,40 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                       Belum ada riwayat presensi KP.
                     </div>
                   ) : (
-                    <div className="border border-neutral-200 rounded divide-y divide-neutral-200">
+                    <div className="border border-neutral-200 rounded-md divide-y divide-neutral-200 overflow-hidden">
                       {orderedLogs.map((log) => (
-                        <div key={log.id} className="p-3 space-y-1 text-xs">
+                        <div key={log.id} className="p-3 space-y-2 text-xs">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono-num font-semibold text-[#0A0A0A]">
+                            <span className="font-mono-num font-semibold text-[#0A0A0A] truncate">
                               {getDayNameForDate(log.date)}, {formatDateID(log.date)} · #
                               {log.dayNumber}
                             </span>
-                            <span className="text-[11px] font-medium text-neutral-600 shrink-0">
+                            <span className="px-2 py-0.5 rounded bg-neutral-100 border border-neutral-200 text-[11px] font-medium text-neutral-700 shrink-0">
                               {getStatusMeta(log.status).label}
                             </span>
                           </div>
-                          <div className="flex items-center justify-between gap-2 text-[11px] font-mono-num text-neutral-500">
-                            <span>
-                              {getWorkModeShort(log.workMode)} ·{' '}
-                              {formatTimeRange(log.checkInTime, log.checkOutTime)}
-                            </span>
-                            <span>
-                              {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
-                            </span>
+
+                          <div className="grid grid-cols-3 gap-px rounded border border-neutral-200 bg-neutral-200 overflow-hidden text-center">
+                            <div className="bg-neutral-50 px-1.5 py-1.5">
+                              <p className="text-[10px] text-neutral-500">Mode</p>
+                              <p className="text-[11px] font-semibold text-[#0A0A0A] mt-0.5">
+                                {getWorkModeShort(log.workMode)}
+                              </p>
+                            </div>
+                            <div className="bg-neutral-50 px-1.5 py-1.5">
+                              <p className="text-[10px] text-neutral-500">Jam</p>
+                              <p className="text-[11px] font-mono-num font-semibold text-[#0A0A0A] mt-0.5 whitespace-nowrap">
+                                {formatTimeRange(log.checkInTime, log.checkOutTime)}
+                              </p>
+                            </div>
+                            <div className="bg-neutral-50 px-1.5 py-1.5">
+                              <p className="text-[10px] text-neutral-500">Durasi</p>
+                              <p className="text-[11px] font-mono-num font-semibold text-[#0A0A0A] mt-0.5">
+                                {log.durationMinutes > 0 ? formatDuration(log.durationMinutes) : '—'}
+                              </p>
+                            </div>
                           </div>
+
                           {log.activityNote && (
                             <p className="text-xs text-neutral-700 leading-relaxed">
                               {log.activityNote}

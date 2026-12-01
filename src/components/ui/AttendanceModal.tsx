@@ -344,7 +344,7 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
                         )}
                       </div>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                       <div className="min-w-0">
                         <label className="block text-[11px] text-[var(--text-muted)] mb-1">
                           Jam Masuk

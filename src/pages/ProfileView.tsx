@@ -436,8 +436,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div className="sm:col-span-2 lg:col-span-1 min-w-0">
                     <label className="block text-xs text-[var(--text-muted)] mb-1.5">
                       Pembimbing Lapangan
                     </label>
@@ -451,8 +451,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-xs text-[var(--text-muted)] mb-1.5">Target Hari</label>
+                  <div className="min-w-0">
+                    <label className="block text-xs text-[var(--text-muted)] mb-1.5">
+                      Target Hari
+                    </label>
                     <input
                       type="number"
                       min={FIELD_LIMITS.TARGET_DAYS_MIN}
@@ -463,8 +465,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-xs text-[var(--text-muted)] mb-1.5">Target Jam / Hari</label>
+                  <div className="min-w-0">
+                    <label className="block text-xs text-[var(--text-muted)] mb-1.5">
+                      Target Jam / Hari
+                    </label>
                     <input
                       type="number"
                       min={FIELD_LIMITS.TARGET_HOURS_MIN}
@@ -565,7 +569,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       return (
                         <div
                           key={day.key}
-                          className="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[var(--bg-surface)]"
+                          className="px-3.5 py-2.5 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 bg-[var(--bg-surface)]"
                         >
                           <div className="flex items-center gap-3 min-w-[120px]">
                             <button
@@ -602,9 +606,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           </div>
 
                           {entry.enabled ? (
-                            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5">
-                              <div className="space-y-1 sm:space-y-0 sm:flex sm:items-center sm:gap-1.5 min-w-0">
-                                <span className="block sm:inline text-[11px] text-[var(--text-muted)] shrink-0">
+                            <div className="grid grid-cols-2 xl:flex xl:items-center gap-2 sm:gap-2.5">
+                              <div className="space-y-1 xl:space-y-0 xl:flex xl:items-center xl:gap-1.5 min-w-0">
+                                <span className="block xl:inline text-[11px] text-[var(--text-muted)] shrink-0">
                                   Masuk
                                 </span>
                                 <DateTimeInput
@@ -613,14 +617,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                                   value={entry.checkIn}
                                   onChange={(e) => updateDayTime(day.key, 'checkIn', e.target.value)}
                                   heightClass="h-9 sm:h-8"
-                                  wrapperClassName="sm:w-28"
+                                  wrapperClassName="xl:w-28"
                                 />
                               </div>
-                              <span className="hidden sm:inline text-[var(--text-muted)] text-xs">
+                              <span className="hidden xl:inline text-[var(--text-muted)] text-xs">
                                 –
                               </span>
-                              <div className="space-y-1 sm:space-y-0 sm:flex sm:items-center sm:gap-1.5 min-w-0">
-                                <span className="block sm:inline text-[11px] text-[var(--text-muted)] shrink-0">
+                              <div className="space-y-1 xl:space-y-0 xl:flex xl:items-center xl:gap-1.5 min-w-0">
+                                <span className="block xl:inline text-[11px] text-[var(--text-muted)] shrink-0">
                                   Pulang
                                 </span>
                                 <DateTimeInput
@@ -631,7 +635,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                                     updateDayTime(day.key, 'checkOut', e.target.value)
                                   }
                                   heightClass="h-9 sm:h-8"
-                                  wrapperClassName="sm:w-28"
+                                  wrapperClassName="xl:w-28"
                                 />
                               </div>
                             </div>

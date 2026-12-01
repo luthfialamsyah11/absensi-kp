@@ -259,36 +259,47 @@ function buildPdfBlob(
   autoTable(doc, {
     startY: y,
     margin: { left: marginX, right: marginX, bottom: 16 },
-    head: [['Tanggal', 'Hari', 'Mode', 'Status', 'Jam', 'Durasi', 'Catatan Aktivitas']],
+    head: [
+      [
+        { content: 'Tanggal', styles: { halign: 'left' } },
+        { content: 'Hari', styles: { halign: 'center' } },
+        { content: 'Mode', styles: { halign: 'center' } },
+        { content: 'Status', styles: { halign: 'center' } },
+        { content: 'Jam', styles: { halign: 'center' } },
+        { content: 'Durasi', styles: { halign: 'center' } },
+        { content: 'Catatan Aktivitas', styles: { halign: 'left' } },
+      ],
+    ],
     body: tableRows,
     theme: 'grid',
     styles: {
       font: 'helvetica',
       fontSize: 8,
-      cellPadding: { top: 2.2, right: 2.4, bottom: 2.2, left: 2.4 },
+      cellPadding: { top: 2.5, right: 2.5, bottom: 2.5, left: 2.5 },
       textColor: [30, 41, 59],
       lineColor: [203, 213, 225],
       lineWidth: 0.2,
       overflow: 'linebreak',
-      valign: 'top',
+      valign: 'middle',
     },
     headStyles: {
       fillColor: [241, 245, 249],
       textColor: [15, 23, 42],
       fontStyle: 'bold',
       fontSize: 8,
+      valign: 'middle',
     },
     alternateRowStyles: {
       fillColor: [250, 251, 252],
     },
     columnStyles: {
-      0: { cellWidth: 32 },
-      1: { cellWidth: 11, halign: 'center' },
-      2: { cellWidth: 16, halign: 'center' },
-      3: { cellWidth: 18, halign: 'center' },
-      4: { cellWidth: 26, halign: 'center' },
-      5: { cellWidth: 19, halign: 'center' },
-      6: { cellWidth: 'auto' },
+      0: { cellWidth: 35, halign: 'left' },
+      1: { cellWidth: 12, halign: 'center' },
+      2: { cellWidth: 17, halign: 'center' },
+      3: { cellWidth: 19, halign: 'center' },
+      4: { cellWidth: 27, halign: 'center' },
+      5: { cellWidth: 20, halign: 'center' },
+      6: { cellWidth: 'auto', halign: 'left' },
     },
   });
 
@@ -423,8 +434,8 @@ export function downloadAttendanceHtml(params: {
     .stat { border: 1px solid #e5e5e5; border-radius: 6px; padding: 10px 12px; }
     .stat-label { font-size: 11px; color: #71717a; }
     .stat-value { font-size: 13px; font-weight: 600; margin-top: 2px; }
-    .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 12px; }
     th, td { border: 1px solid #d4d4d8; padding: 8px 10px; text-align: left; vertical-align: middle; }
     th { background: #f4f4f5; font-weight: 600; color: #27272a; }
     .c { text-align: center; }
