@@ -155,9 +155,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
           {/* Left Column */}
           <div className="lg:col-span-6 space-y-6">
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 1.1, delay: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
               className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)]"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
@@ -175,9 +175,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
                     initial={{ opacity: 0, y: '100%' }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
-                      duration: 0.8,
-                      delay: 0.18 + idx * 0.12,
-                      ease: [0.22, 1, 0.36, 1],
+                      duration: 1.25,
+                      delay: 0.35 + idx * 0.22,
+                      ease: [0.25, 0.1, 0.25, 1],
                     }}
                   >
                     {word}
@@ -187,9 +187,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
             </h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.72, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 1.15, delay: 1.85, ease: [0.25, 0.1, 0.25, 1] }}
               className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed max-w-md"
             >
               Ruang kerja pribadi untuk mencatat kehadiran harian, menyusun logbook, mengatur jadwal
@@ -230,9 +230,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
             )}
 
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.72, delay: 1.25, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 1.15, delay: 2.25, ease: [0.25, 0.1, 0.25, 1] }}
               className="pt-1 space-y-3"
             >
               <motion.button
@@ -255,9 +255,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
 
           {/* Right Column: Real Modules Inside Absensi KP */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.15, delay: 0.65, ease: [0.25, 0.1, 0.25, 1] }}
             className="lg:col-span-6"
           >
             <div className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-lg overflow-hidden">
@@ -281,12 +281,12 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
                   return (
                     <motion.div
                       key={mod.title}
-                      initial={{ opacity: 0, y: 8 }}
+                      initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{
-                        duration: 0.6,
-                        delay: 0.5 + idx * 0.12,
-                        ease: [0.22, 1, 0.36, 1],
+                        duration: 1.0,
+                        delay: 0.95 + idx * 0.24,
+                        ease: [0.25, 0.1, 0.25, 1],
                       }}
                       className="px-5 py-3.5 flex items-start gap-3.5"
                     >
