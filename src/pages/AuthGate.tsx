@@ -1,39 +1,57 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { signInWithPopup } from 'firebase/auth';
-import { Check, Copy, Lock, Moon, Sun } from 'lucide-react';
+import {
+  CalendarCheck2,
+  CalendarClock,
+  Check,
+  ClipboardList,
+  Copy,
+  FileSpreadsheet,
+  Layers,
+  Lock,
+} from 'lucide-react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
 import { auth, FIREBASE_PROJECT_ID, googleProvider } from '@/lib/firebase';
-import { UNIVERSITY_NAME } from '@/types';
+import { UNIVERSITY_NAME, type ThemeMode } from '@/types';
 
 export interface AuthGateProps {
-  theme: 'light' | 'dark';
-  onToggleTheme: () => void;
+  theme: ThemeMode;
+  onSelectTheme: (mode: ThemeMode) => void;
 }
 
 const HERO_WORDS = ['Catat', 'kehadiran', '&', 'logbook', 'Kerja', 'Praktik', 'Anda.'];
 
-const PREVIEW_ROWS = [
+const PROJECT_MODULES: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  desc: string;
+}[] = [
   {
-    day: '#14',
-    date: 'Sel, 01 Des',
-    mode: 'WFO',
-    time: '07:30–16:30',
-    note: 'Integrasi endpoint autentikasi dan uji hak akses role.',
+    icon: CalendarCheck2,
+    title: 'Beranda Absen',
+    desc: 'Absen masuk & pulang 1-klik (WFO, WFH, Lapangan), hitung durasi otomatis, dan koordinat GPS opsional.',
   },
   {
-    day: '#13',
-    date: 'Sen, 30 Nov',
-    mode: 'WFO',
-    time: '07:00–16:00',
-    note: 'Review struktur tabel database dan validasi form jadwal.',
+    icon: ClipboardList,
+    title: 'Riwayat & Logbook',
+    desc: 'Catatan kegiatan harian lengkap dengan pencarian, filter mode/status/bulan, ubah entri, dan sesuaikan jadwal.',
   },
   {
-    day: '#12',
-    date: 'Jum, 27 Nov',
-    mode: 'WFH',
-    time: '07:00–16:00',
-    note: 'Penyusunan dokumentasi proyek dan ekspor rekap mingguan.',
+    icon: Layers,
+    title: 'Proyek KP Mandiri',
+    desc: 'Dokumentasi proyek sendiri per akun: deskripsi, tahap pengerjaan, tech stack, role akses (RBAC), dan matriks fitur.',
+  },
+  {
+    icon: FileSpreadsheet,
+    title: 'Rekap & Cetak Laporan',
+    desc: 'Pantau progres target hari & jam KP, unduh CSV rapi, serta pratinjau cetak laporan resmi A4 / PDF.',
+  },
+  {
+    icon: CalendarClock,
+    title: 'Profil & Jadwal Kerja',
+    desc: 'Atur identitas peserta, target KP, serta jadwal masuk dan pulang Senin–Minggu sesuai tempat KP Anda.',
   },
 ];
 
@@ -58,17 +76,11 @@ const GoogleMark: React.FC = () => (
   </svg>
 );
 
-export const AuthGate: React.FC<AuthGateProps> = ({ theme, onToggleTheme }) => {
+export const AuthGate: React.FC<AuthGateProps> = ({ theme, onSelectTheme }) => {
   const [signingIn, setSigningIn] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [unauthorizedHost, setUnauthorizedHost] = useState<string | null>(null);
   const [copiedHost, setCopiedHost] = useState(false);
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
 
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
@@ -106,41 +118,30 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onToggleTheme }) => {
     }
   };
 
-  const isDark = theme === 'dark';
-  const liveClock = now.toLocaleTimeString('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-
   return (
     <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-[#EDEDED] flex flex-col justify-between">
       {/* Top Bar */}
-      <header className="h-14 border-b border-[#EAEAEA] dark:border-[#1F1F1F] bg-[#FAFAFA]/90 dark:bg-[#0A0A0A]/90 backdrop-blur-sm px-5 sm:px-8 flex items-center sticky top-0 z-20">
+      <header className="h-14 border-b border-[#EAEAEA] dark:border-[#1F1F1F] bg-[#FAFAFA]/92 dark:bg-[#0A0A0A]/92 backdrop-blur-sm px-5 sm:px-8 flex items-center sticky top-0 z-20">
         <div className="max-w-5xl mx-auto w-full flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <BrandLogo className="w-7 h-7" />
-            <span className="text-sm font-semibold tracking-tight">Absensi KP</span>
+            <span className="text-sm font-semibold tracking-tight text-[#0A0A0A] dark:text-white truncate">
+              Absensi KP
+            </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={isDark ? 'Mode terang' : 'Mode gelap'}
-              title={isDark ? 'Mode terang' : 'Mode gelap'}
-              className="w-8 h-8 rounded-md border border-[#EAEAEA] dark:border-[#242424] bg-white dark:bg-[#111111] text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
-            >
-              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            </button>
-
+          <div className="flex items-center gap-2.5 shrink-0">
+            <ThemeSwitcher
+              value={theme}
+              onChange={onSelectTheme}
+              layoutId="auth-header-theme-pill"
+            />
             <motion.button
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={handleGoogleSignIn}
               disabled={signingIn}
-              className="h-8 px-3.5 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] disabled:opacity-60 transition-colors cursor-pointer"
+              className="h-8 px-3.5 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
             >
               {signingIn ? 'Menghubungkan...' : 'Masuk'}
             </motion.button>
@@ -148,22 +149,22 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onToggleTheme }) => {
         </div>
       </header>
 
-      {/* Main Split Layout */}
-      <main className="flex-1 flex items-center px-5 sm:px-8 py-12 sm:py-16">
+      {/* Main Split Content */}
+      <main className="flex-1 flex items-center px-5 sm:px-8 py-12 lg:py-16">
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column: Headline, Description, Sign-in CTA */}
+          {/* Left Column */}
           <div className="lg:col-span-6 space-y-6">
             <motion.div
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
               className="inline-flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
               <span>{UNIVERSITY_NAME}</span>
             </motion.div>
 
-            <h1 className="text-3xl sm:text-[42px] font-semibold tracking-[-0.03em] leading-[1.1] text-[#0A0A0A] dark:text-white">
+            <h1 className="text-3xl sm:text-[42px] font-semibold tracking-[-0.03em] leading-[1.12] text-[#0A0A0A] dark:text-white">
               {HERO_WORDS.map((word, idx) => (
                 <span
                   key={`${word}-${idx}`}
@@ -174,8 +175,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onToggleTheme }) => {
                     initial={{ opacity: 0, y: '100%' }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
-                      duration: 0.48,
-                      delay: 0.06 + idx * 0.045,
+                      duration: 0.8,
+                      delay: 0.18 + idx * 0.12,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                   >
@@ -186,13 +187,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onToggleTheme }) => {
             </h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.72, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
               className="text-sm sm:text-[15px] text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-md"
             >
-              Catat jam masuk dan pulang, atur jadwal kerja sendiri, kelola dokumentasi proyek KP,
-              dan ekspor laporan resmi dalam satu tempat yang rapi.
+              Ruang kerja pribadi untuk mencatat kehadiran harian, menyusun logbook, mengatur jadwal
+              masuk, dan mendokumentasikan proyek Kerja Praktik Anda.
             </motion.p>
 
             {errorMsg && (
@@ -229,9 +230,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onToggleTheme }) => {
             )}
 
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.72, delay: 1.25, ease: [0.22, 1, 0.36, 1] }}
               className="pt-1 space-y-3"
             >
               <motion.button
@@ -250,106 +251,64 @@ export const AuthGate: React.FC<AuthGateProps> = ({ theme, onToggleTheme }) => {
                 <span>Data absensi, jadwal, dan proyek terpisah untuk setiap akun Google.</span>
               </p>
             </motion.div>
-
-            {/* Compact Spec Row */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.45, delay: 0.52 }}
-              className="pt-5 border-t border-[#EAEAEA] dark:border-[#1F1F1F] grid grid-cols-3 gap-4 max-w-md text-xs"
-            >
-              <div>
-                <p className="font-medium text-[#0A0A0A] dark:text-white">Jadwal Mandiri</p>
-                <p className="text-neutral-500 mt-0.5">Kustom per hari</p>
-              </div>
-              <div>
-                <p className="font-medium text-[#0A0A0A] dark:text-white">Proyek KP</p>
-                <p className="text-neutral-500 mt-0.5">Stack &amp; RBAC</p>
-              </div>
-              <div>
-                <p className="font-medium text-[#0A0A0A] dark:text-white">Ekspor Cepat</p>
-                <p className="text-neutral-500 mt-0.5">CSV &amp; Cetak A4</p>
-              </div>
-            </motion.div>
           </div>
 
-          {/* Right Column: Monochrome Live Ledger Preview */}
+          {/* Right Column: Real Modules Inside Absensi KP */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.46, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.75, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6"
           >
             <div className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg overflow-hidden">
-              {/* Header Bar */}
-              <div className="px-4 py-3 bg-[#FAFAFA] dark:bg-[#141414] border-b border-[#EAEAEA] dark:border-[#1F1F1F] flex items-center justify-between gap-3">
+              {/* Card Header */}
+              <div className="px-5 py-3.5 bg-[#FAFAFA] dark:bg-[#141414] border-b border-[#EAEAEA] dark:border-[#1F1F1F] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                  <span className="text-xs font-medium text-[#0A0A0A] dark:text-white truncate">
-                    Logbook Kehadiran KP
-                  </span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  <h2 className="text-xs font-semibold text-[#0A0A0A] dark:text-white truncate">
+                    Fitur di Dalam Absensi KP
+                  </h2>
                 </div>
-                <span className="font-mono-num text-xs font-medium text-[#0A0A0A] dark:text-[#EDEDED] px-2 py-0.5 rounded bg-white dark:bg-[#0A0A0A] border border-[#EAEAEA] dark:border-[#242424]">
-                  {liveClock}
+                <span className="font-mono-num text-[11px] text-neutral-500 shrink-0">
+                  5 Modul Utama
                 </span>
               </div>
 
-              {/* Progress Strip */}
-              <div className="px-4 py-3 border-b border-[#EAEAEA] dark:border-[#1F1F1F] space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-neutral-500">Capaian hari kerja</span>
-                  <span className="font-mono-num font-medium text-[#0A0A0A] dark:text-white">
-                    14 / 60 hari
-                  </span>
-                </div>
-                <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-[#222222] overflow-hidden">
-                  <motion.div
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 0.24 }}
-                    transition={{ duration: 0.65, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    style={{ transformOrigin: 'left' }}
-                    className="h-full w-full bg-[#0A0A0A] dark:bg-white"
-                  />
-                </div>
-              </div>
-
-              {/* Ledger Rows */}
+              {/* 5 Real Modules List */}
               <div className="divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F]">
-                {PREVIEW_ROWS.map((row, idx) => (
-                  <motion.div
-                    key={row.day}
-                    initial={{ opacity: 0, x: 6 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{
-                      duration: 0.38,
-                      delay: 0.26 + idx * 0.08,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="px-4 py-3 space-y-1"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                        <span className="font-mono-num font-medium text-[#0A0A0A] dark:text-[#EDEDED]">
-                          {row.date}
-                        </span>
-                        <span className="font-mono-num text-neutral-500">{row.day}</span>
-                        <span className="text-[11px] text-neutral-500">· {row.mode}</span>
+                {PROJECT_MODULES.map((mod, idx) => {
+                  const Icon = mod.icon;
+                  return (
+                    <motion.div
+                      key={mod.title}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: 0.6,
+                        delay: 0.5 + idx * 0.12,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="px-5 py-3.5 flex items-start gap-3.5"
+                    >
+                      <div className="w-8 h-8 rounded-md bg-neutral-100 dark:bg-[#1A1A1A] border border-[#EAEAEA] dark:border-[#262626] text-[#0A0A0A] dark:text-[#EDEDED] flex items-center justify-center shrink-0 mt-0.5">
+                        <Icon className="w-4 h-4" />
                       </div>
-                      <span className="font-mono-num text-[11px] text-neutral-500 whitespace-nowrap">
-                        {row.time}
-                      </span>
-                    </div>
-                    <p className="text-xs text-neutral-600 dark:text-neutral-400 pl-3.5 line-clamp-1">
-                      {row.note}
-                    </p>
-                  </motion.div>
-                ))}
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[#0A0A0A] dark:text-white">
+                          {mod.title}
+                        </p>
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                          {mod.desc}
+                        </p>
+                      </div>
+                    </motion.div>
+                  );
+                })}
               </div>
 
-              {/* Footer Strip */}
-              <div className="px-4 py-2.5 bg-[#FAFAFA] dark:bg-[#141414] border-t border-[#EAEAEA] dark:border-[#1F1F1F] flex items-center justify-between text-[11px] text-neutral-500">
-                <span>Tersimpan otomatis per akun</span>
+              {/* Card Footer */}
+              <div className="px-5 py-2.5 bg-[#FAFAFA] dark:bg-[#141414] border-t border-[#EAEAEA] dark:border-[#1F1F1F] flex items-center justify-between gap-2 text-[11px] text-neutral-500">
+                <span>Privat per akun Google</span>
                 <span className="font-mono-num">Cloud Firestore</span>
               </div>
             </div>

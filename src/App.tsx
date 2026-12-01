@@ -44,6 +44,7 @@ import {
   type ActiveTab,
   type AttendanceLog,
   type AttendanceStatus,
+  type ThemeMode,
   type UserProfile,
   type UserProject,
   type WorkMode,
@@ -71,11 +72,13 @@ function isValidStatus(v: unknown): v is AttendanceStatus {
 function AppContent() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+  const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
-      return window.localStorage.getItem('absensi-kp-theme') === 'light' ? 'light' : 'dark';
+      const saved = window.localStorage.getItem('absensi-kp-theme');
+      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+      return 'system';
     } catch {
-      return 'dark';
+      return 'system';
     }
   });
 
@@ -113,16 +116,27 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = () => {
+      const useDark = theme === 'dark' || (theme === 'system' && media.matches);
+      document.documentElement.classList.toggle('dark', useDark);
+    };
+
+    applyTheme();
     try {
       window.localStorage.setItem('absensi-kp-theme', theme);
     } catch {
       // ignore storage errors
     }
+
+    if (theme === 'system') {
+      media.addEventListener('change', applyTheme);
+      return () => media.removeEventListener('change', applyTheme);
+    }
   }, [theme]);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const handleSelectTheme = useCallback((nextTheme: ThemeMode) => {
+    setTheme(nextTheme);
   }, []);
 
   useEffect(() => {
@@ -847,7 +861,7 @@ function AppContent() {
   }
 
   if (!user) {
-    return <AuthGate theme={theme} onToggleTheme={toggleTheme} />;
+    return <AuthGate theme={theme} onSelectTheme={handleSelectTheme} />;
   }
 
   const displayName = profile?.displayName || user.displayName || user.email || 'Peserta KP';
@@ -859,10 +873,8 @@ function AppContent() {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         userName={displayName}
-        userPhotoUrl={user.photoURL}
         theme={theme}
-        onToggleTheme={toggleTheme}
-        onOpenNewAttendance={openNewAttendanceModal}
+        onSelectTheme={handleSelectTheme}
         onSignOut={handleSignOut}
         hasActiveSession={Boolean(activeSession)}
       >
@@ -924,7 +936,6 @@ function AppContent() {
             {activeTab === 'profil' && (
               <ProfileView
                 profile={profile}
-                userPhotoUrl={user.photoURL}
                 workSchedule={workSchedule}
                 savingProfile={savingProfile}
                 savingSchedule={savingSchedule}

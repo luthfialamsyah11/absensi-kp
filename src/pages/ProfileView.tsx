@@ -18,6 +18,7 @@ import {
   FIELD_LIMITS,
   getDayKeyForDate,
   getTodayDateISO,
+  getUserInitials,
   hasActiveWorkSchedule,
   isValidTimeHHMM,
   summarizeWorkSchedule,
@@ -29,7 +30,6 @@ import {
 
 interface ProfileViewProps {
   profile: UserProfile | null;
-  userPhotoUrl?: string | null;
   workSchedule: WorkSchedule | null;
   savingProfile: boolean;
   savingSchedule: boolean;
@@ -56,7 +56,6 @@ const INPUT_CLASS =
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   profile,
-  userPhotoUrl,
   workSchedule,
   savingProfile,
   savingSchedule,
@@ -237,13 +236,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     setEditingSchedule(false);
   };
 
-  const initials = (profile?.displayName || 'K')
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join('')
-    .toUpperCase();
+  const initials = getUserInitials(displayName || profile?.displayName);
 
   return (
     <div className="space-y-5">
@@ -259,18 +252,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="lg:col-span-4 space-y-5">
           <section className="bg-white dark:bg-[#111111] border border-[#EAEAEA] dark:border-[#222222] rounded-lg p-5 space-y-4">
             <div className="flex items-center gap-3">
-              {userPhotoUrl ? (
-                <img
-                  src={userPhotoUrl}
-                  alt={profile?.displayName || 'Peserta KP'}
-                  referrerPolicy="no-referrer"
-                  className="w-10 h-10 rounded-full object-cover border border-[#EAEAEA] dark:border-[#262626] shrink-0"
-                />
-              ) : (
-                <div className="w-10 h-10 rounded-full bg-neutral-200 dark:bg-[#222222] text-[#0A0A0A] dark:text-white text-xs font-semibold flex items-center justify-center shrink-0">
-                  {initials}
-                </div>
-              )}
+              <div className="w-10 h-10 rounded-full bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] text-xs font-semibold tracking-tight flex items-center justify-center shrink-0">
+                {initials}
+              </div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#0A0A0A] dark:text-white truncate">
                   {profile?.displayName || 'Peserta KP'}
@@ -279,21 +263,27 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
             </div>
 
-            <dl className="pt-3 border-t border-[#EAEAEA] dark:border-[#1F1F1F] space-y-2 text-xs">
-              <div className="flex justify-between gap-3">
+            <dl className="pt-3 border-t border-[#EAEAEA] dark:border-[#1F1F1F] divide-y divide-[#EAEAEA] dark:divide-[#1F1F1F] text-xs">
+              <div className="py-2.5 first:pt-0 space-y-1">
                 <dt className="text-neutral-500">Kampus</dt>
-                <dd className="text-[#0A0A0A] dark:text-[#EDEDED] truncate text-right">
+                <dd className="text-[#0A0A0A] dark:text-[#EDEDED] font-medium leading-snug">
                   {UNIVERSITY_NAME}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-neutral-500">Instansi</dt>
+              <div className="py-2.5 flex items-center justify-between gap-3">
+                <dt className="text-neutral-500 shrink-0">Instansi</dt>
                 <dd className="text-[#0A0A0A] dark:text-[#EDEDED] font-medium truncate text-right">
                   {profile?.instansi || 'Belum diisi'}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-neutral-500">Target</dt>
+              <div className="py-2.5 flex items-center justify-between gap-3">
+                <dt className="text-neutral-500 shrink-0">Divisi</dt>
+                <dd className="text-[#0A0A0A] dark:text-[#EDEDED] truncate text-right">
+                  {profile?.divisi || 'Belum diisi'}
+                </dd>
+              </div>
+              <div className="py-2.5 last:pb-0 flex items-center justify-between gap-3">
+                <dt className="text-neutral-500 shrink-0">Target KP</dt>
                 <dd className="font-mono-num text-[#0A0A0A] dark:text-[#EDEDED]">
                   {profile?.targetHariMagang || 60} hr · {profile?.targetJamHarian || 8} jam/hr
                 </dd>

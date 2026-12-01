@@ -1,6 +1,7 @@
 import type { Timestamp } from 'firebase/firestore';
 
 export type ActiveTab = 'beranda' | 'riwayat' | 'proyek' | 'rekap' | 'profil';
+export type ThemeMode = 'light' | 'system' | 'dark';
 export type WorkMode = 'wfo' | 'wfh' | 'lapangan';
 export type AttendanceStatus = 'hadir' | 'terlambat' | 'izin' | 'sakit';
 
@@ -177,6 +178,16 @@ export function clampInt(val: number, min: number, max: number): number {
 
 export function clampString(val: string | undefined | null, maxLen: number): string {
   return (val ?? '').trim().slice(0, maxLen);
+}
+
+export function getUserInitials(name: string | undefined | null): string {
+  const cleaned = (name ?? '').trim();
+  if (!cleaned) return 'KP';
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase();
 }
 
 function pad2(n: number): string {

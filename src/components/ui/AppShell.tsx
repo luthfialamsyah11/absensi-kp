@@ -6,22 +6,18 @@ import {
   FileSpreadsheet,
   Layers,
   LogOut,
-  Moon,
-  Plus,
-  Sun,
   User,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import type { ActiveTab } from '@/types';
+import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
+import { getUserInitials, type ActiveTab, type ThemeMode } from '@/types';
 
 interface AppShellProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   userName: string;
-  userPhotoUrl?: string | null;
-  theme: 'light' | 'dark';
-  onToggleTheme: () => void;
-  onOpenNewAttendance: () => void;
+  theme: ThemeMode;
+  onSelectTheme: (mode: ThemeMode) => void;
   onSignOut: () => void;
   hasActiveSession: boolean;
   children: React.ReactNode;
@@ -44,40 +40,25 @@ export const AppShell: React.FC<AppShellProps> = ({
   activeTab,
   onSelectTab,
   userName,
-  userPhotoUrl,
   theme,
-  onToggleTheme,
-  onOpenNewAttendance,
+  onSelectTheme,
   onSignOut,
   hasActiveSession,
   children,
 }) => {
   const currentItem = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0];
-  const initials = (userName.trim().slice(0, 2) || 'KP').toUpperCase();
-  const isDark = theme === 'dark';
+  const initials = getUserInitials(userName);
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-[#EDEDED] flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-white dark:bg-[#0D0D0D] border-r border-[#EAEAEA] dark:border-[#1F1F1F] no-print">
         {/* Brand Header */}
-        <div className="h-14 px-4 flex items-center justify-between border-b border-[#EAEAEA] dark:border-[#1F1F1F] shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <BrandLogo className="w-7 h-7" />
-            <span className="text-sm font-semibold tracking-tight text-[#0A0A0A] dark:text-white truncate">
-              Absensi KP
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            title={isDark ? 'Mode terang' : 'Mode gelap'}
-            aria-label={isDark ? 'Mode terang' : 'Mode gelap'}
-            className="w-8 h-8 rounded-md inline-flex items-center justify-center text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-[#191919] transition-colors cursor-pointer shrink-0"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+        <div className="h-14 px-4 flex items-center gap-2.5 border-b border-[#EAEAEA] dark:border-[#1F1F1F] shrink-0">
+          <BrandLogo className="w-7 h-7" />
+          <span className="text-sm font-semibold tracking-tight text-[#0A0A0A] dark:text-white truncate">
+            Absensi KP
+          </span>
         </div>
 
         {/* Navigation Links */}
@@ -127,18 +108,9 @@ export const AppShell: React.FC<AppShellProps> = ({
             onClick={() => onSelectTab('profil')}
             className="w-full flex items-center gap-2.5 px-2 py-2 rounded-md hover:bg-neutral-100 dark:hover:bg-[#161616] transition-colors text-left min-w-0 cursor-pointer"
           >
-            {userPhotoUrl ? (
-              <img
-                src={userPhotoUrl}
-                alt={userName}
-                referrerPolicy="no-referrer"
-                className="w-8 h-8 rounded-full object-cover border border-[#EAEAEA] dark:border-[#2A2A2A] shrink-0"
-              />
-            ) : (
-              <div className="w-8 h-8 rounded-full bg-neutral-200 dark:bg-[#222222] text-[#0A0A0A] dark:text-white text-xs font-semibold flex items-center justify-center shrink-0">
-                {initials}
-              </div>
-            )}
+            <div className="w-8 h-8 rounded-full bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] text-xs font-semibold tracking-tight flex items-center justify-center shrink-0">
+              {initials}
+            </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-[#0A0A0A] dark:text-white truncate">
                 {userName}
@@ -160,7 +132,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar */}
+        {/* Clean Top Bar */}
         <header className="h-14 bg-[#FAFAFA]/92 dark:bg-[#0A0A0A]/92 backdrop-blur-sm border-b border-[#EAEAEA] dark:border-[#1F1F1F] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 no-print">
           <div className="flex items-center gap-2 min-w-0">
             <BrandLogo className="w-6 h-6 lg:hidden" />
@@ -180,27 +152,12 @@ export const AppShell: React.FC<AppShellProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={isDark ? 'Mode terang' : 'Mode gelap'}
-              className="lg:hidden w-8 h-8 rounded-md border border-[#EAEAEA] dark:border-[#242424] bg-white dark:bg-[#111111] inline-flex items-center justify-center text-neutral-600 dark:text-neutral-400 cursor-pointer"
-            >
-              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            </button>
-
-            {(activeTab === 'beranda' || activeTab === 'riwayat') && (
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                onClick={onOpenNewAttendance}
-                className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md bg-[#0A0A0A] hover:bg-[#262626] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0A0A0A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5 shrink-0" />
-                <span>Catat Absen</span>
-              </motion.button>
-            )}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <ThemeSwitcher
+              value={theme}
+              onChange={onSelectTheme}
+              layoutId="app-topbar-theme-pill"
+            />
           </div>
         </header>
 

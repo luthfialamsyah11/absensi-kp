@@ -694,9 +694,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </dd>
                   </div>
                 )}
-                <div className="flex justify-between gap-3">
+                <div className="flex items-start justify-between gap-4">
                   <dt className="text-neutral-500 shrink-0">Kampus</dt>
-                  <dd className="text-neutral-600 dark:text-neutral-400 truncate text-right">
+                  <dd className="text-neutral-600 dark:text-neutral-400 leading-snug text-right">
                     {UNIVERSITY_NAME}
                   </dd>
                 </div>
